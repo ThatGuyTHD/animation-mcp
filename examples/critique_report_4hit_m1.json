@@ -1,0 +1,19 @@
+{
+  "engine": "fallback",
+  "quality_score": 100,
+  "shippable": true,
+  "fails": 0,
+  "warns": 0,
+  "infos": 0,
+  "findings": [],
+  "available_fixes": [],
+  "stats": {
+    "frames": 124,
+    "seconds": 2.067,
+    "peak_tip_speed": 172.6,
+    "speed_contrast": 14.7,
+    "root_travel": 0.0,
+    "hits": 4
+  },
+  "_comment": "Real critique_motion output for the canonical combo."
+}

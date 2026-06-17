@@ -1,0 +1,663 @@
+{
+  "format": "animmcp-keyframes/1",
+  "name": "m1_anime_4hit",
+  "rig": "r15_blocky",
+  "fps": 60,
+  "length": 2.05,
+  "loop": false,
+  "priority": "Action",
+  "engine": "fallback",
+  "hierarchy": {
+    "LowerTorso": null,
+    "UpperTorso": "LowerTorso",
+    "Head": "UpperTorso",
+    "LeftUpperArm": "UpperTorso",
+    "LeftLowerArm": "LeftUpperArm",
+    "LeftHand": "LeftLowerArm",
+    "RightUpperArm": "UpperTorso",
+    "RightLowerArm": "RightUpperArm",
+    "RightHand": "RightLowerArm",
+    "LeftUpperLeg": "LowerTorso",
+    "LeftLowerLeg": "LeftUpperLeg",
+    "LeftFoot": "LeftLowerLeg",
+    "RightUpperLeg": "LowerTorso",
+    "RightLowerLeg": "RightUpperLeg",
+    "RightFoot": "RightLowerLeg"
+  },
+  "joints": [
+    "LowerTorso",
+    "UpperTorso",
+    "Head",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot"
+  ],
+  "keys": {
+    "LowerTorso": [
+      {
+        "t": 0.0,
+        "q": [
+          0.0,
+          -0.121869,
+          0.0,
+          0.992546
+        ],
+        "p": [
+          0.0,
+          -0.07,
+          0.0
+        ]
+      },
+      {
+        "t": 0.13333,
+        "q": [
+          0.0,
+          -0.119382,
+          0.0,
+          0.992848
+        ],
+        "p": [
+          0.0,
+          -0.08186,
+          0.00501
+        ]
+      },
+      {
+        "t": 0.16667,
+        "q": [
+          0.0,
+          -0.113791,
+          0.0,
+          0.993505
+        ],
+        "p": [
+          0.0,
+          -0.10851,
+          0.01626
+        ]
+      },
+      {
+        "_truncated": "... 35 more keys"
+      }
+    ],
+    "UpperTorso": [
+      {
+        "t": 0.0,
+        "q": [
+          -0.052264,
+          -0.052264,
+          0.002739,
+          0.997261
+        ]
+      },
+      {
+        "t": 0.11667,
+        "q": [
+          -0.053623,
+          -0.047437,
+          0.002425,
+          0.997431
+        ]
+      },
+      {
+        "t": 0.2,
+        "q": [
+          -0.078073,
+          0.040478,
+          -0.003298,
+          0.99612
+        ]
+      },
+      {
+        "_truncated": "... 36 more keys"
+      }
+    ],
+    "Head": [
+      {
+        "t": 0.0,
+        "q": [
+          0.0,
+          0.139173,
+          0.0,
+          0.990268
+        ]
+      },
+      {
+        "t": 0.15,
+        "q": [
+          0.0,
+          0.132541,
+          0.0,
+          0.991178
+        ]
+      },
+      {
+        "t": 0.23333,
+        "q": [
+          0.0,
+          0.103878,
+          0.0,
+          0.99459
+        ]
+      },
+      {
+        "_truncated": "... 30 more keys"
+      }
+    ],
+    "LeftUpperArm": [
+      {
+        "t": 0.0,
+        "q": [
+          0.340719,
+          -0.029809,
+          0.0819,
+          0.936117
+        ]
+      },
+      {
+        "t": 0.13333,
+        "q": [
+          0.33669,
+          -0.029232,
+          0.081195,
+          0.937653
+        ]
+      },
+      {
+        "t": 0.2,
+        "q": [
+          0.273901,
+          -0.020281,
+          0.070157,
+          0.958981
+        ]
+      },
+      {
+        "_truncated": "... 36 more keys"
+      }
+    ],
+    "LeftLowerArm": [
+      {
+        "t": 0.0,
+        "q": [
+          0.793353,
+          0.0,
+          0.0,
+          0.608761
+        ]
+      },
+      {
+        "t": 0.15,
+        "q": [
+          0.79676,
+          0.0,
+          0.0,
+          0.604295
+        ]
+      },
+      {
+        "t": 0.21667,
+        "q": [
+          0.845973,
+          -0.0,
+          -0.0,
+          0.533226
+        ]
+      },
+      {
+        "_truncated": "... 36 more keys"
+      }
+    ],
+    "LeftHand": [
+      {
+        "t": 0.0,
+        "q": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "t": 2.05,
+        "q": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "RightUpperArm": [
+      {
+        "t": 0.0,
+        "q": [
+          0.27526,
+          0.014426,
+          -0.050309,
+          0.959944
+        ]
+      },
+      {
+        "t": 0.15,
+        "q": [
+          0.27836,
+          0.01555,
+          -0.053399,
+          0.958865
+        ]
+      },
+      {
+        "t": 0.25,
+        "q": [
+          0.291329,
+          0.020416,
+          -0.066881,
+          0.954064
+        ]
+      },
+      {
+        "_truncated": "... 42 more keys"
+      }
+    ],
+    "RightLowerArm": [
+      {
+        "t": 0.0,
+        "q": [
+          0.843391,
+          0.0,
+          0.0,
+          0.5373
+        ]
+      },
+      {
+        "t": 0.16667,
+        "q": [
+          0.840733,
+          0.0,
+          0.0,
+          0.54145
+        ]
+      },
+      {
+        "t": 0.25,
+        "q": [
+          0.829038,
+          0.0,
+          0.0,
+          0.559193
+        ]
+      },
+      {
+        "_truncated": "... 34 more keys"
+      }
+    ],
+    "RightHand": [
+      {
+        "t": 0.0,
+        "q": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "t": 2.05,
+        "q": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "LeftUpperLeg": [
+      {
+        "t": 0.0,
+        "q": [
+          0.120795,
+          0.049965,
+          0.019265,
+          0.991232
+        ]
+      },
+      {
+        "t": 0.1,
+        "q": [
+          0.120795,
+          0.049965,
+          0.019265,
+          0.991232
+        ]
+      },
+      {
+        "t": 0.13333,
+        "q": [
+          0.151677,
+          0.050564,
+          0.018125,
+          0.98697
+        ]
+      },
+      {
+        "_truncated": "... 29 more keys"
+      }
+    ],
+    "LeftLowerLeg": [
+      {
+        "t": 0.0,
+        "q": [
+          -0.087156,
+          -0.0,
+          0.0,
+          0.996195
+        ]
+      },
+      {
+        "t": 0.1,
+        "q": [
+          -0.087156,
+          -0.0,
+          0.0,
+          0.996195
+        ]
+      },
+      {
+        "t": 0.11667,
+        "q": [
+          -0.105682,
+          -0.0,
+          0.0,
+          0.9944
+        ]
+      },
+      {
+        "_truncated": "... 31 more keys"
+      }
+    ],
+    "LeftFoot": [
+      {
+        "t": 0.0,
+        "q": [
+          -0.034042,
+          -0.052309,
+          -0.023403,
+          0.997776
+        ]
+      },
+      {
+        "t": 0.1,
+        "q": [
+          -0.034042,
+          -0.052309,
+          -0.023403,
+          0.997776
+        ]
+      },
+      {
+        "t": 0.13333,
+        "q": [
+          -0.006807,
+          -0.054109,
+          -0.025236,
+          0.998193
+        ]
+      },
+      {
+        "_truncated": "... 32 more keys"
+      }
+    ],
+    "RightUpperLeg": [
+      {
+        "t": 0.0,
+        "q": [
+          -0.10558,
+          -0.047316,
+          -0.015899,
+          0.993157
+        ]
+      },
+      {
+        "t": 0.1,
+        "q": [
+          -0.10558,
+          -0.047316,
+          -0.015899,
+          0.993157
+        ]
+      },
+      {
+        "t": 0.13333,
+        "q": [
+          -0.080976,
+          -0.047423,
+          -0.016207,
+          0.995455
+        ]
+      },
+      {
+        "_truncated": "... 35 more keys"
+      }
+    ],
+    "RightLowerLeg": [
+      {
+        "t": 0.0,
+        "q": [
+          -0.121869,
+          0.0,
+          0.0,
+          0.992546
+        ]
+      },
+      {
+        "t": 0.1,
+        "q": [
+          -0.121869,
+          0.0,
+          0.0,
+          0.992546
+        ]
+      },
+      {
+        "t": 0.11667,
+        "q": [
+          -0.137343,
+          0.0,
+          0.0,
+          0.990524
+        ]
+      },
+      {
+        "_truncated": "... 32 more keys"
+      }
+    ],
+    "RightFoot": [
+      {
+        "t": 0.0,
+        "q": [
+          0.225744,
+          0.048796,
+          0.022422,
+          0.972706
+        ]
+      },
+      {
+        "t": 0.1,
+        "q": [
+          0.225744,
+          0.048796,
+          0.022422,
+          0.972706
+        ]
+      },
+      {
+        "t": 0.13333,
+        "q": [
+          0.252297,
+          0.045219,
+          0.024529,
+          0.966282
+        ]
+      },
+      {
+        "_truncated": "... 36 more keys"
+      }
+    ]
+  },
+  "markers": [
+    {
+      "t": 0.0,
+      "frame": 0,
+      "name": "Start",
+      "value": "m1_anime_4hit"
+    },
+    {
+      "t": 0.21667,
+      "frame": 13,
+      "name": "SFX",
+      "value": "whoosh_light"
+    },
+    {
+      "t": 0.23333,
+      "frame": 14,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "t": 0.26667,
+      "frame": 16,
+      "name": "Hit",
+      "value": "1"
+    },
+    {
+      "t": 0.31667,
+      "frame": 19,
+      "name": "ComboNext",
+      "value": "hit2"
+    },
+    {
+      "t": 0.33333,
+      "frame": 20,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "t": 0.5,
+      "frame": 30,
+      "name": "SFX",
+      "value": "whoosh_med"
+    },
+    {
+      "t": 0.51667,
+      "frame": 31,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "t": 0.55,
+      "frame": 33,
+      "name": "Hit",
+      "value": "2"
+    },
+    {
+      "t": 0.6,
+      "frame": 36,
+      "name": "ComboNext",
+      "value": "hit3"
+    },
+    {
+      "t": 0.61667,
+      "frame": 37,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "t": 0.78333,
+      "frame": 47,
+      "name": "SFX",
+      "value": "whoosh_med"
+    },
+    {
+      "t": 0.8,
+      "frame": 48,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "t": 0.83333,
+      "frame": 50,
+      "name": "Hit",
+      "value": "3"
+    },
+    {
+      "t": 0.88333,
+      "frame": 53,
+      "name": "ComboNext",
+      "value": "hit4"
+    },
+    {
+      "t": 0.9,
+      "frame": 54,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "t": 1.15,
+      "frame": 69,
+      "name": "SFX",
+      "value": "whoosh_heavy"
+    },
+    {
+      "t": 1.16667,
+      "frame": 70,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "t": 1.2,
+      "frame": 72,
+      "name": "Hit",
+      "value": "4"
+    },
+    {
+      "t": 1.2,
+      "frame": 72,
+      "name": "VFX",
+      "value": "impact_burst"
+    },
+    {
+      "t": 1.36667,
+      "frame": 82,
+      "name": "CameraShake",
+      "value": "0.6"
+    },
+    {
+      "t": 1.38333,
+      "frame": 83,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "t": 2.05,
+      "frame": 123,
+      "name": "End",
+      "value": "m1_anime_4hit"
+    }
+  ],
+  "stats": {
+    "total_keys": 487,
+    "frames_baked": 124,
+    "tolerance_deg": 0.7
+  },
+  "_comment": "EXCERPT - first keys per joint only. The Studio plugin consumes the full file; quaternions become Pose.CFrame via CFrame.new(px,py,pz,qx,qy,qz,qw)."
+}

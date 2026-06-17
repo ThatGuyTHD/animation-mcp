@@ -1,0 +1,98 @@
+{
+  "name": "r15_blocky",
+  "description": "Roblox R15 blocky rig. Character space == Roblox space: +X right, +Y up, -Z forward, studs, ground at y=0. Joints are named after the body PART they drive (matches KeyframeSequence Pose names). Joint pivots match Motor6D pivot locations. Rotations are joint-local, axis-aligned at rest, so exported quaternions are Roblox Pose.CFrame rotations verbatim. Proportions are calibrated for the standard blocky R15; use the Studio plugin's 'Export Rig Profile' to dump exact values from any avatar and drop the JSON here.",
+  "units": "studs",
+  "ground_y": 0.0,
+  "facing": [0, 0, -1],
+  "root_joint": "LowerTorso",
+  "joints": {
+    "LowerTorso":    {"parent": null,         "pivot": [0.0,   2.20, 0.0], "motor": "Root"},
+    "UpperTorso":    {"parent": "LowerTorso", "pivot": [0.0,   2.55, 0.0], "motor": "Waist"},
+    "Head":          {"parent": "UpperTorso", "pivot": [0.0,   4.10, 0.0], "motor": "Neck",          "leaf_tail": [0, 0.6, 0]},
+    "LeftUpperArm":  {"parent": "UpperTorso", "pivot": [-1.05, 3.85, 0.0], "motor": "LeftShoulder"},
+    "LeftLowerArm":  {"parent": "LeftUpperArm","pivot": [-1.05, 3.05, 0.0], "motor": "LeftElbow"},
+    "LeftHand":      {"parent": "LeftLowerArm","pivot": [-1.05, 2.35, 0.0], "motor": "LeftWrist",     "leaf_tail": [0, -0.45, 0]},
+    "RightUpperArm": {"parent": "UpperTorso", "pivot": [1.05,  3.85, 0.0], "motor": "RightShoulder"},
+    "RightLowerArm": {"parent": "RightUpperArm","pivot": [1.05, 3.05, 0.0], "motor": "RightElbow"},
+    "RightHand":     {"parent": "RightLowerArm","pivot": [1.05, 2.35, 0.0], "motor": "RightWrist",    "leaf_tail": [0, -0.45, 0]},
+    "LeftUpperLeg":  {"parent": "LowerTorso", "pivot": [-0.5,  1.85, 0.0], "motor": "LeftHip"},
+    "LeftLowerLeg":  {"parent": "LeftUpperLeg","pivot": [-0.5,  1.05, 0.0], "motor": "LeftKnee"},
+    "LeftFoot":      {"parent": "LeftLowerLeg","pivot": [-0.5,  0.30, 0.0], "motor": "LeftAnkle",     "leaf_tail": [0, 0, -0.45]},
+    "RightUpperLeg": {"parent": "LowerTorso", "pivot": [0.5,   1.85, 0.0], "motor": "RightHip"},
+    "RightLowerLeg": {"parent": "RightUpperLeg","pivot": [0.5,  1.05, 0.0], "motor": "RightKnee"},
+    "RightFoot":     {"parent": "RightLowerLeg","pivot": [0.5,  0.30, 0.0], "motor": "RightAnkle",    "leaf_tail": [0, 0, -0.45]}
+  },
+  "parts": {
+    "LowerTorso":    {"size": [2.0, 0.45, 1.0],  "center": [0.0, 2.38, 0.0]},
+    "UpperTorso":    {"size": [2.0, 1.50, 1.0],  "center": [0.0, 3.32, 0.0]},
+    "Head":          {"size": [1.2, 1.20, 1.2],  "center": [0.0, 4.72, 0.0]},
+    "LeftUpperArm":  {"size": [0.95, 0.85, 0.95],"center": [-1.05, 3.45, 0.0]},
+    "LeftLowerArm":  {"size": [0.92, 0.78, 0.92],"center": [-1.05, 2.70, 0.0]},
+    "LeftHand":      {"size": [0.90, 0.55, 0.90],"center": [-1.05, 2.08, 0.0]},
+    "RightUpperArm": {"size": [0.95, 0.85, 0.95],"center": [1.05, 3.45, 0.0]},
+    "RightLowerArm": {"size": [0.92, 0.78, 0.92],"center": [1.05, 2.70, 0.0]},
+    "RightHand":     {"size": [0.90, 0.55, 0.90],"center": [1.05, 2.08, 0.0]},
+    "LeftUpperLeg":  {"size": [0.95, 0.85, 0.95],"center": [-0.5, 1.45, 0.0]},
+    "LeftLowerLeg":  {"size": [0.92, 0.78, 0.92],"center": [-0.5, 0.68, 0.0]},
+    "LeftFoot":      {"size": [0.95, 0.32, 1.15],"center": [-0.5, 0.16, -0.06]},
+    "RightUpperLeg": {"size": [0.95, 0.85, 0.95],"center": [0.5, 1.45, 0.0]},
+    "RightLowerLeg": {"size": [0.92, 0.78, 0.92],"center": [0.5, 0.68, 0.0]},
+    "RightFoot":     {"size": [0.95, 0.32, 1.15],"center": [0.5, 0.16, -0.06]}
+  },
+  "chains": {
+    "arm_l": {"joints": ["LeftUpperArm", "LeftLowerArm"],  "effector": "LeftHand",  "lengths": [0.80, 0.70], "pole": [-0.55, -0.65, 0.35], "rest_dir": [0, -1, 0], "hinge": 1},
+    "arm_r": {"joints": ["RightUpperArm", "RightLowerArm"],"effector": "RightHand", "lengths": [0.80, 0.70], "pole": [0.55, -0.65, 0.35],  "rest_dir": [0, -1, 0], "hinge": 1},
+    "leg_l": {"joints": ["LeftUpperLeg", "LeftLowerLeg"],  "effector": "LeftFoot",  "lengths": [0.80, 0.75], "pole": [-0.1, 0.1, -1.0],    "rest_dir": [0, -1, 0], "hinge": -1},
+    "leg_r": {"joints": ["RightUpperLeg", "RightLowerLeg"],"effector": "RightFoot", "lengths": [0.80, 0.75], "pole": [0.1, 0.1, -1.0],     "rest_dir": [0, -1, 0], "hinge": -1}
+  },
+  "effector_chain": {
+    "left_hand": "arm_l", "right_hand": "arm_r", "left_foot": "leg_l", "right_foot": "leg_r"
+  },
+  "anchors": {
+    "enemy_head":          [0.0, 4.30, -2.30],
+    "enemy_chest":         [0.0, 3.10, -2.30],
+    "enemy_gut":           [0.0, 2.30, -2.30],
+    "enemy_legs":          [0.0, 1.00, -2.30],
+    "punch_through_chest": [0.0, 3.00, -2.75],
+    "uppercut_exit":       [0.15, 4.95, -1.60],
+    "chest_front":         [0.0, 3.20, -1.60],
+    "gut_front":           [0.0, 2.40, -1.55],
+    "high_apex":           [0.0, 4.95, -0.90],
+    "overhead_right":      [1.00, 4.80, 0.55],
+    "overhead_left":       [-1.00, 4.80, 0.55],
+    "low_sweep_front":     [0.0, 0.55, -1.80],
+    "ground_front":        [0.0, 0.15, -1.60],
+    "guard_chin_right":    [0.45, 3.55, -0.70],
+    "guard_chin_left":     [-0.45, 3.55, -0.70],
+    "hip_rest_right":      [1.05, 2.35, 0.0],
+    "hip_rest_left":       [-1.05, 2.35, 0.0],
+    "kick_head_height":    [0.10, 4.10, -2.00],
+    "kick_gut_height":     [0.10, 2.40, -2.10]
+  },
+  "drag_depth": {
+    "LowerTorso": 0, "UpperTorso": 1, "Head": 2,
+    "LeftUpperArm": 2, "LeftLowerArm": 3, "LeftHand": 4,
+    "RightUpperArm": 2, "RightLowerArm": 3, "RightHand": 4,
+    "LeftUpperLeg": 1, "LeftLowerLeg": 2, "LeftFoot": 3,
+    "RightUpperLeg": 1, "RightLowerLeg": 2, "RightFoot": 3
+  },
+  "limits_deg": {
+    "LeftLowerArm":  {"x": [-2, 150], "y": [-25, 25], "z": [-25, 25]},
+    "RightLowerArm": {"x": [-2, 150], "y": [-25, 25], "z": [-25, 25]},
+    "LeftLowerLeg":  {"x": [-150, 2], "y": [-20, 20], "z": [-20, 20]},
+    "RightLowerLeg": {"x": [-150, 2], "y": [-20, 20], "z": [-20, 20]},
+    "Head":          {"x": [-45, 40], "y": [-75, 75], "z": [-35, 35]},
+    "UpperTorso":    {"x": [-55, 35], "y": [-65, 65], "z": [-35, 35]}
+  },
+  "exaggeration_channels": [
+    {"joint": "UpperTorso",  "axes": ["x", "y"], "max_scale": 1.55},
+    {"joint": "LowerTorso",  "axes": ["y"],      "max_scale": 1.45},
+    {"joint": "Head",        "axes": ["x", "y"], "max_scale": 1.35},
+    {"joint": "root_offset", "axes": ["y", "z"], "max_scale": 1.6}
+  ],
+  "scale_sanity": {
+    "max_reach_from_root": 5.6,
+    "max_root_travel": 14.0,
+    "min_foot_y": -0.08
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "format": "animmcp-markers/1",
+  "animation": "m1_anime_4hit",
+  "fps": 60,
+  "length": 2.05,
+  "markers": [
+    {
+      "time": 0.0,
+      "frame": 0,
+      "name": "Start",
+      "value": "m1_anime_4hit"
+    },
+    {
+      "time": 0.21667,
+      "frame": 13,
+      "name": "SFX",
+      "value": "whoosh_light"
+    },
+    {
+      "time": 0.23333,
+      "frame": 14,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "time": 0.26667,
+      "frame": 16,
+      "name": "Hit",
+      "value": "1"
+    },
+    {
+      "time": 0.31667,
+      "frame": 19,
+      "name": "ComboNext",
+      "value": "hit2"
+    },
+    {
+      "time": 0.33333,
+      "frame": 20,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "time": 0.5,
+      "frame": 30,
+      "name": "SFX",
+      "value": "whoosh_med"
+    },
+    {
+      "time": 0.51667,
+      "frame": 31,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "time": 0.55,
+      "frame": 33,
+      "name": "Hit",
+      "value": "2"
+    },
+    {
+      "time": 0.6,
+      "frame": 36,
+      "name": "ComboNext",
+      "value": "hit3"
+    },
+    {
+      "time": 0.61667,
+      "frame": 37,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "time": 0.78333,
+      "frame": 47,
+      "name": "SFX",
+      "value": "whoosh_med"
+    },
+    {
+      "time": 0.8,
+      "frame": 48,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "time": 0.83333,
+      "frame": 50,
+      "name": "Hit",
+      "value": "3"
+    },
+    {
+      "time": 0.88333,
+      "frame": 53,
+      "name": "ComboNext",
+      "value": "hit4"
+    },
+    {
+      "time": 0.9,
+      "frame": 54,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "time": 1.15,
+      "frame": 69,
+      "name": "SFX",
+      "value": "whoosh_heavy"
+    },
+    {
+      "time": 1.16667,
+      "frame": 70,
+      "name": "HitboxOn",
+      "value": ""
+    },
+    {
+      "time": 1.2,
+      "frame": 72,
+      "name": "Hit",
+      "value": "4"
+    },
+    {
+      "time": 1.2,
+      "frame": 72,
+      "name": "VFX",
+      "value": "impact_burst"
+    },
+    {
+      "time": 1.36667,
+      "frame": 82,
+      "name": "CameraShake",
+      "value": "0.6"
+    },
+    {
+      "time": 1.38333,
+      "frame": 83,
+      "name": "HitboxOff",
+      "value": ""
+    },
+    {
+      "time": 2.05,
+      "frame": 123,
+      "name": "End",
+      "value": "m1_anime_4hit"
+    }
+  ],
+  "hits": [
+    {
+      "frame": 16,
+      "effector": "left_hand",
+      "index": "1",
+      "beat": "h1_strike"
+    },
+    {
+      "frame": 33,
+      "effector": "right_hand",
+      "index": "2",
+      "beat": "h2_strike"
+    },
+    {
+      "frame": 50,
+      "effector": "left_hand",
+      "index": "3",
+      "beat": "h3_strike"
+    },
+    {
+      "frame": 72,
+      "effector": "right_hand",
+      "index": "4",
+      "beat": "h4_strike"
+    }
+  ],
+  "hit_pauses": [
+    {
+      "start_frame": 72,
+      "end_frame": 75
+    }
+  ]
+}

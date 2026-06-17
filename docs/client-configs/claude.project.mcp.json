@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "animation-mcp": {
+      "command": "uv",
+      "args": ["--directory", ".", "run", "animation-mcp"],
+      "env": {
+        "ANIMMCP_ENGINE": "auto"
+      }
+    }
+  }
+}

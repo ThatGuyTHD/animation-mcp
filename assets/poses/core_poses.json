@@ -1,0 +1,295 @@
+{
+  "format": "animmcp-poses/1",
+  "conventions": "Eulers are intrinsic XYZ degrees in joint-local character-aligned frames. Cheat sheet - Arms/legs (point down at rest): X+ swings forward (90 = horizontal), Z tilts toward +X (out for right limb, in for left), elbow flexion X+, knee flexion X-. Torso/Head (point up): X- leans forward, X+ leans back, Y+ brings the RIGHT side forward (use Y+ for right-hand strikes, Y- for left), Z tilts toward +X. LowerTorso is the root joint: rotating it turns the whole body against the (foot-locked) legs. root_offset translates the whole character in studs (crouch = -y, drive forward = -z). Suffix _l/_r poses can be auto-mirrored by the library.",
+  "poses": {
+    "t_pose_ref": {
+      "tags": ["calibration"], "desc": "Rig rest pose, all joints zero. For calibration and debugging only.",
+      "joints": {}
+    },
+    "idle_combat": {
+      "tags": ["idle", "stance", "unarmed"], "desc": "Orthodox fighting stance: bladed body, left foot forward, both fists guarding chin, slight crouch.",
+      "joints": {
+        "LowerTorso": [0, -14, 0], "UpperTorso": [-6, -6, 0], "Head": [0, 16, 0],
+        "LeftUpperArm": [40, 0, 10], "LeftLowerArm": [105, 0, 0],
+        "RightUpperArm": [32, 0, -6], "RightLowerArm": [115, 0, 0],
+        "LeftUpperLeg": [14, 0, 2], "LeftLowerLeg": [-10, 0, 0], "LeftFoot": [-4, 0, 0],
+        "RightUpperLeg": [-12, 0, -3], "RightLowerLeg": [-14, 0, 0], "RightFoot": [6, 0, 0]
+      },
+      "root_offset": [0, -0.07, 0]
+    },
+    "recover_guard": {
+      "tags": ["recover", "stance", "unarmed"], "desc": "Post-action guard: like idle_combat but arms a touch wider and lower, weight settling.",
+      "joints": {
+        "LowerTorso": [0, -12, 0], "UpperTorso": [-8, -8, 0], "Head": [0, 14, 0],
+        "LeftUpperArm": [44, 0, 14], "LeftLowerArm": [96, 0, 0],
+        "RightUpperArm": [38, 0, -12], "RightLowerArm": [102, 0, 0],
+        "LeftUpperLeg": [12, 0, 2], "LeftLowerLeg": [-12, 0, 0],
+        "RightUpperLeg": [-12, 0, -3], "RightLowerLeg": [-16, 0, 0], "RightFoot": [6, 0, 0]
+      },
+      "root_offset": [0, -0.09, 0]
+    },
+    "jab_windup_l": {
+      "tags": ["windup", "punch", "jab", "left"], "desc": "Lead-hand jab load: small counter-rotation, lead fist cocked at chin, weight dips.",
+      "joints": {
+        "LowerTorso": [0, -10, 0], "UpperTorso": [-7, 4, 0], "Head": [0, 10, 0],
+        "LeftUpperArm": [30, 0, 8], "LeftLowerArm": [118, 0, 0],
+        "RightUpperArm": [34, 0, -8], "RightLowerArm": [112, 0, 0],
+        "LeftUpperLeg": [14, 0, 2], "LeftLowerLeg": [-12, 0, 0],
+        "RightUpperLeg": [-12, 0, -3], "RightLowerLeg": [-16, 0, 0]
+      },
+      "root_offset": [0, -0.10, 0.02]
+    },
+    "jab_extend_l": {
+      "tags": ["strike", "punch", "jab", "left"], "desc": "Lead jab at full extension: shoulder drives, fist at chest height toward center line, rear guard stays.",
+      "joints": {
+        "LowerTorso": [0, -8, 0], "UpperTorso": [-9, -22, -3], "Head": [0, 14, 0],
+        "LeftUpperArm": [86, 0, 16], "LeftLowerArm": [8, 0, 0],
+        "RightUpperArm": [30, 0, -10], "RightLowerArm": [118, 0, 0],
+        "LeftUpperLeg": [12, 0, 2], "LeftLowerLeg": [-12, 0, 0],
+        "RightUpperLeg": [-16, 0, -3], "RightLowerLeg": [-6, 0, 0]
+      },
+      "root_offset": [0, -0.08, -0.10]
+    },
+    "cross_windup_r": {
+      "tags": ["windup", "punch", "cross", "right"], "desc": "Rear-hand cross load: hips and shoulders coil right side back, rear fist chambers, weight onto rear leg.",
+      "joints": {
+        "LowerTorso": [0, -18, 0], "UpperTorso": [-8, -16, 0], "Head": [0, 22, 0],
+        "RightUpperArm": [26, 0, -10], "RightLowerArm": [120, 0, 0],
+        "LeftUpperArm": [42, 0, 10], "LeftLowerArm": [102, 0, 0],
+        "LeftUpperLeg": [14, 0, 2], "LeftLowerLeg": [-14, 0, 0],
+        "RightUpperLeg": [-14, 0, -3], "RightLowerLeg": [-20, 0, 0]
+      },
+      "root_offset": [0, -0.12, 0.03]
+    },
+    "cross_extend_r": {
+      "tags": ["strike", "punch", "cross", "right"], "desc": "Rear cross at full extension: hips fire through, big torso rotation, fist crosses the center line, rear leg drives.",
+      "joints": {
+        "LowerTorso": [0, 16, 0], "UpperTorso": [-12, 34, -4], "Head": [0, -18, 0],
+        "RightUpperArm": [88, 0, -14], "RightLowerArm": [6, 0, 0],
+        "LeftUpperArm": [26, 0, 12], "LeftLowerArm": [122, 0, 0],
+        "LeftUpperLeg": [10, 0, 2], "LeftLowerLeg": [-14, 0, 0],
+        "RightUpperLeg": [-22, 0, -4], "RightLowerLeg": [-4, 0, 0], "RightFoot": [10, 0, 0]
+      },
+      "root_offset": [0, -0.10, -0.18]
+    },
+    "hook_windup_r": {
+      "tags": ["windup", "punch", "hook", "right"], "desc": "Right hook load: arm horizontal out to the side at 90 degrees, torso coiled away.",
+      "joints": {
+        "LowerTorso": [0, -14, 0], "UpperTorso": [-6, -26, 0], "Head": [0, 24, 0],
+        "RightUpperArm": [70, 0, 35], "RightLowerArm": [95, 0, 0],
+        "LeftUpperArm": [40, 0, 10], "LeftLowerArm": [104, 0, 0],
+        "LeftUpperLeg": [12, 0, 2], "LeftLowerLeg": [-12, 0, 0],
+        "RightUpperLeg": [-12, 0, -3], "RightLowerLeg": [-18, 0, 0]
+      },
+      "root_offset": [0, -0.11, 0]
+    },
+    "hook_extend_r": {
+      "tags": ["strike", "punch", "hook", "right"], "desc": "Right hook connecting: elbow stays near 90, the torso whip does the work, fist sweeps across the jaw line.",
+      "joints": {
+        "LowerTorso": [0, 20, 0], "UpperTorso": [-8, 38, -6], "Head": [0, -22, 0],
+        "RightUpperArm": [82, 0, 6], "RightLowerArm": [88, 0, 0],
+        "LeftUpperArm": [28, 0, 12], "LeftLowerArm": [116, 0, 0],
+        "LeftUpperLeg": [8, 0, 2], "LeftLowerLeg": [-12, 0, 0],
+        "RightUpperLeg": [-18, 0, -6], "RightLowerLeg": [-8, 0, 0], "RightFoot": [8, 0, 0]
+      },
+      "root_offset": [0, -0.09, -0.08]
+    },
+    "uppercut_windup_r": {
+      "tags": ["windup", "punch", "uppercut", "right", "finisher"], "desc": "Uppercut load: deep crouch, torso folded forward, right fist drops low by the hip.",
+      "joints": {
+        "LowerTorso": [0, -12, 0], "UpperTorso": [-24, -18, 4], "Head": [6, 16, 0],
+        "RightUpperArm": [6, 0, -4], "RightLowerArm": [98, 0, 0],
+        "LeftUpperArm": [44, 0, 12], "LeftLowerArm": [100, 0, 0],
+        "LeftUpperLeg": [16, 0, 2], "LeftLowerLeg": [-26, 0, 0],
+        "RightUpperLeg": [-14, 0, -3], "RightLowerLeg": [-30, 0, 0]
+      },
+      "root_offset": [0, -0.26, 0.02]
+    },
+    "uppercut_extend_r": {
+      "tags": ["strike", "punch", "uppercut", "right", "finisher", "launcher"], "desc": "Uppercut connecting: whole body unfolds upward, back arches, elbow stays bent, fist drives up past the chin. Launcher finisher.",
+      "joints": {
+        "LowerTorso": [0, 14, 0], "UpperTorso": [10, 24, -4], "Head": [8, -14, 0],
+        "RightUpperArm": [118, 0, -10], "RightLowerArm": [62, 0, 0],
+        "LeftUpperArm": [30, 0, 12], "LeftLowerArm": [118, 0, 0],
+        "LeftUpperLeg": [6, 0, 2], "LeftLowerLeg": [-4, 0, 0],
+        "RightUpperLeg": [-8, 0, -3], "RightLowerLeg": [-6, 0, 0], "RightFoot": [14, 0, 0]
+      },
+      "root_offset": [0, 0.10, -0.10]
+    },
+    "front_kick_chamber_r": {
+      "tags": ["windup", "kick", "right"], "desc": "Front kick chamber: right knee raised high, shin folded, torso counters back slightly, guard tight.",
+      "joints": {
+        "UpperTorso": [-4, 6, 2], "Head": [0, 4, 0],
+        "RightUpperLeg": [62, 0, 0], "RightLowerLeg": [-118, 0, 0], "RightFoot": [-12, 0, 0],
+        "LeftUpperLeg": [-4, 0, 2], "LeftLowerLeg": [-8, 0, 0],
+        "RightUpperArm": [24, 0, -14], "RightLowerArm": [96, 0, 0],
+        "LeftUpperArm": [42, 0, 8], "LeftLowerArm": [100, 0, 0]
+      },
+      "root_offset": [0, -0.06, 0]
+    },
+    "front_kick_extend_r": {
+      "tags": ["strike", "kick", "right", "pushback"], "desc": "Front kick at extension: leg pistons out at gut height, toes pointed, torso leans back to counter.",
+      "joints": {
+        "LowerTorso": [0, 4, 0], "UpperTorso": [10, 8, 0], "Head": [-4, 0, 0],
+        "RightUpperLeg": [82, 0, 0], "RightLowerLeg": [-4, 0, 0], "RightFoot": [22, 0, 0],
+        "LeftUpperLeg": [-6, 0, 2], "LeftLowerLeg": [-10, 0, 0],
+        "RightUpperArm": [-14, 0, -10], "RightLowerArm": [40, 0, 0],
+        "LeftUpperArm": [50, 0, 10], "LeftLowerArm": [88, 0, 0]
+      },
+      "root_offset": [0, -0.02, -0.06]
+    },
+    "overhead_smash_windup": {
+      "tags": ["windup", "heavy", "two_hand", "finisher"], "desc": "Two-handed overhead load: back arched, both arms raised high behind the head, chest open.",
+      "joints": {
+        "UpperTorso": [16, -8, 0], "Head": [10, 0, 0],
+        "RightUpperArm": [165, 0, -6], "RightLowerArm": [38, 0, 0],
+        "LeftUpperArm": [160, 0, 6], "LeftLowerArm": [42, 0, 0],
+        "LeftUpperLeg": [10, 0, 2], "LeftLowerLeg": [-8, 0, 0],
+        "RightUpperLeg": [-10, 0, -3], "RightLowerLeg": [-12, 0, 0]
+      },
+      "root_offset": [0, -0.04, 0.06]
+    },
+    "overhead_smash_end": {
+      "tags": ["strike", "heavy", "two_hand", "finisher", "knockdown"], "desc": "Overhead smash landed: torso folded hard forward, both fists driven down-front, deep knee bend absorbing the slam.",
+      "joints": {
+        "UpperTorso": [-38, 4, 0], "Head": [-12, 0, 0],
+        "RightUpperArm": [62, 0, -8], "RightLowerArm": [12, 0, 0],
+        "LeftUpperArm": [58, 0, 8], "LeftLowerArm": [16, 0, 0],
+        "LeftUpperLeg": [14, 0, 2], "LeftLowerLeg": [-26, 0, 0],
+        "RightUpperLeg": [-10, 0, -3], "RightLowerLeg": [-28, 0, 0]
+      },
+      "root_offset": [0, -0.22, -0.12]
+    },
+    "sword_idle_r": {
+      "tags": ["idle", "stance", "sword"], "desc": "Sword stance: blade low at right side, lead hand guarding, bladed body.",
+      "joints": {
+        "LowerTorso": [0, -10, 0], "UpperTorso": [-5, -12, 0], "Head": [0, 14, 0],
+        "RightUpperArm": [22, 0, -4], "RightLowerArm": [38, 0, 0],
+        "LeftUpperArm": [36, 0, 10], "LeftLowerArm": [95, 0, 0],
+        "LeftUpperLeg": [12, 0, 2], "LeftLowerLeg": [-10, 0, 0],
+        "RightUpperLeg": [-10, 0, -3], "RightLowerLeg": [-12, 0, 0]
+      },
+      "root_offset": [0, -0.06, 0]
+    },
+    "sword_windup_high_r": {
+      "tags": ["windup", "sword", "slash"], "desc": "High diagonal slash load: sword raised up behind the right shoulder, torso coiled, weight back.",
+      "joints": {
+        "LowerTorso": [0, -16, 0], "UpperTorso": [4, -26, 2], "Head": [4, 18, 0],
+        "RightUpperArm": [148, 0, 26], "RightLowerArm": [55, 0, 0],
+        "LeftUpperArm": [48, 0, 14], "LeftLowerArm": [92, 0, 0],
+        "LeftUpperLeg": [12, 0, 2], "LeftLowerLeg": [-12, 0, 0],
+        "RightUpperLeg": [-12, 0, -3], "RightLowerLeg": [-18, 0, 0]
+      },
+      "root_offset": [0, -0.06, 0.05]
+    },
+    "sword_slash_diag_end": {
+      "tags": ["strike", "sword", "slash"], "desc": "Diagonal slash finished: blade carried down-across to the low left, torso rotated through, weight committed forward.",
+      "joints": {
+        "LowerTorso": [0, 18, 0], "UpperTorso": [-16, 30, -8], "Head": [0, -20, 0],
+        "RightUpperArm": [55, 0, -38], "RightLowerArm": [14, 0, 0],
+        "LeftUpperArm": [30, 0, 14], "LeftLowerArm": [98, 0, 0],
+        "LeftUpperLeg": [10, 0, 2], "LeftLowerLeg": [-14, 0, 0],
+        "RightUpperLeg": [-18, 0, -4], "RightLowerLeg": [-8, 0, 0], "RightFoot": [8, 0, 0]
+      },
+      "root_offset": [0, -0.14, -0.10]
+    },
+    "sword_thrust_windup": {
+      "tags": ["windup", "sword", "thrust"], "desc": "Thrust load: hilt pulled back to the hip, torso coiled, blade level.",
+      "joints": {
+        "LowerTorso": [0, -18, 0], "UpperTorso": [-4, -28, 0], "Head": [0, 26, 0],
+        "RightUpperArm": [18, 0, -8], "RightLowerArm": [118, 0, 0],
+        "LeftUpperArm": [52, 0, 12], "LeftLowerArm": [88, 0, 0],
+        "LeftUpperLeg": [12, 0, 2], "LeftLowerLeg": [-12, 0, 0],
+        "RightUpperLeg": [-12, 0, -3], "RightLowerLeg": [-20, 0, 0]
+      },
+      "root_offset": [0, -0.10, 0.04]
+    },
+    "sword_thrust_end": {
+      "tags": ["strike", "sword", "thrust", "finisher"], "desc": "Full thrust: arm rams straight through center line, deep forward lunge, rear leg extended.",
+      "joints": {
+        "LowerTorso": [0, 22, 0], "UpperTorso": [-10, 32, 0], "Head": [0, -24, 0],
+        "RightUpperArm": [88, 0, -10], "RightLowerArm": [4, 0, 0],
+        "LeftUpperArm": [20, 0, 14], "LeftLowerArm": [70, 0, 0],
+        "LeftUpperLeg": [18, 0, 2], "LeftLowerLeg": [-20, 0, 0],
+        "RightUpperLeg": [-26, 0, -4], "RightLowerLeg": [-4, 0, 0], "RightFoot": [12, 0, 0]
+      },
+      "root_offset": [0, -0.16, -0.22]
+    },
+    "dash_lean": {
+      "tags": ["movement", "dash"], "desc": "Forward dash: hard torso lean, arms trailing behind, mid-stride legs.",
+      "joints": {
+        "UpperTorso": [-22, 0, 0], "Head": [10, 0, 0],
+        "RightUpperArm": [-28, 0, -12], "RightLowerArm": [30, 0, 0],
+        "LeftUpperArm": [-28, 0, 12], "LeftLowerArm": [30, 0, 0],
+        "RightUpperLeg": [24, 0, -3], "RightLowerLeg": [-18, 0, 0],
+        "LeftUpperLeg": [-20, 0, 2], "LeftLowerLeg": [-10, 0, 0]
+      },
+      "root_offset": [0, -0.12, 0]
+    },
+    "jump_tuck": {
+      "tags": ["aerial", "movement"], "desc": "Airborne tuck: knees pulled up, torso curled slightly, arms loose for balance.",
+      "joints": {
+        "UpperTorso": [-12, 0, 0], "Head": [4, 0, 0],
+        "RightUpperLeg": [70, 0, -3], "RightLowerLeg": [-95, 0, 0],
+        "LeftUpperLeg": [65, 0, 2], "LeftLowerLeg": [-90, 0, 0],
+        "RightUpperArm": [46, 0, -10], "RightLowerArm": [70, 0, 0],
+        "LeftUpperArm": [42, 0, 10], "LeftLowerArm": [75, 0, 0]
+      },
+      "root_offset": [0, 0.15, 0]
+    },
+    "aerial_spike_end": {
+      "tags": ["aerial", "strike", "finisher", "slam"], "desc": "Aerial spike follow-through: arm hammered down past the hips, torso crunched, legs scissored for rotation.",
+      "joints": {
+        "UpperTorso": [-30, 6, 0], "Head": [-8, 0, 0],
+        "RightUpperArm": [30, 0, -12], "RightLowerArm": [10, 0, 0],
+        "LeftUpperArm": [60, 0, 14], "LeftLowerArm": [60, 0, 0],
+        "RightUpperLeg": [-30, 0, -3], "RightLowerLeg": [-20, 0, 0],
+        "LeftUpperLeg": [40, 0, 2], "LeftLowerLeg": [-30, 0, 0]
+      },
+      "root_offset": [0, 0, 0]
+    },
+    "land_crouch": {
+      "tags": ["movement", "landing", "recover"], "desc": "Hard landing absorb: deep crouch, torso folded, arms out for balance.",
+      "joints": {
+        "UpperTorso": [-20, 0, 0], "Head": [12, 0, 0],
+        "RightUpperArm": [55, 0, -35], "RightLowerArm": [25, 0, 0],
+        "LeftUpperArm": [55, 0, 35], "LeftLowerArm": [25, 0, 0],
+        "RightUpperLeg": [-18, 0, -6], "RightLowerLeg": [-48, 0, 0],
+        "LeftUpperLeg": [22, 0, 6], "LeftLowerLeg": [-44, 0, 0]
+      },
+      "root_offset": [0, -0.5, 0]
+    },
+    "flinch_light": {
+      "tags": ["reaction", "hit_react"], "desc": "Light hit reaction: head snaps, shoulders rise, small backward stagger.",
+      "joints": {
+        "UpperTorso": [10, 8, 4], "Head": [12, -6, 0],
+        "RightUpperArm": [28, 0, -16], "RightLowerArm": [108, 0, 0],
+        "LeftUpperArm": [30, 0, 16], "LeftLowerArm": [110, 0, 0],
+        "LeftUpperLeg": [8, 0, 2], "RightUpperLeg": [-14, 0, -3], "RightLowerLeg": [-12, 0, 0]
+      },
+      "root_offset": [0, -0.05, 0.10]
+    },
+    "block_high": {
+      "tags": ["defense", "block"], "desc": "High block: both forearms raised in front of the face, chin tucked, braced crouch.",
+      "joints": {
+        "UpperTorso": [-8, 0, 0], "Head": [-6, 0, 0],
+        "RightUpperArm": [70, 0, -18], "RightLowerArm": [95, 0, 0],
+        "LeftUpperArm": [74, 0, 18], "LeftLowerArm": [98, 0, 0],
+        "LeftUpperLeg": [10, 0, 2], "LeftLowerLeg": [-14, 0, 0],
+        "RightUpperLeg": [-10, 0, -3], "RightLowerLeg": [-14, 0, 0]
+      },
+      "root_offset": [0, -0.10, 0.02]
+    },
+    "dodge_left": {
+      "tags": ["defense", "dodge", "movement"], "desc": "Slip to the left: torso leans hard left, weight shifts onto the left leg, guard stays up.",
+      "joints": {
+        "LowerTorso": [0, 6, 0], "UpperTorso": [-10, 4, -18], "Head": [0, 0, 8],
+        "RightUpperArm": [34, 0, -8], "RightLowerArm": [112, 0, 0],
+        "LeftUpperArm": [40, 0, 10], "LeftLowerArm": [104, 0, 0],
+        "LeftUpperLeg": [10, 0, -8], "LeftLowerLeg": [-22, 0, 0],
+        "RightUpperLeg": [-10, 0, 4], "RightLowerLeg": [-8, 0, 0]
+      },
+      "root_offset": [-0.45, -0.16, 0]
+    }
+  }
+}

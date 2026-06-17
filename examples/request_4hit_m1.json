@@ -1,0 +1,90 @@
+{
+  "_comment": "The choreography-level request: the exact MCP tool calls an AI agent makes for 'a fast anime 4-hit M1 combo'. No bone math anywhere.",
+  "tool_calls": [
+    {
+      "tool": "create_rig_session",
+      "args": {
+        "rig": "r15_blocky",
+        "fps": 60,
+        "engine": "auto"
+      }
+    },
+    {
+      "tool": "search_motion_reference",
+      "args": {
+        "query": "anime rush 4 hit combo"
+      }
+    },
+    {
+      "tool": "compose_move",
+      "args": {
+        "name": "m1_anime_4hit",
+        "template": "m1_combo",
+        "strikes": [
+          "jab_l",
+          "cross_r",
+          "hook_l",
+          "uppercut_r"
+        ],
+        "style": "anime_shonen",
+        "timing_profile": "anime_rush"
+      }
+    },
+    {
+      "tool": "apply_pose_fragments",
+      "args": {
+        "beat_id": "h4_windup",
+        "fragments": [
+          {
+            "name": "crouch_deep",
+            "weight": 0.6
+          },
+          {
+            "name": "on_toes",
+            "weight": 0.0
+          }
+        ]
+      },
+      "_why": "deepen the finisher telegraph beyond the template default"
+    },
+    {
+      "tool": "apply_style_modifiers",
+      "args": {
+        "overrides": {
+          "overshoot": 0.45,
+          "vibration": 0.65
+        }
+      }
+    },
+    {
+      "tool": "solve_animation",
+      "args": {}
+    },
+    {
+      "tool": "render_preview",
+      "args": {
+        "mode": "contact_sheet"
+      }
+    },
+    {
+      "tool": "critique_motion",
+      "args": {}
+    },
+    {
+      "tool": "repair_animation",
+      "args": {
+        "auto": true
+      },
+      "_when": "only if the critique returned mechanical findings"
+    },
+    {
+      "tool": "export_for_roblox",
+      "args": {
+        "formats": [
+          "fbx"
+        ],
+        "serve": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "format": "animmcp-references/1",
+  "description": "Reference animation database: timing signatures and observations frame-counted from public reference material. Entries carry NO motion data - they carry the lessons (cadence, holds, structure) the AI can transfer onto a plan. Grow this with save_as_reference (your own good results) and import_reference_clip (BVH timing extraction from Mixamo/Rokoko/DeepMotion downloads).",
+  "references": [
+    {
+      "name": "boxing_jab_cross_basic",
+      "tags": ["boxing", "punch", "jab", "cross", "realistic", "2hit"],
+      "source": "study: Mixamo 'Punching' + boxing footage frame counts",
+      "fps": 60,
+      "beat_times": [0.0, 0.18, 0.26, 0.31, 0.52, 0.62, 0.68, 1.05],
+      "beat_labels": ["start", "jab_windup_done", "jab_contact", "jab_retract_starts", "cross_windup_done", "cross_contact", "cross_retract", "guard_restored"],
+      "contact_hold_frames": 2,
+      "observations": [
+        "Jab retraction starts only ~3 frames after contact - the hand snaps back faster than it went out.",
+        "Cross windup overlaps the jab retraction completely; the body never passes through neutral.",
+        "Hips lead the cross by ~4 frames; the fist is the LAST thing to arrive."
+      ],
+      "suggested_profile": "weighty_realistic", "suggested_style": "grounded_realistic"
+    },
+    {
+      "name": "anime_rush_4hit",
+      "tags": ["anime", "punch", "combo", "4hit", "m1", "fast"],
+      "source": "study: frame-counted shonen fight scenes (rush chain into launcher)",
+      "fps": 60,
+      "beat_times": [0.0, 0.10, 0.16, 0.38, 0.45, 0.68, 0.75, 1.02, 1.18, 1.55],
+      "beat_labels": ["start", "h1_windup", "h1_contact", "h2_windup", "h2_contact", "h3_windup", "h3_contact", "h4_windup_big", "h4_contact", "settle_done"],
+      "contact_hold_frames": 4,
+      "observations": [
+        "Strikes are 2-4 frames; almost all time lives in windups and holds.",
+        "Hit 4 windup is ~1.7x longer than hits 1-3 - the pause IS the tell that the finisher is coming.",
+        "Contact poses hold noticeably long (4-6 frames) with a 2-3 frame hit-stop on the finisher.",
+        "Each hit's torso rotation is bigger than the last: roughly 15/25/35/50 degrees of yaw."
+      ],
+      "suggested_profile": "anime_rush", "suggested_style": "anime_shonen"
+    },
+    {
+      "name": "muay_thai_kick_finish",
+      "tags": ["kick", "muay_thai", "finisher", "realistic"],
+      "source": "study: muay thai teep/roundhouse frame counts",
+      "fps": 60,
+      "beat_times": [0.0, 0.22, 0.30, 0.36, 0.75],
+      "beat_labels": ["start", "chamber_done", "extension_contact", "rechamber", "planted"],
+      "contact_hold_frames": 3,
+      "observations": [
+        "The kick re-chambers before planting - never swings straight down from extension.",
+        "Standing leg pivots ~30 degrees during extension; lock the standing foot and let IK absorb it.",
+        "Torso counter-lean peaks exactly at contact, not before."
+      ],
+      "suggested_profile": "weighty_realistic", "suggested_style": "grounded_realistic"
+    },
+    {
+      "name": "greatsword_overhead_crush",
+      "tags": ["sword", "heavy", "overhead", "finisher", "knockdown"],
+      "source": "study: Monster-Hunter-style greatsword timing",
+      "fps": 60,
+      "beat_times": [0.0, 0.55, 0.64, 0.80, 1.45],
+      "beat_labels": ["start", "full_raise", "impact", "blade_settles_in_ground", "recover_done"],
+      "contact_hold_frames": 9,
+      "observations": [
+        "Windup has a 6-8 frame HOLD at the top before release - charge reads, then payoff.",
+        "Impact buries: the end pose holds with only vibration for ~9 frames.",
+        "Recovery is slower than the windup. Heavy weapons pay endlag forward."
+      ],
+      "suggested_profile": "heavy_single", "suggested_style": "heavy_brute"
+    },
+    {
+      "name": "katana_iai_slash",
+      "tags": ["sword", "katana", "dash", "fast", "anime"],
+      "source": "study: iaijutsu draw-cut anime sequences",
+      "fps": 60,
+      "beat_times": [0.0, 0.30, 0.33, 0.85],
+      "beat_labels": ["start", "dash_done_blade_still_sheathed", "cut_complete", "sheath_settle"],
+      "contact_hold_frames": 12,
+      "observations": [
+        "The cut itself is 2 frames - functionally a teleport of the blade. The long sheath-settle hold sells it after the fact.",
+        "Dash root motion is gameplay-driven; the body holds one lean pose for the whole dash.",
+        "End pose holds dead still: stillness after extreme speed is the entire style."
+      ],
+      "suggested_profile": "anime_rush", "suggested_style": "speedster"
+    },
+    {
+      "name": "uppercut_launcher",
+      "tags": ["punch", "uppercut", "launcher", "finisher", "anime"],
+      "source": "study: fighting-game launcher frame data (Tekken/SF juggle starters)",
+      "fps": 60,
+      "beat_times": [0.0, 0.26, 0.33, 0.42, 0.95],
+      "beat_labels": ["start", "crouch_loaded", "contact", "full_rise_held", "recovered"],
+      "contact_hold_frames": 5,
+      "observations": [
+        "The crouch dips ~12% of character height; rise begins 2 frames BEFORE the fist fires (legs lead).",
+        "Fist path is a vertical arc that starts at the hip and exits above head height.",
+        "Heels leave the ground at contact - on_toes fragment at the extend beat."
+      ],
+      "suggested_profile": "snappy_m1", "suggested_style": "anime_shonen"
+    },
+    {
+      "name": "dash_gap_closer",
+      "tags": ["dash", "movement", "gap_closer"],
+      "source": "study: action-game dash attacks (DMC stinger pattern)",
+      "fps": 60,
+      "beat_times": [0.0, 0.12, 0.32, 0.40, 0.46, 0.9],
+      "beat_labels": ["start", "lean_committed", "dash_end", "strike_contact", "overshoot_settle", "recovered"],
+      "contact_hold_frames": 4,
+      "observations": [
+        "Strike begins BEFORE the dash fully stops - momentum flows into the hit.",
+        "Body overshoots the stop point then settles back ~0.3 studs: free juice from back easing on root motion.",
+        "Dash distance is gameplay root motion; anim only carries the lean."
+      ],
+      "suggested_profile": "snappy_m1", "suggested_style": "speedster"
+    },
+    {
+      "name": "aerial_spike_slam",
+      "tags": ["aerial", "slam", "finisher"],
+      "source": "study: platform-fighter dair/spike timing",
+      "fps": 60,
+      "beat_times": [0.0, 0.20, 0.34, 0.40, 0.70, 1.0],
+      "beat_labels": ["jump_start", "apex_tuck", "spike_windup_done", "spike_contact", "land", "recovered"],
+      "contact_hold_frames": 3,
+      "observations": [
+        "The tuck at apex is the anticipation - knees up reads from any camera angle.",
+        "Spike contact happens on the way DOWN; the fall accelerates through it.",
+        "Landing crouch depth sells the fall height; skip it and the whole move floats."
+      ],
+      "suggested_profile": "snappy_m1", "suggested_style": "anime_shonen"
+    }
+  ]
+}

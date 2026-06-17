@@ -1,0 +1,146 @@
+{
+  "format": "animmcp-grammar/1",
+  "description": "Motion grammar: the vocabulary (strike catalog) and syntax (move templates + composition rules) of combat animation. compose_move expands a choreography request into beats using this file. The AI picks strikes and order; the grammar supplies poses, IK anchors, arcs and markers per strike.",
+  "strikes": {
+    "jab_l":          {"desc": "Fast lead-hand straight. Low commitment, combo starter.", "windup_pose": "jab_windup_l", "extend_pose": "jab_extend_l", "effector": "left_hand", "anchor": "enemy_chest", "arc": {"shape": "straight", "bow": 0.0}, "energy": 1, "tags": ["punch", "fast"], "sfx": "whoosh_light", "damage": 1.0},
+    "jab_r":          {"desc": "Fast right-hand straight (mirrored jab).", "windup_pose": "jab_windup_r", "extend_pose": "jab_extend_r", "effector": "right_hand", "anchor": "enemy_chest", "arc": {"shape": "straight", "bow": 0.0}, "energy": 1, "tags": ["punch", "fast"], "sfx": "whoosh_light", "damage": 1.0},
+    "cross_r":        {"desc": "Rear-hand power straight. The bread-and-butter second hit.", "windup_pose": "cross_windup_r", "extend_pose": "cross_extend_r", "effector": "right_hand", "anchor": "punch_through_chest", "arc": {"shape": "straight", "bow": 0.0}, "energy": 2, "tags": ["punch"], "sfx": "whoosh_med", "damage": 1.15},
+    "cross_l":        {"desc": "Left power straight (mirrored cross).", "windup_pose": "cross_windup_l", "extend_pose": "cross_extend_l", "effector": "left_hand", "anchor": "punch_through_chest", "arc": {"shape": "straight", "bow": 0.0}, "energy": 2, "tags": ["punch"], "sfx": "whoosh_med", "damage": 1.15},
+    "hook_r":         {"desc": "Right hook: horizontal whip, elbow stays bent, torso does the work.", "windup_pose": "hook_windup_r", "extend_pose": "hook_extend_r", "effector": "right_hand", "anchor": "enemy_head", "arc": {"shape": "arc_right", "bow": 0.45}, "energy": 2, "tags": ["punch", "arc"], "sfx": "whoosh_med", "damage": 1.2},
+    "hook_l":         {"desc": "Left hook (mirrored).", "windup_pose": "hook_windup_l", "extend_pose": "hook_extend_l", "effector": "left_hand", "anchor": "enemy_head", "arc": {"shape": "arc_left", "bow": 0.45}, "energy": 2, "tags": ["punch", "arc"], "sfx": "whoosh_med", "damage": 1.2},
+    "uppercut_r":     {"desc": "Rising right uppercut. Launcher-grade finisher: deep crouch into full body extension.", "windup_pose": "uppercut_windup_r", "extend_pose": "uppercut_extend_r", "effector": "right_hand", "anchor": "uppercut_exit", "arc": {"shape": "arc_up", "bow": 0.5}, "energy": 3, "tags": ["punch", "finisher", "launcher"], "sfx": "whoosh_heavy", "damage": 1.5, "knockback": [0, 18, -6]},
+    "uppercut_l":     {"desc": "Rising left uppercut (mirrored).", "windup_pose": "uppercut_windup_l", "extend_pose": "uppercut_extend_l", "effector": "left_hand", "anchor": "uppercut_exit", "arc": {"shape": "arc_up", "bow": 0.5}, "energy": 3, "tags": ["punch", "finisher", "launcher"], "sfx": "whoosh_heavy", "damage": 1.5, "knockback": [0, 18, -6]},
+    "kick_front_r":   {"desc": "Right front push-kick at gut height. Creates space; good combo ender.", "windup_pose": "front_kick_chamber_r", "extend_pose": "front_kick_extend_r", "effector": "right_foot", "anchor": "kick_gut_height", "arc": {"shape": "straight", "bow": 0.1}, "energy": 2, "tags": ["kick", "pushback"], "sfx": "whoosh_med", "damage": 1.25, "knockback": [0, 4, -22]},
+    "kick_front_l":   {"desc": "Left front push-kick (mirrored).", "windup_pose": "front_kick_chamber_l", "extend_pose": "front_kick_extend_l", "effector": "left_foot", "anchor": "kick_gut_height", "arc": {"shape": "straight", "bow": 0.1}, "energy": 2, "tags": ["kick", "pushback"], "sfx": "whoosh_med", "damage": 1.25, "knockback": [0, 4, -22]},
+    "overhead_smash": {"desc": "Two-handed overhead slam. Massive telegraph, knockdown finisher.", "windup_pose": "overhead_smash_windup", "extend_pose": "overhead_smash_end", "effector": "right_hand", "anchor": "ground_front", "arc": {"shape": "arc_up", "bow": 0.55}, "energy": 4, "tags": ["heavy", "finisher", "knockdown"], "sfx": "whoosh_heavy", "damage": 1.8, "knockback": [0, 2, -10], "extra_hit_pause": 2},
+    "slash_diag_r":   {"desc": "Right-to-left diagonal sword slash from high guard.", "windup_pose": "sword_windup_high_r", "extend_pose": "sword_slash_diag_end", "effector": "right_hand", "anchor": "low_sweep_front", "arc": {"shape": "arc_right", "bow": 0.5}, "energy": 2, "tags": ["sword", "slash", "arc"], "sfx": "blade_swing", "damage": 1.2, "trail": true},
+    "thrust_r":       {"desc": "Sword thrust through center line with forward lunge.", "windup_pose": "sword_thrust_windup", "extend_pose": "sword_thrust_end", "effector": "right_hand", "anchor": "punch_through_chest", "arc": {"shape": "straight", "bow": 0.0}, "energy": 3, "tags": ["sword", "thrust", "finisher"], "sfx": "blade_thrust", "damage": 1.45, "trail": true, "knockback": [0, 3, -14]},
+    "aerial_spike":   {"desc": "Airborne downward spike. Use inside aerial template.", "windup_pose": "jump_tuck", "extend_pose": "aerial_spike_end", "effector": "right_hand", "anchor": "ground_front", "arc": {"shape": "arc_up", "bow": 0.5}, "energy": 3, "tags": ["aerial", "finisher", "slam"], "sfx": "whoosh_heavy", "damage": 1.6, "knockback": [0, -12, -4]}
+  },
+  "templates": {
+    "m1_combo": {
+      "desc": "Standard M1 chain: per hit -> windup, strike, contact(hold); the next hit's windup doubles as recovery (motion overlap). Final hit gets recover + settle beats, finisher emphasis, knockback.",
+      "structure_per_hit": ["windup", "strike", "contact"],
+      "tail": ["recover", "settle"],
+      "auto": {
+        "ik_on_strike": true,
+        "foot_lock_full": true,
+        "markers_per_hit": [
+          {"name": "SFX", "at": "windup", "value_from": "sfx", "offset": 0.0},
+          {"name": "HitboxOn", "at": "strike", "offset": -0.03},
+          {"name": "Hit", "at": "strike", "offset": 0.0, "value_from": "hit_index"},
+          {"name": "HitboxOff", "at": "contact", "offset": 0.02}
+        ],
+        "finisher_markers": [
+          {"name": "CameraShake", "at": "contact", "value": "0.6", "offset": 0.0},
+          {"name": "VFX", "at": "strike", "value": "impact_burst", "offset": 0.0}
+        ],
+        "hit_pause_on_finisher": true,
+        "idle_lead_in": true
+      }
+    },
+    "single_heavy": {
+      "desc": "One telegraphed heavy: idle -> windup (long) -> strike -> contact (long) -> recover -> settle. Pair with heavy_single timing.",
+      "structure_per_hit": ["windup", "strike", "contact"],
+      "tail": ["recover", "settle"],
+      "auto": {"ik_on_strike": true, "foot_lock_full": true, "hit_pause_on_finisher": true, "idle_lead_in": true,
+        "markers_per_hit": [
+          {"name": "SFX", "at": "windup", "value_from": "sfx", "offset": 0.0},
+          {"name": "HitboxOn", "at": "strike", "offset": -0.03},
+          {"name": "Hit", "at": "strike", "offset": 0.0, "value_from": "hit_index"},
+          {"name": "HitboxOff", "at": "contact", "offset": 0.03}
+        ],
+        "finisher_markers": [{"name": "CameraShake", "at": "contact", "value": "0.8", "offset": 0.0}]
+      }
+    },
+    "dash_attack": {
+      "desc": "Gap closer: dash lean with gameplay root motion, then one strike. Root motion exported for the game to drive.",
+      "lead": [{"role": "windup", "pose": "dash_lean", "tags": ["dash"]}],
+      "structure_per_hit": ["windup", "strike", "contact"],
+      "tail": ["recover", "settle"],
+      "auto": {"ik_on_strike": true, "foot_lock_full": false, "idle_lead_in": true,
+        "root_motion": {"kind": "dash", "vector": [0, 0, -8], "mode": "gameplay", "over": "lead"},
+        "markers_per_hit": [
+          {"name": "SFX", "at": "windup", "value_from": "sfx", "offset": 0.0},
+          {"name": "HitboxOn", "at": "strike", "offset": -0.03},
+          {"name": "Hit", "at": "strike", "offset": 0.0, "value_from": "hit_index"},
+          {"name": "HitboxOff", "at": "contact", "offset": 0.02}
+        ],
+        "extra_markers": [{"name": "DashStart", "at_beat_index": 1, "offset": -0.1}, {"name": "DashEnd", "at_beat_index": 1, "offset": 0.05}],
+        "hit_pause_on_finisher": true
+      }
+    },
+    "aerial_attack": {
+      "desc": "Airborne attack: jump tuck rise, spike at apex, land crouch. Vertical root motion is visual; game supplies real physics.",
+      "lead": [{"role": "windup", "pose": "jump_tuck", "tags": ["air"]}],
+      "structure_per_hit": ["windup", "strike", "contact"],
+      "tail": [{"role": "recover", "pose": "land_crouch"}, "settle"],
+      "auto": {"ik_on_strike": true, "foot_lock_full": false, "idle_lead_in": false,
+        "root_motion": {"kind": "hop", "vector": [0, 2.2, -1.5], "mode": "visual", "over": "lead"},
+        "markers_per_hit": [
+          {"name": "SFX", "at": "windup", "value_from": "sfx", "offset": 0.0},
+          {"name": "HitboxOn", "at": "strike", "offset": -0.03},
+          {"name": "Hit", "at": "strike", "offset": 0.0, "value_from": "hit_index"},
+          {"name": "HitboxOff", "at": "contact", "offset": 0.02}
+        ],
+        "hit_pause_on_finisher": true
+      }
+    },
+    "walk_cycle": {
+      "kind": "cycle",
+      "desc": "In-place looping walk built from the movement pose set: contact/down/passing/up on the left, auto-mirrored for the right half, plus a seam-closing repeat of key 1. ~1.0s full cycle at default tempo (pass target_duration to retime; in Roblox also sync via track:AdjustSpeed(walkSpeed/baseline)). Exports at Movement priority with FootL/FootR markers on the contact keys for footstep SFX. Strikes list is ignored. No foot locks BY DESIGN: planted feet sweep backward in place (the Humanoid drives travel), so accept foot_sliding warnings on cycles.",
+      "poses": ["walk_contact_l", "walk_down_l", "walk_passing_l", "walk_up_l"],
+      "mirror_second_half": true,
+      "beat_dur": 0.115,
+      "ease": "sine_in_out",
+      "loop": true,
+      "priority": "Movement",
+      "default_style": "grounded_realistic",
+      "markers": [
+        {"name": "FootL", "at_pose": "walk_contact_l", "value": "step"},
+        {"name": "FootR", "at_pose": "walk_contact_r", "value": "step"}
+      ]
+    },
+    "run_cycle": {
+      "kind": "cycle",
+      "desc": "In-place looping run: same 8-key structure as walk_cycle but ~0.63s per cycle, strong lean, pumping arms and a flight key per side. Movement priority, FootL/FootR markers on contacts, strikes ignored, no foot locks (in-place treadmill is correct).",
+      "poses": ["run_contact_l", "run_down_l", "run_passing_l", "run_air_l"],
+      "mirror_second_half": true,
+      "beat_dur": 0.07,
+      "ease": "sine_in_out",
+      "loop": true,
+      "priority": "Movement",
+      "default_style": "grounded_realistic",
+      "markers": [
+        {"name": "FootL", "at_pose": "run_contact_l", "value": "step"},
+        {"name": "FootR", "at_pose": "run_contact_r", "value": "step"}
+      ]
+    },
+    "idle_cycle": {
+      "kind": "cycle",
+      "desc": "Living neutral idle: breathes between idle_neutral and a weight shift with long sine holds (~4s loop). Idle priority so any movement/action track overrides it. Strikes ignored.",
+      "poses": ["idle_neutral", "idle_weight_shift"],
+      "holds": [0.5, 0.9],
+      "mirror_second_half": false,
+      "beat_dur": 0.9,
+      "ease": "sine_in_out",
+      "loop": true,
+      "priority": "Idle",
+      "default_style": "grounded_realistic",
+      "markers": []
+    }
+  },
+  "rules": [
+    {"id": "locomotion_in_place", "text": "Locomotion cycles (walk/run/idle templates) are authored IN PLACE with loop=true and NO foot locks: the Humanoid drives world travel, so planted feet sweeping backward (treadmill) is correct and foot_sliding warnings on cycles are expected. Export them at Movement/Idle priority - never Action - so combat moves override them."},
+    {"id": "alternate_sides", "text": "Consecutive strikes should alternate hands/sides unless intentionally doubling for style. Same-hand twice in a row reads as a stutter."},
+    {"id": "escalate_energy", "text": "Energy must ramp across a combo: each strike's energy >= previous. End on the highest-energy strike (finisher)."},
+    {"id": "counter_rotation", "text": "Torso must rotate INTO each strike and the windup must coil the OPPOSITE way. No vacuum punches: a fist without hip/shoulder rotation behind it always fails the impact gate."},
+    {"id": "anticipation_floor", "text": "Every strike needs >= 4 frames of windup at 60fps, even in rush styles. Below that the hit is invisible."},
+    {"id": "motion_overlap", "text": "Between combo hits, the next windup IS the recovery. Never return to neutral mid-combo."},
+    {"id": "vary_levels", "text": "Mix target heights across a combo (head/chest/gut) - flat-level combos read robotic."},
+    {"id": "arcs_for_hooks", "text": "Hooks, slashes and smashes travel on arcs; jabs, crosses and thrusts travel straight. Wrong path = wrong weight."},
+    {"id": "finisher_emphasis", "text": "The last hit gets: longer windup, bigger pose distance, longer contact hold, hit pause, camera shake, knockback. Players must FEEL the chain end."},
+    {"id": "guard_discipline", "text": "The non-striking hand stays in guard unless the style says otherwise. Use the guard_arms_* fragments as overlays."},
+    {"id": "settle_before_idle", "text": "After the last recovery, add a settle beat easing back to idle so loops and transitions don't pop."}
+  ]
+}

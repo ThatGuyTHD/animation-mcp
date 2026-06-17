@@ -1,0 +1,73 @@
+{
+  "format": "animmcp-fragments/1",
+  "description": "Pose fragments: masked partial poses layered onto base poses with a weight. Weight scales each joint rotation (slerp from current; >1.0 exaggerates). Same euler conventions as core_poses.json.",
+  "fragments": {
+    "guard_arms_tight": {
+      "tags": ["arms", "guard"], "desc": "Both fists tight at the chin. Layer over recovery beats so the guard never drops.",
+      "joints": {"RightUpperArm": [30, 0, -10], "RightLowerArm": [118, 0, 0], "LeftUpperArm": [34, 0, 12], "LeftLowerArm": [112, 0, 0]}
+    },
+    "guard_arms_open": {
+      "tags": ["arms", "guard"], "desc": "Looser, wider guard. Reads aggressive / brawler.",
+      "joints": {"RightUpperArm": [42, 0, -22], "RightLowerArm": [96, 0, 0], "LeftUpperArm": [46, 0, 24], "LeftLowerArm": [92, 0, 0]}
+    },
+    "arms_trail_back": {
+      "tags": ["arms", "movement"], "desc": "Both arms swept behind the body - dashes, lunges, naruto-run energy.",
+      "joints": {"RightUpperArm": [-26, 0, -14], "RightLowerArm": [26, 0, 0], "LeftUpperArm": [-26, 0, 14], "LeftLowerArm": [26, 0, 0]}
+    },
+    "fist_chamber_r": {
+      "tags": ["arms", "windup", "right"], "desc": "Right fist pulled back to the ribs, ready to fire.",
+      "joints": {"RightUpperArm": [18, 0, -6], "RightLowerArm": [122, 0, 0]}
+    },
+    "fist_chamber_l": {
+      "tags": ["arms", "windup", "left"], "desc": "Left fist pulled back to the ribs, ready to fire.",
+      "joints": {"LeftUpperArm": [18, 0, 6], "LeftLowerArm": [122, 0, 0]}
+    },
+    "twist_right_side_fwd": {
+      "tags": ["torso", "rotation"], "desc": "Upper torso rotated so the RIGHT shoulder leads. Stack on right-hand strikes for extra power.",
+      "joints": {"UpperTorso": [0, 26, 0]}
+    },
+    "twist_left_side_fwd": {
+      "tags": ["torso", "rotation"], "desc": "Upper torso rotated so the LEFT shoulder leads.",
+      "joints": {"UpperTorso": [0, -26, 0]}
+    },
+    "lean_forward": {
+      "tags": ["torso"], "desc": "Aggressive forward lean. Adds commitment to strikes and dashes.",
+      "joints": {"UpperTorso": [-18, 0, 0]}
+    },
+    "lean_back": {
+      "tags": ["torso"], "desc": "Backward lean - evasion, kick counterbalance, knockback flavor.",
+      "joints": {"UpperTorso": [14, 0, 0]}
+    },
+    "crouch_small": {
+      "tags": ["legs", "root"], "desc": "Slight extra knee bend and root drop. Grounds any pose.",
+      "joints": {"RightUpperLeg": [-6, 0, 0], "LeftUpperLeg": [6, 0, 0], "RightLowerLeg": [-18, 0, 0], "LeftLowerLeg": [-18, 0, 0]},
+      "root_offset": [0, -0.15, 0]
+    },
+    "crouch_deep": {
+      "tags": ["legs", "root"], "desc": "Deep crouch for big anticipation or landing absorbs.",
+      "joints": {"RightUpperLeg": [-16, 0, -4], "LeftUpperLeg": [18, 0, 4], "RightLowerLeg": [-44, 0, 0], "LeftLowerLeg": [-42, 0, 0]},
+      "root_offset": [0, -0.42, 0]
+    },
+    "on_toes": {
+      "tags": ["legs", "root"], "desc": "Raised onto the balls of the feet - launchers, uppercuts, anticipation lift.",
+      "joints": {"RightFoot": [18, 0, 0], "LeftFoot": [18, 0, 0]},
+      "root_offset": [0, 0.12, 0]
+    },
+    "wide_stance": {
+      "tags": ["legs", "stance"], "desc": "Feet planted wide for heavy moves.",
+      "joints": {"RightUpperLeg": [-14, 0, -8], "LeftUpperLeg": [14, 0, 8], "RightLowerLeg": [-12, 0, 0], "LeftLowerLeg": [-12, 0, 0]}
+    },
+    "head_snap_right": {
+      "tags": ["head"], "desc": "Head whipped toward the right side.",
+      "joints": {"Head": [0, -22, 0]}
+    },
+    "head_snap_left": {
+      "tags": ["head"], "desc": "Head whipped toward the left side.",
+      "joints": {"Head": [0, 22, 0]}
+    },
+    "chin_tuck": {
+      "tags": ["head", "defense"], "desc": "Chin tucked - defensive, braced for impact.",
+      "joints": {"Head": [-12, 0, 0]}
+    }
+  }
+}

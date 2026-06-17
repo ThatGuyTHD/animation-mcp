@@ -1,0 +1,90 @@
+{
+  "format": "animmcp-bad-examples/1",
+  "description": "Anti-pattern database: known failure modes, what they look like, what causes them in THIS system, and which quality gate catches them. critique_motion cites these by id. Read before composing; cheaper than learning each one by iteration.",
+  "bad_examples": [
+    {
+      "id": "vacuum_punch",
+      "symptom": "Punch looks weightless - arm moves but the hit means nothing.",
+      "cause": "Strike pose differs from windup only in the arm. No torso yaw delta, no root drive.",
+      "fix_in_this_system": "Use windup/extend pose pairs with opposing LowerTorso/UpperTorso yaw (the catalog pairs already do this). Stack twist_* fragments or raise style exaggeration.",
+      "gate": "weak_impact"
+    },
+    {
+      "id": "foot_skate",
+      "symptom": "Feet slide across the ground while the body rotates or shifts.",
+      "cause": "Root/torso rotation or root_offset changes between beats with no foot locks, so FK legs drag the feet through the floor plane.",
+      "fix_in_this_system": "lock_feet across the whole grounded span (m1_combo template does this automatically). Repair fix id: pin_feet.",
+      "gate": "foot_sliding"
+    },
+    {
+      "id": "floaty_everything",
+      "symptom": "Whole move feels underwater; nothing snaps.",
+      "cause": "Uniform beat durations + sine easing on strikes (see timing profile floaty_wrong).",
+      "fix_in_this_system": "Use a real timing profile (strikes <= 0.08s) and snap/expo_in strike easing. Repair fix id: retime_strikes.",
+      "gate": "floaty"
+    },
+    {
+      "id": "mushy_contact",
+      "symptom": "Hits happen but you can't SEE them land; combo reads as waving.",
+      "cause": "No contact hold - the pose passes through the extension in 1-2 frames straight into recovery.",
+      "fix_in_this_system": "Contact beats need hold >= 0.04s, plus style contact_hold_extra, plus hit pause on big hits. Repair fix id: add_contact_hold.",
+      "gate": "weak_impact"
+    },
+    {
+      "id": "popping_elbow",
+      "symptom": "Elbow snaps/flips for a frame mid-swing.",
+      "cause": "IK target passes too close to full reach (singularity) or behind the shoulder plane; the solver flips the bend side.",
+      "fix_in_this_system": "Keep anchors inside 95% reach; the solver clamps but a flipped pole still pops. Repair fix id: clamp_reach. Check elbow angular-velocity spikes in the critique report.",
+      "gate": "joint_integrity"
+    },
+    {
+      "id": "teleport_root",
+      "symptom": "Character pops to a new position between beats.",
+      "cause": "root_offset jumps between consecutive poses with a 1-frame gap, or root motion segment with zero duration.",
+      "fix_in_this_system": "Use set_root_motion with a real span and easing instead of pose root offsets for travel.",
+      "gate": "root_motion_bounds"
+    },
+    {
+      "id": "silhouette_mud",
+      "symptom": "From the gameplay camera you cannot tell what the character is doing.",
+      "cause": "Strike poses keep limbs inside the torso box (no extension past the body outline); front-on poses with no torso rotation.",
+      "fix_in_this_system": "Extension poses must push the effector >= 1.2 studs outside the torso; bladed stances and torso yaw create the outline. Check silhouette gate metrics.",
+      "gate": "silhouette"
+    },
+    {
+      "id": "robot_timing",
+      "symptom": "Combo is technically fast but feels metronomic and fake.",
+      "cause": "Identical windup durations for every hit; no escalation; equal holds.",
+      "fix_in_this_system": "finisher_mult in timing profiles + escalate_energy grammar rule. Vary hold lengths; the last hit must break the rhythm.",
+      "gate": "timing_rhythm"
+    },
+    {
+      "id": "marker_drift",
+      "symptom": "SFX/hitbox fire at the wrong moment in game even though the anim looks right.",
+      "cause": "Markers were placed at beat times before hit pauses shifted the timeline, or hand-edited frames after re-solving.",
+      "fix_in_this_system": "Always attach markers to beats (add_markers), never raw times - the compiler re-resolves them after every timeline change.",
+      "gate": "marker_alignment"
+    },
+    {
+      "id": "ice_skater_lunge",
+      "symptom": "Character glides forward with planted-looking legs during a lunge.",
+      "cause": "Visual root motion applied while both feet are locked for the whole span.",
+      "fix_in_this_system": "For visual lunges, release the rear foot lock during the travel; for gameplay-mode dashes keep the anim in place and let the game move the character.",
+      "gate": "foot_sliding"
+    },
+    {
+      "id": "priority_underride",
+      "symptom": "In Roblox the combat anim plays under the walk animation or gets overridden.",
+      "cause": "KeyframeSequence priority left at Core/Idle/Movement.",
+      "gate": "export_rules",
+      "fix_in_this_system": "Plans default to Action priority; only lower it deliberately."
+    },
+    {
+      "id": "uncapped_root_drift",
+      "symptom": "Looping idle/combo slowly walks the character across the map.",
+      "cause": "Loop enabled but first/last root positions differ.",
+      "fix_in_this_system": "Loop plans must end on a settle beat matching the first pose; the loop_seam gate diffs first/last frames.",
+      "gate": "loop_seam"
+    }
+  ]
+}

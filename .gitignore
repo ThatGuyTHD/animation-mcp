@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+uv.lock
+exports/
+assets/poses/learned_poses.json
+assets/references/learned_references.json

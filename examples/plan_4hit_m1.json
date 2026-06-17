@@ -1,0 +1,465 @@
+{
+  "name": "m1_anime_4hit",
+  "fps": 60,
+  "rig": "r15_blocky",
+  "priority": "Action",
+  "loop": false,
+  "timing_profile": "anime_rush",
+  "style": {
+    "base": "anime_shonen",
+    "overrides": {}
+  },
+  "beats": [
+    {
+      "id": "ready",
+      "role": "idle",
+      "pose": "idle_combat",
+      "fragments": [],
+      "t": null,
+      "dur": 0.1,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [],
+      "note": "lead-in from stance"
+    },
+    {
+      "id": "h1_windup",
+      "role": "windup",
+      "pose": "jab_windup_l",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:1",
+        "effector:left_hand",
+        "strike:jab_l"
+      ],
+      "note": "jab_l load"
+    },
+    {
+      "id": "h1_strike",
+      "role": "strike",
+      "pose": "jab_extend_l",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:1",
+        "effector:left_hand",
+        "strike:jab_l"
+      ],
+      "note": "jab_l fires"
+    },
+    {
+      "id": "h1_contact",
+      "role": "contact",
+      "pose": "jab_extend_l",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.02,
+      "ease": null,
+      "tags": [
+        "hit:1",
+        "effector:left_hand",
+        "strike:jab_l"
+      ],
+      "note": "jab_l impact hold"
+    },
+    {
+      "id": "h2_windup",
+      "role": "windup",
+      "pose": "cross_windup_r",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:2",
+        "effector:right_hand",
+        "strike:cross_r"
+      ],
+      "note": "cross_r load"
+    },
+    {
+      "id": "h2_strike",
+      "role": "strike",
+      "pose": "cross_extend_r",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:2",
+        "effector:right_hand",
+        "strike:cross_r"
+      ],
+      "note": "cross_r fires"
+    },
+    {
+      "id": "h2_contact",
+      "role": "contact",
+      "pose": "cross_extend_r",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.02,
+      "ease": null,
+      "tags": [
+        "hit:2",
+        "effector:right_hand",
+        "strike:cross_r"
+      ],
+      "note": "cross_r impact hold"
+    },
+    {
+      "id": "h3_windup",
+      "role": "windup",
+      "pose": "hook_windup_l",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:3",
+        "effector:left_hand",
+        "strike:hook_l"
+      ],
+      "note": "hook_l load"
+    },
+    {
+      "id": "h3_strike",
+      "role": "strike",
+      "pose": "hook_extend_l",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:3",
+        "effector:left_hand",
+        "strike:hook_l"
+      ],
+      "note": "hook_l fires"
+    },
+    {
+      "id": "h3_contact",
+      "role": "contact",
+      "pose": "hook_extend_l",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.02,
+      "ease": null,
+      "tags": [
+        "hit:3",
+        "effector:left_hand",
+        "strike:hook_l"
+      ],
+      "note": "hook_l impact hold"
+    },
+    {
+      "id": "h4_windup",
+      "role": "windup",
+      "pose": "uppercut_windup_r",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:4",
+        "effector:right_hand",
+        "strike:uppercut_r",
+        "finisher"
+      ],
+      "note": "uppercut_r load (finisher: bigger telegraph)"
+    },
+    {
+      "id": "h4_strike",
+      "role": "strike",
+      "pose": "uppercut_extend_r",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "hit:4",
+        "effector:right_hand",
+        "strike:uppercut_r",
+        "finisher"
+      ],
+      "note": "uppercut_r fires"
+    },
+    {
+      "id": "h4_contact",
+      "role": "contact",
+      "pose": "uppercut_extend_r",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.02,
+      "ease": null,
+      "tags": [
+        "hit:4",
+        "effector:right_hand",
+        "strike:uppercut_r",
+        "finisher"
+      ],
+      "note": "uppercut_r impact hold"
+    },
+    {
+      "id": "recover",
+      "role": "recover",
+      "pose": "recover_guard",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "finisher"
+      ],
+      "note": "return to stance"
+    },
+    {
+      "id": "settle",
+      "role": "settle",
+      "pose": "idle_combat",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [],
+      "note": "return to stance"
+    }
+  ],
+  "ik": [
+    {
+      "effector": "left_hand",
+      "from_beat": "h1_windup",
+      "to_beat": "h1_strike",
+      "anchor": "enemy_chest",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "straight",
+      "bow": 0.0,
+      "keep_orientation": false
+    },
+    {
+      "effector": "right_hand",
+      "from_beat": "h2_windup",
+      "to_beat": "h2_strike",
+      "anchor": "punch_through_chest",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "straight",
+      "bow": 0.0,
+      "keep_orientation": false
+    },
+    {
+      "effector": "left_hand",
+      "from_beat": "h3_windup",
+      "to_beat": "h3_strike",
+      "anchor": "enemy_head",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "arc_left",
+      "bow": 0.45,
+      "keep_orientation": false
+    },
+    {
+      "effector": "right_hand",
+      "from_beat": "h4_windup",
+      "to_beat": "h4_strike",
+      "anchor": "uppercut_exit",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shape": "arc_up",
+      "bow": 0.5,
+      "keep_orientation": false
+    }
+  ],
+  "foot_locks": [
+    {
+      "foot": "left",
+      "from_beat": "ready",
+      "to_beat": "settle"
+    },
+    {
+      "foot": "right",
+      "from_beat": "ready",
+      "to_beat": "settle"
+    }
+  ],
+  "root_motion": [],
+  "hit_pauses": [
+    {
+      "at_beat": "h4_strike",
+      "frames": 3,
+      "decay": 0.6
+    }
+  ],
+  "markers": [
+    {
+      "at_beat": "h1_windup",
+      "name": "SFX",
+      "value": "whoosh_light",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h1_strike",
+      "name": "HitboxOn",
+      "value": "",
+      "offset": -0.03
+    },
+    {
+      "at_beat": "h1_strike",
+      "name": "Hit",
+      "value": "1",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h1_contact",
+      "name": "HitboxOff",
+      "value": "",
+      "offset": 0.02
+    },
+    {
+      "at_beat": "h1_contact",
+      "name": "ComboNext",
+      "value": "hit2",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h2_windup",
+      "name": "SFX",
+      "value": "whoosh_med",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h2_strike",
+      "name": "HitboxOn",
+      "value": "",
+      "offset": -0.03
+    },
+    {
+      "at_beat": "h2_strike",
+      "name": "Hit",
+      "value": "2",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h2_contact",
+      "name": "HitboxOff",
+      "value": "",
+      "offset": 0.02
+    },
+    {
+      "at_beat": "h2_contact",
+      "name": "ComboNext",
+      "value": "hit3",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h3_windup",
+      "name": "SFX",
+      "value": "whoosh_med",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h3_strike",
+      "name": "HitboxOn",
+      "value": "",
+      "offset": -0.03
+    },
+    {
+      "at_beat": "h3_strike",
+      "name": "Hit",
+      "value": "3",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h3_contact",
+      "name": "HitboxOff",
+      "value": "",
+      "offset": 0.02
+    },
+    {
+      "at_beat": "h3_contact",
+      "name": "ComboNext",
+      "value": "hit4",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h4_windup",
+      "name": "SFX",
+      "value": "whoosh_heavy",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h4_strike",
+      "name": "HitboxOn",
+      "value": "",
+      "offset": -0.03
+    },
+    {
+      "at_beat": "h4_strike",
+      "name": "Hit",
+      "value": "4",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h4_contact",
+      "name": "HitboxOff",
+      "value": "",
+      "offset": 0.02
+    },
+    {
+      "at_beat": "h4_contact",
+      "name": "CameraShake",
+      "value": "0.6",
+      "offset": 0.0
+    },
+    {
+      "at_beat": "h4_strike",
+      "name": "VFX",
+      "value": "impact_burst",
+      "offset": 0.0
+    }
+  ],
+  "overlays": [
+    {
+      "fragment": "guard_arms_tight",
+      "from_beat": "recover",
+      "to_beat": "settle",
+      "weight": 0.7
+    }
+  ],
+  "time_scale": 1.0,
+  "smooth_root": false,
+  "notes": "",
+  "_comment": "Level 1/2 semantic plan generated by compose_move. The AI edits THIS through tools; it never sees Level 3 (solved bone transforms)."
+}

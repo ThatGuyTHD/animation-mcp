@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "animation-mcp": {
+      "command": "uv",
+      "args": ["--directory", "C:/ABSOLUTE/PATH/TO/Animation MCP", "run", "animation-mcp"],
+      "env": {
+        "ANIMMCP_ENGINE": "auto"
+      }
+    }
+  }
+}

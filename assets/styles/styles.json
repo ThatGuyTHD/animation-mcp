@@ -1,0 +1,43 @@
+{
+  "format": "animmcp-styles/1",
+  "description": "Style presets: named bundles of continuous sliders. Every parameter can be overridden per-plan via apply_style_modifiers. These shape HOW the compiled motion moves, never WHAT happens.",
+  "parameters": {
+    "exaggeration":       "0..1  scales torso/head/root rotation channels on strike+windup poses (pose deltas pushed further)",
+    "overshoot":          "0..0.6 back-ease overshoot on strikes: limb blows past the pose and settles back",
+    "settle":             "0..1  adds a small counter-rotation settle key after contact holds",
+    "drag_frames":        "0..4  follow-through: child joints (hands/feet/head) key offsets in frames by chain depth",
+    "contact_hold_extra": "seconds added to every contact beat hold (impact readability)",
+    "arc_bias":           "0..0.6 default bow added to IK motion paths when the directive has none",
+    "hit_pause_default":  "frames of hit pause auto-added at contact beats tagged hit:* if the plan has none",
+    "vibration":          "0..1  decaying torso shake during hit pauses",
+    "windup_ease":        "default easing into windup poses",
+    "strike_ease":        "default easing into strike poses",
+    "recover_ease":       "default easing into recover/settle poses"
+  },
+  "styles": {
+    "anime_shonen": {
+      "desc": "Snappy shonen anime: huge anticipation, instant strikes with overshoot, long readable holds, follow-through drag everywhere.",
+      "exaggeration": 0.55, "overshoot": 0.40, "settle": 0.50, "drag_frames": 1.6,
+      "contact_hold_extra": 0.045, "arc_bias": 0.35, "hit_pause_default": 3, "vibration": 0.55,
+      "windup_ease": "sine_in_out", "strike_ease": "snap", "recover_ease": "cubic_out"
+    },
+    "grounded_realistic": {
+      "desc": "Weighty, believable martial arts. Minimal overshoot, short holds, conservative arcs.",
+      "exaggeration": 0.12, "overshoot": 0.08, "settle": 0.15, "drag_frames": 1.0,
+      "contact_hold_extra": 0.015, "arc_bias": 0.10, "hit_pause_default": 1, "vibration": 0.2,
+      "windup_ease": "cubic_in_out", "strike_ease": "expo_in", "recover_ease": "sine_in_out"
+    },
+    "heavy_brute": {
+      "desc": "Slow crushing power: long telegraphs, heavy follow-through drag, big contact holds and pauses.",
+      "exaggeration": 0.45, "overshoot": 0.15, "settle": 0.35, "drag_frames": 2.6,
+      "contact_hold_extra": 0.06, "arc_bias": 0.20, "hit_pause_default": 5, "vibration": 0.7,
+      "windup_ease": "quad_in", "strike_ease": "cubic_in", "recover_ease": "cubic_out"
+    },
+    "speedster": {
+      "desc": "Blur-fast rushdown: tiny windups, extreme overshoot snap, big arcs, minimal drag so nothing smears the read.",
+      "exaggeration": 0.35, "overshoot": 0.50, "settle": 0.30, "drag_frames": 0.6,
+      "contact_hold_extra": 0.03, "arc_bias": 0.45, "hit_pause_default": 2, "vibration": 0.4,
+      "windup_ease": "sine_out", "strike_ease": "snap", "recover_ease": "quart_out"
+    }
+  }
+}

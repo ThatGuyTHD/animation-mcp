@@ -1,0 +1,162 @@
+{
+  "format": "animmcp-poses/1",
+  "description": "Non-combat locomotion poses: neutral idles, walk cycle, run cycle, jump/fall, crouch. Tracked seed asset (unlike the volatile, gitignored learned_poses.json). Same euler conventions as core_poses.json. Gait poses are authored left-side only (_l); the library auto-mirrors *_r. CYCLE ASSEMBLY: a full walk loop is contact_l -> down_l -> passing_l -> up_l -> contact_r -> down_r -> passing_r -> up_r -> (loop), ~0.10-0.13s per beat at 60fps (full cycle ~0.85-1.05s); run uses the same 8-beat order at ~0.06-0.08s per beat (full cycle ~0.5-0.65s). Author cycles IN PLACE with loop=true and NO foot locks - planted feet sweeping backward (treadmill) is correct for Roblox locomotion (the Humanoid drives travel), so expect and accept foot_sliding warnings on cycles.",
+  "poses": {
+    "idle_neutral": {
+      "tags": ["movement", "idle", "stance", "neutral"],
+      "desc": "Relaxed squared standing idle: feet under hips (NO combat blading), arms hanging with a soft elbow, tiny asymmetry so it doesn't read robotic. Use instead of idle_combat for the ready/settle beats of every non-combat animation.",
+      "joints": {
+        "UpperTorso": [-2, 1, 0], "Head": [1, -2, 0],
+        "RightUpperArm": [3, 0, 5], "RightLowerArm": [9, 0, 0],
+        "LeftUpperArm": [2, 0, -4], "LeftLowerArm": [7, 0, 0],
+        "RightUpperLeg": [0, 0, 3], "RightLowerLeg": [-4, 0, 0],
+        "LeftUpperLeg": [0, 0, -3], "LeftLowerLeg": [-5, 0, 0]
+      },
+      "root_offset": [0, -0.02, 0]
+    },
+    "idle_weight_shift": {
+      "tags": ["movement", "idle", "neutral", "variant"],
+      "desc": "Weight settled onto the right leg, left leg relaxed, hips tipped with a torso counter-lean. Alternate with idle_neutral (hold each ~0.8-1.5s, sine_in_out) for a living idle loop.",
+      "joints": {
+        "LowerTorso": [0, 0, 3], "UpperTorso": [-2, 4, -4], "Head": [0, -3, 2],
+        "RightUpperArm": [3, 0, 6], "RightLowerArm": [10, 0, 0],
+        "LeftUpperArm": [2, 0, -5], "LeftLowerArm": [8, 0, 0],
+        "RightUpperLeg": [-1, 0, 1], "RightLowerLeg": [-2, 0, 0],
+        "LeftUpperLeg": [3, 0, -6], "LeftLowerLeg": [-14, 0, 0], "LeftFoot": [2, 0, 0]
+      },
+      "root_offset": [0.07, -0.05, 0]
+    },
+    "walk_contact_l": {
+      "tags": ["movement", "walk", "cycle", "contact", "left", "locomotion"],
+      "desc": "Walk key 1/4: left heel strikes ahead (toes up), right leg trailing into toe-off, right arm swung forward to counter. Pelvis leads left, shoulders counter-rotate.",
+      "joints": {
+        "LowerTorso": [0, -5, 0], "UpperTorso": [-3, 8, 0], "Head": [0, -3, 0],
+        "LeftUpperLeg": [27, 0, -2], "LeftLowerLeg": [-5, 0, 0], "LeftFoot": [13, 0, 0],
+        "RightUpperLeg": [-21, 0, 2], "RightLowerLeg": [-9, 0, 0], "RightFoot": [-17, 0, 0],
+        "RightUpperArm": [17, 0, 3], "RightLowerArm": [14, 0, 0],
+        "LeftUpperArm": [-15, 0, -3], "LeftLowerArm": [9, 0, 0]
+      },
+      "root_offset": [0, -0.05, 0]
+    },
+    "walk_down_l": {
+      "tags": ["movement", "walk", "cycle", "down", "left", "locomotion"],
+      "desc": "Walk key 2/4: weight absorbed onto the bent left leg - the LOWEST point of the cycle. Right leg folding to come through, arm swing decelerating.",
+      "joints": {
+        "LowerTorso": [0, -3, 0], "UpperTorso": [-4, 5, 0], "Head": [0, -2, 0],
+        "LeftUpperLeg": [13, 0, -2], "LeftLowerLeg": [-17, 0, 0], "LeftFoot": [1, 0, 0],
+        "RightUpperLeg": [-13, 0, 2], "RightLowerLeg": [-30, 0, 0], "RightFoot": [-12, 0, 0],
+        "RightUpperArm": [7, 0, 3], "RightLowerArm": [12, 0, 0],
+        "LeftUpperArm": [-6, 0, -3], "LeftLowerArm": [8, 0, 0]
+      },
+      "root_offset": [0, -0.1, 0]
+    },
+    "walk_passing_l": {
+      "tags": ["movement", "walk", "cycle", "passing", "left", "locomotion"],
+      "desc": "Walk key 3/4: body rising over a near-straight left leg while the right leg passes underneath, arms crossing neutral.",
+      "joints": {
+        "UpperTorso": [-3, 0, 1], "Head": [0, 0, -1],
+        "LeftUpperLeg": [1, 0, -2], "LeftLowerLeg": [-7, 0, 0],
+        "RightUpperLeg": [9, 0, 2], "RightLowerLeg": [-39, 0, 0], "RightFoot": [-9, 0, 0],
+        "RightUpperArm": [1, 0, 3], "RightLowerArm": [10, 0, 0],
+        "LeftUpperArm": [-1, 0, -3], "LeftLowerArm": [9, 0, 0]
+      },
+      "root_offset": [0, -0.03, 0]
+    },
+    "walk_up_l": {
+      "tags": ["movement", "walk", "cycle", "up", "left", "locomotion"],
+      "desc": "Walk key 4/4: HIGHEST point - left toes pushing off behind, right leg reaching for the next contact, pelvis/shoulders rotating through neutral toward the mirrored half. Flows into walk_contact_r.",
+      "joints": {
+        "LowerTorso": [0, 4, 0], "UpperTorso": [-3, -6, 0], "Head": [0, 2, 0],
+        "LeftUpperLeg": [-15, 0, -2], "LeftLowerLeg": [-12, 0, 0], "LeftFoot": [-18, 0, 0],
+        "RightUpperLeg": [23, 0, 2], "RightLowerLeg": [-24, 0, 0], "RightFoot": [5, 0, 0],
+        "LeftUpperArm": [12, 0, -3], "LeftLowerArm": [11, 0, 0],
+        "RightUpperArm": [-11, 0, 3], "RightLowerArm": [9, 0, 0]
+      },
+      "root_offset": [0, 0.01, 0]
+    },
+    "run_contact_l": {
+      "tags": ["movement", "run", "cycle", "contact", "left", "locomotion"],
+      "desc": "Run key 1/4: left foot strikes under a strong forward lean, trailing right leg folded high behind, arms pumping at ~90-degree elbows (right arm driven forward).",
+      "joints": {
+        "LowerTorso": [0, -8, 0], "UpperTorso": [-10, 12, 0], "Head": [2, -5, 0],
+        "LeftUpperLeg": [36, 0, -2], "LeftLowerLeg": [-14, 0, 0], "LeftFoot": [6, 0, 0],
+        "RightUpperLeg": [-28, 0, 2], "RightLowerLeg": [-52, 0, 0], "RightFoot": [-20, 0, 0],
+        "RightUpperArm": [33, 0, 4], "RightLowerArm": [82, 0, 0],
+        "LeftUpperArm": [-26, 0, -4], "LeftLowerArm": [76, 0, 0]
+      },
+      "root_offset": [0, -0.08, -0.02]
+    },
+    "run_down_l": {
+      "tags": ["movement", "run", "cycle", "down", "left", "locomotion"],
+      "desc": "Run key 2/4: deep absorb on the left leg - the lowest, most compressed moment of the stride. Right leg folded fully, coming through.",
+      "joints": {
+        "LowerTorso": [0, -5, 0], "UpperTorso": [-9, 7, 0], "Head": [2, -3, 0],
+        "LeftUpperLeg": [18, 0, -2], "LeftLowerLeg": [-32, 0, 0], "LeftFoot": [4, 0, 0],
+        "RightUpperLeg": [-6, 0, 2], "RightLowerLeg": [-68, 0, 0], "RightFoot": [-14, 0, 0],
+        "RightUpperArm": [13, 0, 4], "RightLowerArm": [84, 0, 0],
+        "LeftUpperArm": [-9, 0, -4], "LeftLowerArm": [78, 0, 0]
+      },
+      "root_offset": [0, -0.15, 0]
+    },
+    "run_passing_l": {
+      "tags": ["movement", "run", "cycle", "passing", "left", "locomotion"],
+      "desc": "Run key 3/4: driving up off the left leg as the right knee punches forward and under, arms mid-swap.",
+      "joints": {
+        "LowerTorso": [0, 1, 0], "UpperTorso": [-9, -1, 0], "Head": [2, 0, 0],
+        "LeftUpperLeg": [0, 0, -2], "LeftLowerLeg": [-12, 0, 0], "LeftFoot": [2, 0, 0],
+        "RightUpperLeg": [28, 0, 2], "RightLowerLeg": [-72, 0, 0], "RightFoot": [-6, 0, 0],
+        "RightUpperArm": [-2, 0, 4], "RightLowerArm": [80, 0, 0],
+        "LeftUpperArm": [3, 0, -4], "LeftLowerArm": [78, 0, 0]
+      },
+      "root_offset": [0, -0.06, 0]
+    },
+    "run_air_l": {
+      "tags": ["movement", "run", "cycle", "air", "up", "left", "locomotion"],
+      "desc": "Run key 4/4: FLIGHT - both feet off the ground after left toe-off, left leg extended behind with pointed toes, right knee driving high, left arm now forward. Flows into run_contact_r.",
+      "joints": {
+        "LowerTorso": [0, 7, 0], "UpperTorso": [-11, -12, 0], "Head": [3, 4, 0],
+        "LeftUpperLeg": [-24, 0, -2], "LeftLowerLeg": [-38, 0, 0], "LeftFoot": [-22, 0, 0],
+        "RightUpperLeg": [40, 0, 2], "RightLowerLeg": [-58, 0, 0], "RightFoot": [-2, 0, 0],
+        "LeftUpperArm": [28, 0, -4], "LeftLowerArm": [80, 0, 0],
+        "RightUpperArm": [-20, 0, 4], "RightLowerArm": [74, 0, 0]
+      },
+      "root_offset": [0, 0.09, 0]
+    },
+    "jump_rise": {
+      "tags": ["movement", "jump", "aerial", "rise"],
+      "desc": "Ascending stretch right after launch: body long, slight back arch, arms swung up-out for lift, legs trailing with pointed toes. Sequence with jump_tuck (apex) and land_crouch (absorb) from the core library.",
+      "joints": {
+        "UpperTorso": [4, 0, 0], "Head": [7, 0, 0],
+        "RightUpperArm": [42, 0, 22], "RightLowerArm": [24, 0, 0],
+        "LeftUpperArm": [38, 0, -20], "LeftLowerArm": [22, 0, 0],
+        "LeftUpperLeg": [-6, 0, -3], "LeftLowerLeg": [-18, 0, 0], "LeftFoot": [-14, 0, 0],
+        "RightUpperLeg": [-13, 0, 3], "RightLowerLeg": [-28, 0, 0], "RightFoot": [-20, 0, 0]
+      },
+      "root_offset": [0, 0.06, 0]
+    },
+    "fall_loop": {
+      "tags": ["movement", "fall", "aerial", "loop"],
+      "desc": "Loopable falling pose: arms high and wide for balance, legs scissored loose, head looking down at the landing. Holdable as a one-pose loop with subtle fragment sway.",
+      "joints": {
+        "UpperTorso": [-7, 2, 0], "Head": [-11, 0, 0],
+        "RightUpperArm": [64, 0, 30], "RightLowerArm": [22, 0, 0],
+        "LeftUpperArm": [60, 0, -28], "LeftLowerArm": [26, 0, 0],
+        "LeftUpperLeg": [16, 0, -4], "LeftLowerLeg": [-22, 0, 0], "LeftFoot": [-8, 0, 0],
+        "RightUpperLeg": [-10, 0, 4], "RightLowerLeg": [-12, 0, 0], "RightFoot": [-12, 0, 0]
+      },
+      "root_offset": [0, 0, 0]
+    },
+    "crouch_idle": {
+      "tags": ["movement", "crouch", "idle", "stealth"],
+      "desc": "Deep balanced crouch: feet flat, knees forward, torso leaned for balance, forearms resting toward the thighs. Base pose for sneak/crouch-walk sets.",
+      "joints": {
+        "UpperTorso": [-17, 2, 0], "Head": [8, -2, 0],
+        "LeftUpperLeg": [58, 0, -7], "LeftLowerLeg": [-100, 0, 0], "LeftFoot": [38, 0, 0],
+        "RightUpperLeg": [54, 0, 7], "RightLowerLeg": [-96, 0, 0], "RightFoot": [36, 0, 0],
+        "RightUpperArm": [26, 0, 6], "RightLowerArm": [46, 0, 0],
+        "LeftUpperArm": [28, 0, -5], "LeftLowerArm": [50, 0, 0]
+      },
+      "root_offset": [0, -0.55, 0]
+    }
+  }
+}
