@@ -4,10 +4,10 @@ Animation MCP lets an AI coding assistant create Roblox combat animations by
 calling tools instead of hand-editing bones, CFrames, or rig math.
 
 If you are new to MCP: think of this project as a local animation workstation for
-your AI app. You connect it once in Claude Code, Codex, Cursor, or another MCP
-client, then ask the AI for moves like "make a fast anime 4-hit M1 combo." The
-AI calls this server's tools, previews and critiques the result, repairs any
-mechanical issues, and exports Roblox-ready files.
+your AI app. You connect it once in Claude Code, Codex, Cursor, OpenCode, ZCode,
+or another MCP client, then ask the AI for moves like "make a fast anime 4-hit
+M1 combo." The AI calls this server's tools, previews and critiques the result,
+repairs any mechanical issues, and exports Roblox-ready files.
 
 ## One-command install
 
@@ -23,9 +23,10 @@ Or double-click/run:
 install.cmd
 ```
 
-That single command installs dependencies, refreshes project-local MCP configs,
-registers Codex and Cursor user configs, tries Claude Code registration when the
-`claude` CLI is available, and runs the setup doctor.
+That single command installs dependencies, adds missing MCP config for Codex,
+Cursor, OpenCode, and project-local clients, tries Claude Code registration when
+the `claude` CLI is available, prepares ZCode's import source, and runs the setup
+doctor. Clients that already contain `animation-mcp` are left unchanged.
 
 To preview what it would change:
 
@@ -63,8 +64,8 @@ uv run python scripts/doctor.py
 uv run python scripts/doctor.py --configs
 ```
 
-That command prints ready-to-use snippets for Claude Code, Codex, Cursor, and
-generic MCP clients using the exact path to this checkout.
+That command prints ready-to-use snippets for Claude Code, Codex, Cursor,
+OpenCode, and generic MCP clients using the exact path to this checkout.
 
 ## Connect your AI app
 
@@ -114,6 +115,29 @@ global install, add this to your Cursor MCP config:
   }
 }
 ```
+
+### OpenCode
+
+The installer writes OpenCode's user config automatically:
+
+```powershell
+.\install.ps1 -Clients OpenCode
+```
+
+For manual setup, use
+[docs/client-configs/opencode.config.json](docs/client-configs/opencode.config.json)
+in `~/.config/opencode/opencode.json` and replace its example path.
+
+### ZCode
+
+Prepare ZCode's supported OpenCode import source:
+
+```powershell
+.\install.ps1 -Clients ZCode
+```
+
+Then open ZCode and choose **Settings > MCP Servers > Import**. Select
+`animation-mcp` from the OpenCode source and click **Import**.
 
 After connecting, open your client's MCP tools view and confirm that
 `animation-mcp` exposes tools such as `create_rig_session`, `compose_move`,
