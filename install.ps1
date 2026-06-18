@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Sets up the Python environment, verifies the project, and registers MCP config
-  for Claude Code, Codex, Cursor, and project-local clients.
+  for Claude Code, Codex, Cursor, OpenCode, ZCode, and project-local clients.
 
   Local use:
     powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -156,7 +156,7 @@ function Get-ClientList {
         }
         switch ($name) {
             "all" {
-                $normalized += @("project", "codex", "cursor", "claudecode")
+                $normalized += @("project", "codex", "cursor", "claudecode", "opencode", "zcode")
             }
             "project" { $normalized += "project" }
             "local" { $normalized += "project" }
@@ -165,7 +165,11 @@ function Get-ClientList {
             "claude" { $normalized += "claudecode" }
             "claude-code" { $normalized += "claudecode" }
             "claudecode" { $normalized += "claudecode" }
-            default { throw "Unknown client '$client'. Use All, Project, Codex, Cursor, or ClaudeCode." }
+            "open-code" { $normalized += "opencode" }
+            "opencode" { $normalized += "opencode" }
+            "z-code" { $normalized += @("opencode", "zcode") }
+            "zcode" { $normalized += @("opencode", "zcode") }
+            default { throw "Unknown client '$client'. Use All, Project, Codex, Cursor, ClaudeCode, OpenCode, or ZCode." }
         }
     }
     return $normalized | Select-Object -Unique
@@ -207,6 +211,43 @@ function Write-TextFile {
     }
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($Path, ($Content + [Environment]::NewLine), $utf8NoBom)
+}
+
+function Get-JsonConfig {
+    param(
+        [string]$Path,
+        [string]$RootProperty
+    )
+    if (Test-Path -LiteralPath $Path) {
+        $root = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
+    } else {
+        $root = [pscustomobject]@{}
+    }
+    if ($null -eq $root.PSObject.Properties[$RootProperty]) {
+        $root | Add-Member -MemberType NoteProperty -Name $RootProperty -Value ([pscustomobject]@{})
+    }
+    return $root
+}
+
+function Test-JsonServerConfigured {
+    param(
+        [object]$Root,
+        [string]$RootProperty
+    )
+    $property = $Root.PSObject.Properties[$RootProperty]
+    if ($null -eq $property -or $null -eq $property.Value) {
+        return $false
+    }
+    return $property.Value.PSObject.Properties.Name -contains "animation-mcp"
+}
+
+function Test-CodexServerConfigured {
+    param([string]$Text)
+    return $Text -match '(?m)^\[mcp_servers\.animation-mcp(?:\.|\])'
+}
+
+function Write-AlreadyConfigured {
+    Write-Host "Already configured - skipped" -ForegroundColor Yellow
 }
 
 function New-McpJsonText {
@@ -306,6 +347,11 @@ function Install-CodexConfig {
     if (Test-Path -LiteralPath $target) {
         $existing = Get-Content -LiteralPath $target -Raw
     }
+    if (Test-CodexServerConfigured $existing) {
+        Write-AlreadyConfigured
+        Write-Host "Codex config: $target"
+        return
+    }
     $clean = Remove-CodexServerBlock $existing
     $block = New-CodexTomlBlock $RootPath
     if ([string]::IsNullOrWhiteSpace($clean)) {
@@ -332,21 +378,13 @@ function Install-CursorConfig {
         }
     }
 
-    if (Test-Path -LiteralPath $target) {
-        $root = Get-Content -LiteralPath $target -Raw | ConvertFrom-Json
-        if ($null -eq $root.mcpServers) {
-            $root | Add-Member -MemberType NoteProperty -Name "mcpServers" -Value ([pscustomobject]@{})
-        }
-    } else {
-        $root = [pscustomobject]@{
-            mcpServers = [pscustomobject]@{}
-        }
+    $root = Get-JsonConfig -Path $target -RootProperty "mcpServers"
+    if (Test-JsonServerConfigured -Root $root -RootProperty "mcpServers") {
+        Write-AlreadyConfigured
+        Write-Host "Cursor config: $target"
+        return
     }
 
-    $props = $root.mcpServers.PSObject.Properties
-    if ($props.Name -contains "animation-mcp") {
-        $props.Remove("animation-mcp")
-    }
     $root.mcpServers | Add-Member -MemberType NoteProperty -Name "animation-mcp" -Value $server -Force
     $json = $root | ConvertTo-Json -Depth 10
     Write-TextFile -Path $target -Content $json
@@ -356,10 +394,77 @@ function Install-CursorConfig {
 function Install-ProjectConfigs {
     param([string]$RootPath)
     Write-Step "Project-local configs"
-    Write-TextFile -Path (Join-Path $RootPath ".mcp.json") -Content (New-ProjectMcpJsonText)
-    Write-TextFile -Path (Join-Path $RootPath ".cursor\mcp.json") -Content (New-ProjectMcpJsonText)
-    Write-TextFile -Path (Join-Path $RootPath ".codex\config.toml") -Content (New-ProjectCodexTomlText)
+    $jsonTargets = @(
+        (Join-Path $RootPath ".mcp.json"),
+        (Join-Path $RootPath ".cursor\mcp.json")
+    )
+    foreach ($target in $jsonTargets) {
+        $root = Get-JsonConfig -Path $target -RootProperty "mcpServers"
+        if (Test-JsonServerConfigured -Root $root -RootProperty "mcpServers") {
+            Write-AlreadyConfigured
+            continue
+        }
+        $server = [pscustomobject]@{
+            command = "uv"
+            args = @("--directory", ".", "run", "animation-mcp")
+            env = [pscustomobject]@{
+                ANIMMCP_ENGINE = $Engine
+            }
+        }
+        $root.mcpServers | Add-Member -MemberType NoteProperty -Name "animation-mcp" -Value $server -Force
+        Write-TextFile -Path $target -Content ($root | ConvertTo-Json -Depth 10)
+    }
+
+    $codexTarget = Join-Path $RootPath ".codex\config.toml"
+    $existing = ""
+    if (Test-Path -LiteralPath $codexTarget) {
+        $existing = Get-Content -LiteralPath $codexTarget -Raw
+    }
+    if (Test-CodexServerConfigured $existing) {
+        Write-AlreadyConfigured
+    } else {
+        $block = New-ProjectCodexTomlText
+        if ([string]::IsNullOrWhiteSpace($existing)) {
+            $next = $block
+        } else {
+            $next = $existing.TrimEnd() + [Environment]::NewLine + [Environment]::NewLine + $block
+        }
+        Write-TextFile -Path $codexTarget -Content $next
+    }
     Write-Host "Project configs refreshed in $RootPath"
+}
+
+function Install-OpenCodeConfig {
+    param(
+        [string]$RootPath,
+        [string]$HomePath
+    )
+    Write-Step "OpenCode"
+    $target = Join-Path $HomePath ".config\opencode\opencode.json"
+    $root = Get-JsonConfig -Path $target -RootProperty "mcp"
+    if (Test-JsonServerConfigured -Root $root -RootProperty "mcp") {
+        Write-AlreadyConfigured
+        Write-Host "OpenCode config: $target"
+        return
+    }
+
+    $server = [pscustomobject]@{
+        type = "local"
+        command = @("uv", "--directory", (ConvertTo-ConfigPath $RootPath), "run", "animation-mcp")
+        enabled = $true
+        environment = [pscustomobject]@{
+            ANIMMCP_ENGINE = $Engine
+        }
+    }
+    $root.mcp | Add-Member -MemberType NoteProperty -Name "animation-mcp" -Value $server -Force
+    Write-TextFile -Path $target -Content ($root | ConvertTo-Json -Depth 10)
+    Write-Host "OpenCode config: $target"
+}
+
+function Install-ZCodeConfig {
+    Write-Step "ZCode"
+    Write-Host "Open ZCode, then choose Settings > MCP Servers > Import."
+    Write-Host "Select animation-mcp from the OpenCode source and click Import."
 }
 
 function Install-ClaudeCodeConfig {
@@ -369,6 +474,11 @@ function Install-ClaudeCodeConfig {
     if ($null -eq $claude) {
         Write-Warning "Claude Code CLI was not found on PATH. Skipping user-level Claude registration."
         Write-Host "Claude can still use the project .mcp.json when opened from this repo."
+        return
+    }
+    & $claude.Source mcp get animation-mcp *> $null
+    if ($LASTEXITCODE -eq 0) {
+        Write-AlreadyConfigured
         return
     }
     $args = @("mcp", "add", "animation-mcp", "--scope", "user", "--", "uv", "--directory", $RootPath, "run", "animation-mcp")
@@ -474,6 +584,8 @@ foreach ($client in $clientList) {
         "codex" { Install-CodexConfig -RootPath $rootPath -HomePath $ConfigHome }
         "cursor" { Install-CursorConfig -RootPath $rootPath -HomePath $ConfigHome }
         "claudecode" { Install-ClaudeCodeConfig $rootPath }
+        "opencode" { Install-OpenCodeConfig -RootPath $rootPath -HomePath $ConfigHome }
+        "zcode" { Install-ZCodeConfig }
     }
 }
 

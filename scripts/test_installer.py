@@ -169,6 +169,66 @@ def test_existing_client_entries_are_skipped_without_backups() -> None:
         assert not list(home.rglob("*.bak-*"))
 
 
+def test_all_clients_dry_run_reaches_every_integration() -> None:
+    result = run_installer(
+        "-RepoPath",
+        str(ROOT),
+        "-Clients",
+        "All",
+        "-DryRun",
+        "-SkipUvInstall",
+        "-SkipUvSync",
+        "-SkipDoctor",
+    )
+    assert_success(result)
+    assert "Clients: project, codex, cursor, claudecode, opencode, zcode" in result.stdout
+    assert "Settings > MCP Servers > Import" in result.stdout
+
+
+def test_json_client_merges_preserve_unrelated_settings() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        cursor_path = home / ".cursor" / "mcp.json"
+        opencode_path = home / ".config" / "opencode" / "opencode.json"
+        cursor_path.parent.mkdir(parents=True)
+        opencode_path.parent.mkdir(parents=True)
+        cursor_path.write_text(
+            json.dumps(
+                {
+                    "theme": "custom",
+                    "mcpServers": {"existing": {"command": "existing"}},
+                }
+            ),
+            encoding="utf-8",
+        )
+        opencode_path.write_text(
+            json.dumps(
+                {
+                    "model": "custom/model",
+                    "mcp": {
+                        "existing": {
+                            "type": "local",
+                            "command": ["existing"],
+                        }
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        result = install_to(tmp, "Cursor,OpenCode")
+        assert_success(result)
+
+        cursor = json.loads(cursor_path.read_text(encoding="utf-8"))
+        opencode = json.loads(opencode_path.read_text(encoding="utf-8"))
+        assert cursor["theme"] == "custom"
+        assert cursor["mcpServers"]["existing"]["command"] == "existing"
+        assert "animation-mcp" in cursor["mcpServers"]
+        assert opencode["model"] == "custom/model"
+        assert opencode["mcp"]["existing"]["command"] == ["existing"]
+        assert "animation-mcp" in opencode["mcp"]
+
+
 def test_installer_script_parses() -> None:
     command = (
         "$script = Get-Content -Raw -LiteralPath 'install.ps1'; "
@@ -192,6 +252,8 @@ def main() -> int:
         test_temp_config_install_writes_codex_and_cursor,
         test_zcode_prepares_opencode_import_source,
         test_existing_client_entries_are_skipped_without_backups,
+        test_all_clients_dry_run_reaches_every_integration,
+        test_json_client_merges_preserve_unrelated_settings,
         test_installer_script_parses,
     ]
     failures = 0
