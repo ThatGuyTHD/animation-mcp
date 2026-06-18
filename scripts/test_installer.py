@@ -36,6 +36,20 @@ def assert_success(result: subprocess.CompletedProcess[str]) -> None:
         )
 
 
+def install_to(config_home: str, clients: str) -> subprocess.CompletedProcess[str]:
+    return run_installer(
+        "-RepoPath",
+        str(ROOT),
+        "-Clients",
+        clients,
+        "-ConfigHome",
+        config_home,
+        "-SkipUvInstall",
+        "-SkipUvSync",
+        "-SkipDoctor",
+    )
+
+
 def test_dry_run_does_not_write_config() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         result = run_installer(
@@ -91,6 +105,70 @@ def test_temp_config_install_writes_codex_and_cursor() -> None:
         assert server["env"]["ANIMMCP_ENGINE"] == "auto"
 
 
+def test_zcode_prepares_opencode_import_source() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        result = install_to(tmp, "ZCode")
+        assert_success(result)
+
+        config_path = Path(tmp) / ".config" / "opencode" / "opencode.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        server = config["mcp"]["animation-mcp"]
+        assert server["type"] == "local"
+        assert server["command"] == [
+            "uv",
+            "--directory",
+            ROOT.as_posix(),
+            "run",
+            "animation-mcp",
+        ]
+        assert server["enabled"] is True
+        assert server["environment"]["ANIMMCP_ENGINE"] == "auto"
+        assert "Settings > MCP Servers > Import" in result.stdout
+
+
+def test_existing_client_entries_are_skipped_without_backups() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        codex = home / ".codex" / "config.toml"
+        cursor = home / ".cursor" / "mcp.json"
+        opencode = home / ".config" / "opencode" / "opencode.json"
+        codex.parent.mkdir(parents=True)
+        cursor.parent.mkdir(parents=True)
+        opencode.parent.mkdir(parents=True)
+
+        codex.write_text(
+            '[mcp_servers.animation-mcp]\ncommand = "custom"\n',
+            encoding="utf-8",
+        )
+        cursor.write_text(
+            json.dumps(
+                {"mcpServers": {"animation-mcp": {"command": "custom"}}}
+            ),
+            encoding="utf-8",
+        )
+        opencode.write_text(
+            json.dumps(
+                {
+                    "mcp": {
+                        "animation-mcp": {
+                            "type": "local",
+                            "command": ["custom"],
+                        }
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        before = {path: path.read_bytes() for path in (codex, cursor, opencode)}
+
+        result = install_to(tmp, "Codex,Cursor,OpenCode")
+        assert_success(result)
+
+        assert result.stdout.count("Already configured - skipped") == 3
+        assert all(path.read_bytes() == content for path, content in before.items())
+        assert not list(home.rglob("*.bak-*"))
+
+
 def test_installer_script_parses() -> None:
     command = (
         "$script = Get-Content -Raw -LiteralPath 'install.ps1'; "
@@ -112,6 +190,8 @@ def main() -> int:
     tests = [
         test_dry_run_does_not_write_config,
         test_temp_config_install_writes_codex_and_cursor,
+        test_zcode_prepares_opencode_import_source,
+        test_existing_client_entries_are_skipped_without_backups,
         test_installer_script_parses,
     ]
     failures = 0
