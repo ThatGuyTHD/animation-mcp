@@ -229,6 +229,20 @@ def test_json_client_merges_preserve_unrelated_settings() -> None:
         assert "animation-mcp" in opencode["mcp"]
 
 
+def test_doctor_prints_opencode_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "scripts/doctor.py", "--configs"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert_success(result)
+    assert "== OpenCode opencode.json ==" in result.stdout
+    assert '"type": "local"' in result.stdout
+    assert '"environment"' in result.stdout
+
+
 def test_installer_script_parses() -> None:
     command = (
         "$script = Get-Content -Raw -LiteralPath 'install.ps1'; "
@@ -254,6 +268,7 @@ def main() -> int:
         test_existing_client_entries_are_skipped_without_backups,
         test_all_clients_dry_run_reaches_every_integration,
         test_json_client_merges_preserve_unrelated_settings,
+        test_doctor_prints_opencode_config,
         test_installer_script_parses,
     ]
     failures = 0

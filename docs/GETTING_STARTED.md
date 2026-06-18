@@ -5,8 +5,8 @@ This guide assumes you have never installed an MCP server before.
 ## What you are installing
 
 An MCP server is a local tool provider for an AI app. The AI app is the "client"
-or "host" (Claude Code, Codex, Cursor, etc.). This project is the "server." Once
-connected, the AI can call animation tools from this folder.
+or "host" (Claude Code, Codex, Cursor, OpenCode, ZCode, etc.). This project is
+the "server." Once connected, the AI can call animation tools from this folder.
 
 Nothing runs in the cloud by default. The server starts locally when your AI app
 needs it, talks over stdio, and writes exports into this repository unless you
@@ -73,6 +73,8 @@ uv run python scripts/doctor.py --configs
 ```
 
 Then follow the section for your app in [INTEGRATIONS.md](INTEGRATIONS.md).
+ZCode users have one final in-app step: **Settings > MCP Servers > Import**, then
+select `animation-mcp` from the OpenCode source.
 
 ## Step 4: Confirm the connection
 

@@ -15,10 +15,10 @@ For most Windows users, the easier path is:
 .\install.ps1
 ```
 
-The installer refreshes project-local config, writes user config for Codex and
-Cursor, and registers Claude Code when the `claude` CLI is available. See
-[INSTALLER.md](INSTALLER.md) for the `irm` publishing command and installer
-switches.
+The installer adds missing project-local, Codex, Cursor, and OpenCode config,
+registers Claude Code when the `claude` CLI is available, and prepares ZCode's
+import source. Existing `animation-mcp` entries are left unchanged. See
+[INSTALLER.md](INSTALLER.md) for the `irm` publishing command and installer switches.
 
 ## Claude Code
 
@@ -105,6 +105,51 @@ agent mcp list
 agent mcp list-tools animation-mcp
 ```
 
+## OpenCode
+
+Recommended install:
+
+```powershell
+.\install.ps1 -Clients OpenCode
+```
+
+OpenCode's user config lives at `~/.config/opencode/opencode.json`. Manual
+config uses this shape:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "animation-mcp": {
+      "type": "local",
+      "command": ["uv", "--directory", "C:/path/to/Animation MCP", "run", "animation-mcp"],
+      "enabled": true,
+      "environment": {
+        "ANIMMCP_ENGINE": "auto"
+      }
+    }
+  }
+}
+```
+
+Check the connection with:
+
+```powershell
+opencode mcp list
+```
+
+## ZCode
+
+ZCode can import MCP servers from OpenCode. Run:
+
+```powershell
+.\install.ps1 -Clients ZCode
+```
+
+The installer prepares the OpenCode source without modifying ZCode's private
+configuration. In ZCode, open **Settings > MCP Servers > Import**, select
+`animation-mcp` from the OpenCode source, and click **Import**.
+
 ## Claude Desktop and other JSON MCP clients
 
 Most stdio MCP clients use this shape:
@@ -161,3 +206,5 @@ repository, reads assets from `assets/`, and writes generated animation output t
 - [Codex config basics](https://developers.openai.com/codex/config-basic)
 - [Codex config reference](https://developers.openai.com/codex/config-reference)
 - [Cursor MCP](https://cursor.com/docs/mcp)
+- [OpenCode MCP servers](https://opencode.ai/docs/mcp-servers/)
+- [ZCode MCP servers](https://zcode.z.ai/en/docs/mcp-services)

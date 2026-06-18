@@ -47,6 +47,20 @@ def mcp_json(path: str) -> dict[str, Any]:
     }
 
 
+def opencode_json(path: str) -> dict[str, Any]:
+    return {
+        "$schema": "https://opencode.ai/config.json",
+        "mcp": {
+            "animation-mcp": {
+                "type": "local",
+                "command": ["uv", "--directory", path, "run", "animation-mcp"],
+                "enabled": True,
+                "environment": {"ANIMMCP_ENGINE": "auto"},
+            }
+        },
+    }
+
+
 def print_configs() -> None:
     root_path = path_for_config(ROOT)
     root_ps = str(ROOT.resolve())
@@ -77,6 +91,10 @@ def print_configs() -> None:
 
     print("== Cursor / generic mcp.json ==")
     print(json.dumps(mcp_json(root_path), indent=2))
+    print()
+
+    print("== OpenCode opencode.json ==")
+    print(json.dumps(opencode_json(root_path), indent=2))
     print()
 
     print("Project-local files included in this repo:")

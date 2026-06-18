@@ -22,13 +22,16 @@ The default install does this:
 - Finds this animation-mcp checkout
 - Installs uv if it is missing
 - Runs `uv sync`
-- Refreshes project-local `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml`
-- Writes user-level Codex config at `~/.codex/config.toml`
-- Writes user-level Cursor config at `~/.cursor/mcp.json`
+- Adds missing project-local config to `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml`
+- Adds missing user-level Codex config at `~/.codex/config.toml`
+- Adds missing user-level Cursor config at `~/.cursor/mcp.json`
+- Adds missing OpenCode config at `~/.config/opencode/opencode.json`
+- Prepares ZCode's supported OpenCode import source
 - Runs `claude mcp add ...` when the Claude Code CLI is available
 - Runs `uv run python scripts/doctor.py`
 
-Existing config files are backed up before editing.
+Existing `animation-mcp` entries are skipped without modification. Files are
+backed up only when the installer needs to add a missing entry.
 
 ## Dry run
 
@@ -42,6 +45,7 @@ Dry run prints the actions without writing files or changing global config.
 
 ```powershell
 .\install.ps1 -Clients Codex,Cursor
+.\install.ps1 -Clients OpenCode,ZCode
 .\install.ps1 -Clients Project
 .\install.ps1 -Clients ClaudeCode
 ```
@@ -53,6 +57,12 @@ Allowed clients:
 - `Codex`
 - `Cursor`
 - `ClaudeCode`
+- `OpenCode`
+- `ZCode`
+
+Selecting `ZCode` also prepares the OpenCode entry ZCode imports. After the
+installer finishes, open ZCode and choose **Settings > MCP Servers > Import**,
+select `animation-mcp` from the OpenCode source, and click **Import**.
 
 ## Full verification
 
