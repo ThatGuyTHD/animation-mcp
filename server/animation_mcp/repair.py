@@ -92,6 +92,7 @@ def apply_fix(plan: Plan, fix_id: str, args: Optional[dict[str, Any]] = None,
         return "no marker_alignment findings to fix"
 
     if fix_id == "close_loop":
+        plan.loop = True
         first = plan.beats[0]
         if plan.beats[-1].pose == first.pose:
             return "loop already closed"

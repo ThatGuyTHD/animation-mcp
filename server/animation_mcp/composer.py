@@ -334,6 +334,10 @@ def _compose_sequence(lib: Library, name: str, template_name: str, tmpl: dict[st
             plan.beats.append(Beat(id=f"reset{i-1}", role="transition", pose=lead_pose,
                                    tags=reset_tags, note="neutral breath between actions"))
         atags = [f"action:{aname}"] + list(ad.get("tags", []))
+        if ad.get("exaggerate") is False:
+            # placements (sits, kneels, pickups) position the body absolutely -
+            # style exaggeration must not push them deeper (through the floor)
+            atags.append("no_exagg")
         phase_beat_ids: list[str] = []
         for j, ph in enumerate(phases, start=1):
             bid = f"a{i}p{j}_{aname}"
@@ -383,11 +387,26 @@ def _compose_sequence(lib: Library, name: str, template_name: str, tmpl: dict[st
                         f"'{lead_pose}' - the loop seam will pop.")
 
     # actions that reposition the feet (sitting, kneeling) must NOT pin them -
-    # locked soles fight the IK while the pelvis drops and knees fold past limits
-    feet_released = any(ad.get("release_feet") for ad in action_data)
-    if tmpl.get("auto", {}).get("foot_lock_full", True) and not feet_released:
-        plan.foot_locks.append(FootLock(foot="left", from_beat="ready", to_beat="settle"))
-        plan.foot_locks.append(FootLock(foot="right", from_beat="ready", to_beat="settle"))
+    # locked soles fight the IK while the pelvis drops and knees fold past limits.
+    # Feet-moving beats are already tagged 'feet_move' (release_feet action
+    # phases, and the reset/settle transitions out of them); pin every
+    # contiguous planted stretch between them so chained standing gestures
+    # (e.g. a wave after standing back up) still read planted.
+    if tmpl.get("auto", {}).get("foot_lock_full", True):
+        span_start: Optional[Beat] = None
+        prev: Optional[Beat] = None
+        for b in [*plan.beats, None]:
+            planted = b is not None and "feet_move" not in b.tags
+            if planted and span_start is None:
+                span_start = b
+            elif not planted and span_start is not None:
+                for foot in ("left", "right"):
+                    plan.foot_locks.append(FootLock(foot=foot,
+                                                    from_beat=span_start.id,
+                                                    to_beat=prev.id))
+                span_start = None
+            if b is not None:
+                prev = b
 
     if target_duration:
         from .compiler import resolve_beat_times
@@ -396,10 +415,19 @@ def _compose_sequence(lib: Library, name: str, template_name: str, tmpl: dict[st
         times, _ = resolve_beat_times(plan, prof, style_params)
         natural = max(t[2] for t in times.values())
         if natural > 0.05:
-            plan.time_scale = max(0.4, min(2.5, target_duration / natural))
-            if abs(plan.time_scale - 1.0) > 0.45:
+            scale = max(0.4, min(2.5, target_duration / natural))
+            # time_scale only stretches profile-resolved durations, so bake the
+            # scale into every explicit dur/hold as well - action phases carry
+            # many explicit durations and would otherwise ignore the retime
+            plan.time_scale = scale
+            for b in plan.beats:
+                if b.dur is not None:
+                    b.dur = round(b.dur * scale, 4)
+                if b.hold:
+                    b.hold = round(b.hold * scale, 4)
+            if abs(scale - 1.0) > 0.45:
                 warnings.append(f"target_duration {target_duration}s is far from the natural "
-                                f"{natural:.2f}s; time_scale={plan.time_scale:.2f} may distort "
+                                f"{natural:.2f}s; tempo scale {scale:.2f} may distort "
                                 f"the gesture rhythm.")
 
     problems = plan.validate()

@@ -42,7 +42,7 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
              thresholds: Optional[dict[str, float]] = None) -> dict[str, Any]:
     th = {
         "foot_slide_warn": 0.6, "foot_slide_fail": 1.5,
-        "contrast_warn": 3.0, "contrast_fail": 2.0,
+        "contrast_warn": 3.0, "contrast_fail": 2.0, "contrast_soft": 1.6,
         "impact_speed_warn": 18.0, "hold_min_frames": 3,
         "cadence_lo": 0.25, "cadence_hi": 0.55,
         "windup_min_frames": 4,
@@ -152,7 +152,7 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
     if category in CONTRAST_EXEMPT:
         pass  # cyclic/ambient motion is uniform by design
     elif category in CONTRAST_SOFT:
-        if contrast < 1.6:
+        if contrast < th["contrast_soft"]:
             add("floaty", "warn", f"Speed contrast {contrast:.1f}: even a {category} needs an "
                 f"accent - one beat should move visibly faster than the rest.", metric=contrast,
                 fix={"id": "retime_strikes"}, bad_example="floaty_everything")
@@ -249,20 +249,28 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
                 f"'{j}' exceeds joint limits on {len(bad)} frames (e.g. frame {bad[0]}: "
                 f"{tuple(round(x) for x in K.euler_deg_from_q(qs[bad[0]]))}).",
                 bad[:8], fix={"id": "clamp_reach"}, bad_example="popping_elbow")
+    chain_of_joint = {jn: cname for cname, c in rig.chains.items()
+                      for jn in list(c["joints"]) + [c["effector"]]}
     for j in ("LeftLowerArm", "RightLowerArm", "LeftLowerLeg", "RightLowerLeg"):
         qs = bake.local_quats.get(j)
         if not qs:
             continue
         # exempt frames adjacent to this joint's actual FK keys (drag shifts
         # keys off the beat frames) - a fast-start ease legitimately moves
-        # quickly right after its key; a pop mid-span is the real defect
+        # quickly right after its key. But NOT inside an IK/lock span covering
+        # this joint's chain: there IK overwrites the FK locals, so a spike
+        # near a (dead) FK key is still a real pole flip.
         joint_keys = {k.frame for k in prog.fk_keys if k.joint == j}
+        cname = chain_of_joint.get(j)
+        ik_spans = [(t.start, t.end) for t in prog.ik_tasks if t.chain == cname]
+        ik_spans += [(lk.start, lk.end) for lk in prog.locks if lk.chain == cname]
         spikes = []
         for f in range(1, F):
             if f in pause_frames or (f - 1) in pause_frames:
                 continue
+            in_ik = any(a <= f <= b for a, b in ik_spans)
             near_key = (any(abs(f - m["frame"]) <= 1 for m in prog.beat_meta.values())
-                        or any(abs(f - kf) <= 1 for kf in joint_keys))
+                        or (not in_ik and any(abs(f - kf) <= 1 for kf in joint_keys)))
             dq = K.q_angle_deg(qs[f - 1], qs[f])
             if dq > th["pop_deg_per_frame"] and not near_key:
                 spikes.append((f, dq))
@@ -332,7 +340,8 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
         if len(pose_names) < 4:
             add("too_basic", "info", f"Only {len(pose_names)} distinct poses - likely reads as a preset. "
                 f"Add fragments or vary strikes.", metric=float(len(pose_names)))
-    if category != "idle":
+    # held-posture locomotion (slides, crawls) legitimately keeps a fixed torso
+    if category not in ("idle", "locomotion"):
         ut = bake.local_quats.get("UpperTorso")
         if ut:
             es = [K.euler_deg_from_q(q) for q in ut]
@@ -369,7 +378,9 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
         add("export_rules", "fail",
             f"'{plan.priority}' is not a Roblox AnimationPriority "
             f"(Core/Idle/Movement/Action/Action2-4).")
-    elif prog.hits and plan.priority not in action_tiers:
+    elif prog.hits and plan.priority not in action_tiers and category not in ("locomotion", "idle"):
+        # explicitly cyclic categories with hits (attack-while-moving cycles)
+        # are the author's call; everything else with hits must be Action-tier
         add("export_rules", "fail",
             f"Combat animation (has Hit markers) at priority '{plan.priority}' will be "
             f"overridden by Movement/Idle tracks in game - export at Action.",

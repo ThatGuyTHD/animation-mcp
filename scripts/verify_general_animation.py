@@ -92,7 +92,12 @@ def main() -> None:
 
     print("== feet-releasing actions (sit) ==")
     plan, _ = compose_move(lib, "verify_sit", "interaction", ["sit_ground_settle"])
-    check(not plan.foot_locks, "sit releases the automatic foot locks")
+    moving = {b.id for b in plan.beats if "feet_move" in b.tags}
+    ids = [b.id for b in plan.beats]
+    for lk in plan.foot_locks:
+        span = ids[ids.index(lk.from_beat):ids.index(lk.to_beat) + 1]
+        check(not (set(span) & moving),
+              f"lock {lk.from_beat}->{lk.to_beat} avoids feet-moving beats")
     check(any("feet_move" in b.tags for b in plan.beats), "sit beats tagged feet_move")
     prog, eng, bake, _ = solve(lib, plan)
     rep = critique(bake, prog, plan, rig)

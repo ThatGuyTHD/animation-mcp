@@ -248,6 +248,10 @@ def plan_category(plan: "Plan") -> str:
         return "locomotion"
     if plan.loop and plan.priority in ("Idle", "Core"):
         return "idle"
+    if plan.loop and plan.priority in ("Action", "Action2", "Action3", "Action4"):
+        # a looping action-tier track is a looping emote/dance, not combat -
+        # Beat markers (dance downbeats) disambiguate
+        return "dance" if any(m.name == "Beat" for m in plan.markers) else "emote"
     return "general"
 
 

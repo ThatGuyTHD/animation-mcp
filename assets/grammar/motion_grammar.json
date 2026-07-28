@@ -558,7 +558,8 @@
           "pose": "sit_ground",
           "role": "action",
           "hold": 1.0,
-          "dur": 0.5
+          "dur": 0.5,
+          "ease": "quad_in"
         }
       ],
       "markers": [
@@ -568,7 +569,8 @@
           "at_phase": 1
         }
       ],
-      "release_feet": true
+      "release_feet": true,
+      "exaggerate": false
     },
     "sit_chair_settle": {
       "desc": "Settle onto a seat: thighs level, shins vertical, hands to thighs. Root drops ~0.85 studs (standard Roblox seat).",
@@ -582,7 +584,8 @@
           "pose": "sit_chair",
           "role": "action",
           "hold": 1.0,
-          "dur": 0.45
+          "dur": 0.45,
+          "ease": "quad_in"
         }
       ],
       "markers": [
@@ -592,7 +595,8 @@
           "at_phase": 1
         }
       ],
-      "release_feet": true
+      "release_feet": true,
+      "exaggerate": false
     },
     "pickup_ground_r": {
       "desc": "Pick an item off the floor: deep crouch fold with the right hand to the ground, then rise cradling the item at the chest. ItemPickup marker at the grab.",
@@ -620,7 +624,8 @@
           "value": "",
           "at_phase": 1
         }
-      ]
+      ],
+      "exaggerate": false
     },
     "reach_out_r": {
       "desc": "Reach forward at shoulder height - buttons, levers, handshakes. The torso leans and rotates into it; the arm alone would read robotic.",
@@ -710,7 +715,8 @@
           "at_phase": 1
         }
       ],
-      "release_feet": true
+      "release_feet": true,
+      "exaggerate": false
     },
     "parry_guard": {
       "desc": "Defensive parry: guard snaps up fast and holds ~0.5s - the Combat Warriors parry window. Success/failure reactions are the game's branch; this is the readable stance.",

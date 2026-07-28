@@ -32,7 +32,8 @@ from .reference_import import analyze_bvh
 from .roblox_export import (build_action_config, build_combat_config,
                             build_marker_sidecar, emit_config_luau, export_all)
 from .schemas import (BakeResult, Beat, FootLock, FragmentRef, HitPause,
-                      IKDirective, MarkerSpec, Overlay, Plan, Program, RootMotionSeg)
+                      IKDirective, MarkerSpec, Overlay, Plan, Program,
+                      RootMotionSeg, canonical_role)
 
 mcp = FastMCP(
     "animation-mcp",
@@ -363,6 +364,10 @@ def compose_move(name: str, template: str, strikes: Optional[list[str]] = None,
 
     Returns the beat list + grammar lint warnings. REPLACES the current plan;
     refine with the other tools afterwards."""
+    if strikes and actions:
+        raise ValueError("pass EITHER strikes (strike templates) OR actions (sequence "
+                         "templates), not both - they are alternative vocabularies for "
+                         "the same ordered list")
     items = list(strikes or []) or list(actions or [])
     plan, warnings = _compose_move(S.lib, name, template, items, style,
                                    timing_profile, fps=S.fps, loop=loop,
@@ -850,7 +855,7 @@ def make_variants(count: int = 3, mutation: float = 0.5) -> str:
         v.style.overrides["exaggeration"] = ex
         changes.append(f"exaggeration {ex}")
         if mutation > 0.3 and rng.random() < 0.6:
-            cands = [b for b in v.beats if b.role in ("windup", "strike", "contact")
+            cands = [b for b in v.beats if canonical_role(b.role) in ("windup", "strike", "contact")
                      and b.pose and (b.pose.endswith("_l") or b.pose.endswith("_r"))
                      and "finisher" not in b.tags]
             hits = sorted({t for b in cands for t in b.tags if t.startswith("hit:")})

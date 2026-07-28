@@ -110,7 +110,8 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
         if default_p > 0:
             hit_pauses = [HitPause(at_beat=b.id, frames=default_p)
                           for b in plan.beats
-                          if b.role == "contact" and any(t.startswith("hit:") for t in b.tags)]
+                          if canonical_role(b.role) == "contact"
+                          and any(t.startswith("hit:") for t in b.tags)]
     pause_windows: list[tuple[float, float]] = []
     for hp in sorted(hit_pauses, key=lambda h: times[h.at_beat][1]):
         t_pause = times[hp.at_beat][1]
@@ -179,18 +180,21 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
                 hi_s = mid
         return lo_s / 17.0158
 
-    def limit_overshoot(joint: str, quat: K.Quat, osh: float) -> float:
-        """Back-ease overshoot extrapolates PAST the key pose, so a big swing
-        arriving near a joint limit would hyperextend (elbows bending
-        backward). Cap each key's overshoot so the peak excess stays inside
-        the limit with ~2 deg to spare. Both engines consume the per-key
-        value, so they stay in exact agreement."""
+    def limit_overshoot(joint: str, quat: K.Quat, osh: float, ease: str = "") -> float:
+        """Back-ease overshoot extrapolates PAST a key pose, so a big swing
+        near a joint limit would hyperextend (elbows bending backward). Cap
+        each key's overshoot so the peak excess stays inside the limit with
+        ~2 deg to spare. back_out overshoots past the TARGET; back_in's
+        excursion (same magnitude curve) dips past the PREVIOUS key opposite
+        the travel direction, so headroom is measured at the matching end.
+        Both engines consume the per-key value, so they stay in agreement."""
         lim = rig.limits.get(joint)
         if not lim or osh <= 0.0:
             return osh
         prev = last_key_quat.get(joint, (0.0, 0.0, 0.0, 1.0))  # rest until keyed
         e_p = K.euler_deg_from_q(prev)
         e_t = K.euler_deg_from_q(quat)
+        back_in = (ease or "").lower() == "back_in"
         for i, ax in enumerate(("x", "y", "z")):
             if ax not in lim:
                 continue
@@ -198,12 +202,15 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
             if abs(d_i) < 1.0:
                 continue
             lo, hi = lim[ax]
-            headroom = (hi - e_t[i]) if d_i > 0 else (e_t[i] - lo)
+            if back_in:
+                headroom = (e_p[i] - lo) if d_i > 0 else (hi - e_p[i])
+            else:
+                headroom = (hi - e_t[i]) if d_i > 0 else (e_t[i] - lo)
             osh = min(osh, _osh_for_excess(max(0.0, headroom - 2.0) / abs(d_i)))
         return osh
 
     def put(joint: str, frame: int, quat: K.Quat, ease: str, osh: float) -> None:
-        osh = limit_overshoot(joint, quat, osh)
+        osh = limit_overshoot(joint, quat, osh, ease)
         keymap[(joint, frame)] = FKKey(joint=joint, frame=frame, quat=quat, ease=ease, overshoot=osh)
         last_key_quat[joint] = quat
 
@@ -213,7 +220,7 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
         kf, ef = f(k), f(e)
         frs = [{"name": fr.name, "weight": fr.weight} for fr in b.fragments]
         frs += overlay_for_beat.get(b.id, [])
-        ex = exaggeration if role in EXAGGERATED_ROLES else 0.0
+        ex = exaggeration if role in EXAGGERATED_ROLES and "no_exagg" not in b.tags else 0.0
         quats, root_off = lib.compose_pose(rig, b.pose, frs, exaggeration=ex)
         ease = _role_ease(b, style)
         osh = overshoot if role == "strike" else 0.12
@@ -367,17 +374,21 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
                                     shape=d.shape, bow=bow, ease=_role_ease(to_b, style),
                                     overshoot=overshoot, keep_orientation=d.keep_orientation))
 
-    # ---- foot locks
+    # ---- markers (+ guaranteed Start/End added at export)
+    last_frame = max([m["end"] for m in beat_meta.values()] + [k.frame for k in prog.fk_keys] + [1])
+    prog.frames = last_frame + 3
+
+    # ---- foot locks (after frames: a lock reaching the final beat's end must
+    # cover the baked tail too, or the last frames revert to unlocked FK legs
+    # and every looping plan pops at the seam)
     for fl in plan.foot_locks:
         chain = "leg_l" if fl.foot == "left" else "leg_r"
         f0 = beat_meta[fl.from_beat]["start"]
         f1 = beat_meta[fl.to_beat]["end"]
+        if f1 >= last_frame:
+            f1 = prog.frames - 1
         if f1 > f0:
             prog.locks.append(LockTask(chain=chain, start=f0, end=f1))
-
-    # ---- markers (+ guaranteed Start/End added at export)
-    last_frame = max([m["end"] for m in beat_meta.values()] + [k.frame for k in prog.fk_keys] + [1])
-    prog.frames = last_frame + 3
     for m in plan.markers:
         fr = beat_frames[m.at_beat] + int(round(m.offset * fps))
         prog.markers.append(ResolvedMarker(frame=max(0, min(prog.frames - 1, fr)),

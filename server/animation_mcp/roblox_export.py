@@ -135,6 +135,18 @@ def build_marker_sidecar(prog: Program, plan: Plan, fps: int, frames: int) -> di
     }
 
 
+def _thin_root_samples(samples: list) -> list:
+    """Every 3rd gameplay root sample, sorted by frame, ALWAYS including the
+    final one - dropping it would cut the dash short of its full distance."""
+    if not samples:
+        return []
+    ordered = sorted(samples, key=lambda s: s[0])
+    thin = ordered[::3]
+    if thin[-1][0] != ordered[-1][0]:
+        thin.append(ordered[-1])
+    return thin
+
+
 # ------------------------------------------------------------ combat config
 def build_combat_config(prog: Program, plan: Plan, lib: Library,
                         overrides: Optional[dict[str, Any]] = None) -> dict[str, Any]:
@@ -197,7 +209,7 @@ def build_combat_config(prog: Program, plan: Plan, lib: Library,
         "rootMotion": {
             "mode": ("gameplay" if prog.gameplay_root else "none"),
             "samples": [{"time": round(f / fps, 4), "offset": [round(c, 4) for c in v]}
-                        for f, v in prog.gameplay_root[::3]],
+                        for f, v in _thin_root_samples(prog.gameplay_root)],
         },
         "sfx": {m.value: {"at": round(m.frame / fps, 4)} for m in marker_by_name.get("SFX", []) if m.value},
         "vfx": {m.value: {"at": round(m.frame / fps, 4)} for m in marker_by_name.get("VFX", []) if m.value},
@@ -235,12 +247,14 @@ def build_action_config(prog: Program, plan: Plan, lib: Library,
         "fps": fps,
         "events": [{"time": round(m.frame / fps, 4), "name": m.name, "value": m.value}
                    for m in prog.markers],
-        "footsteps": [{"time": round(m.frame / fps, 4), "foot": m.name}
-                      for m in (marker_by_name.get("FootL", []) + marker_by_name.get("FootR", []))],
+        "footsteps": sorted(({"time": round(m.frame / fps, 4), "foot": m.name}
+                             for m in (marker_by_name.get("FootL", [])
+                                       + marker_by_name.get("FootR", []))),
+                            key=lambda e: e["time"]),
         "rootMotion": {
             "mode": ("gameplay" if prog.gameplay_root else "none"),
             "samples": [{"time": round(f / fps, 4), "offset": [round(c, 4) for c in v]}
-                        for f, v in prog.gameplay_root[::3]],
+                        for f, v in _thin_root_samples(prog.gameplay_root)],
         },
         "sfx": {m.value: {"at": round(m.frame / fps, 4)} for m in marker_by_name.get("SFX", []) if m.value},
         "vfx": {m.value: {"at": round(m.frame / fps, 4)} for m in marker_by_name.get("VFX", []) if m.value},
@@ -263,11 +277,15 @@ def _luau_value(v: Any, indent: int = 0) -> str:
     if isinstance(v, str):
         return json.dumps(v)
     if isinstance(v, list):
+        if not v:
+            return "{}"
         if all(isinstance(x, (int, float)) for x in v) and len(v) == 3:
             return f"Vector3.new({v[0]}, {v[1]}, {v[2]})"
         items = ",\n".join(pad + "\t" + _luau_value(x, indent + 1) for x in v)
         return "{\n" + items + ",\n" + pad + "}"
     if isinstance(v, dict):
+        if not v:
+            return "{}"
         items = []
         for k, val in v.items():
             key = k if k.isidentifier() else f'["{k}"]'
@@ -330,6 +348,16 @@ def export_all(out_root: str, bake: BakeResult, prog: Program, plan: Plan,
     with open(p, "w", encoding="utf-8") as f:
         f.write(emit_config_luau(cfg, luau_var))
     files[cfg_keys[1]] = p
+
+    # if this move previously exported as the other kind (hits added/removed
+    # between iterations), remove the stale config so the folder never carries
+    # two contradicting configs for one move
+    stale_move_names = ((f"{plan.name}.action_config.json", "ActionConfig.luau") if prog.hits
+                        else (f"{plan.name}.combat_config.json", "CombatConfig.luau"))
+    for fname in stale_move_names:
+        sp = os.path.join(move_dir, fname)
+        if os.path.isfile(sp):
+            os.remove(sp)
 
     # 'latest' convenience copy for the Studio plugin's default URL
     latest = os.path.join(out_root, "latest")
