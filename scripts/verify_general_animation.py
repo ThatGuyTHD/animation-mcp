@@ -106,11 +106,24 @@ def main() -> None:
     rep = critique(bake, prog, plan, rig)
     check(rep["fails"] == 0, f"reaction passes gates (score {rep['quality_score']})")
 
+    print("== defensive set (Combat Warriors inventory) ==")
+    plan, _ = compose_move(lib, "verify_parry", "reaction", ["parry_guard"])
+    check(any(m.name == "ParryWindowStart" for m in plan.markers), "parry window markers")
+    prog, eng, bake, _ = solve(lib, plan)
+    rep = critique(bake, prog, plan, rig)
+    check(rep["fails"] == 0, f"parry stance passes gates (score {rep['quality_score']})")
+    plan, _ = compose_move(lib, "verify_flinch", "reaction", ["hit_flinch"])
+    prog, eng, bake, _ = solve(lib, plan)
+    rep = critique(bake, prog, plan, rig)
+    check(rep["fails"] == 0, f"hit flinch passes gates (score {rep['quality_score']})")
+
     print("== new locomotion + dance cycles ==")
     for tname, category, priority in (("swim_cycle", "locomotion", "Movement"),
                                       ("swim_idle_cycle", "locomotion", "Movement"),
                                       ("climb_cycle", "locomotion", "Movement"),
                                       ("crouch_walk_cycle", "locomotion", "Movement"),
+                                      ("slide_cycle", "locomotion", "Movement"),
+                                      ("crawl_cycle", "locomotion", "Movement"),
                                       ("groove_cycle", "dance", "Action")):
         plan, _ = compose_move(lib, f"verify_{tname}", tname, [])
         check(plan_category(plan) == category, f"{tname}: category {category}")

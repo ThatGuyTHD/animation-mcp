@@ -486,6 +486,252 @@
         -0.65,
         0
       ]
+    },
+    "slide_low": {
+      "tags": [
+        "movement",
+        "slide",
+        "locomotion"
+      ],
+      "desc": "Sprint slide: leaned way back and low, left leg extended ahead as the runner, right leg folded under, arms trailing for balance, chin tucked against the wind. Hold while gameplay drives the travel (CW-style slide).",
+      "joints": {
+        "LowerTorso": [
+          22,
+          0,
+          0
+        ],
+        "UpperTorso": [
+          -6,
+          4,
+          -4
+        ],
+        "Head": [
+          -18,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          55,
+          0,
+          -6
+        ],
+        "LeftLowerLeg": [
+          -12,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          18,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          15,
+          0,
+          6
+        ],
+        "RightLowerLeg": [
+          -118,
+          0,
+          0
+        ],
+        "RightFoot": [
+          10,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          -35,
+          0,
+          -18
+        ],
+        "RightLowerArm": [
+          25,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          -25,
+          0,
+          14
+        ],
+        "LeftLowerArm": [
+          20,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.8,
+        0
+      ]
+    },
+    "crawl_reach_l": {
+      "tags": [
+        "movement",
+        "crawl",
+        "downed",
+        "cycle",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Downed crawl key 1/2: prone and dragging - left arm reaching ahead to pull, right arm bent under the chest, left knee hitching up along the ground, head straining forward. The injured crawl from CW's downed state.",
+      "joints": {
+        "LowerTorso": [
+          -72,
+          0,
+          0
+        ],
+        "UpperTorso": [
+          -14,
+          -8,
+          0
+        ],
+        "Head": [
+          40,
+          -4,
+          0
+        ],
+        "LeftUpperArm": [
+          150,
+          0,
+          -12
+        ],
+        "LeftLowerArm": [
+          25,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          70,
+          0,
+          8
+        ],
+        "RightLowerArm": [
+          85,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          35,
+          0,
+          -6
+        ],
+        "LeftLowerLeg": [
+          -45,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          -8,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -8,
+          0,
+          4
+        ],
+        "RightLowerLeg": [
+          -15,
+          0,
+          0
+        ],
+        "RightFoot": [
+          -8,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -1.02,
+        0
+      ]
+    },
+    "crawl_pull_l": {
+      "tags": [
+        "movement",
+        "crawl",
+        "downed",
+        "cycle",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Downed crawl key 2/2: the pull-through - left arm hauling back past the ribs, body dragged forward, right arm swinging ahead to take over, legs trailing loose.",
+      "joints": {
+        "LowerTorso": [
+          -74,
+          0,
+          0
+        ],
+        "UpperTorso": [
+          -10,
+          8,
+          0
+        ],
+        "Head": [
+          38,
+          3,
+          0
+        ],
+        "LeftUpperArm": [
+          55,
+          0,
+          -6
+        ],
+        "LeftLowerArm": [
+          70,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          130,
+          0,
+          10
+        ],
+        "RightLowerArm": [
+          35,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          8,
+          0,
+          -4
+        ],
+        "LeftLowerLeg": [
+          -20,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          -8,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          18,
+          0,
+          4
+        ],
+        "RightLowerLeg": [
+          -35,
+          0,
+          0
+        ],
+        "RightFoot": [
+          -8,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -1.02,
+        0
+      ]
     }
   }
 }

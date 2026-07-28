@@ -711,6 +711,69 @@
         }
       ],
       "release_feet": true
+    },
+    "parry_guard": {
+      "desc": "Defensive parry: guard snaps up fast and holds ~0.5s - the Combat Warriors parry window. Success/failure reactions are the game's branch; this is the readable stance.",
+      "tags": [
+        "reaction",
+        "defense",
+        "parry"
+      ],
+      "phases": [
+        {
+          "pose": "block_high",
+          "role": "action",
+          "dur": 0.1,
+          "hold": 0.5,
+          "fragments": [
+            {
+              "name": "twist_left_side_fwd",
+              "weight": 0.45
+            }
+          ]
+        }
+      ],
+      "markers": [
+        {
+          "name": "React",
+          "value": "parry",
+          "at_phase": 1
+        },
+        {
+          "name": "ParryWindowStart",
+          "value": "0.5",
+          "at_phase": 1,
+          "offset": 0.0
+        },
+        {
+          "name": "ParryWindowEnd",
+          "value": "",
+          "at_phase": 1,
+          "offset": 0.5
+        }
+      ]
+    },
+    "hit_flinch": {
+      "desc": "Light hit reaction: head snap and shoulder rise in ~5 frames, then the slow shake-off. Fast in, slow out.",
+      "tags": [
+        "reaction",
+        "hit_react"
+      ],
+      "phases": [
+        {
+          "pose": "flinch_light",
+          "role": "action",
+          "dur": 0.08,
+          "hold": 0.15
+        }
+      ],
+      "markers": [
+        {
+          "name": "React",
+          "value": "flinch",
+          "at_phase": 1
+        }
+      ]
     }
   },
   "templates": {
@@ -1195,6 +1258,51 @@
       "auto": {
         "foot_lock_full": true
       }
+    },
+    "slide_cycle": {
+      "kind": "cycle",
+      "category": "locomotion",
+      "desc": "Sprint slide hold (CW-style): leaned-back low slide pose held as a loop while gameplay drives the travel. Movement priority; play while the slide physics run, blend out on stand.",
+      "poses": [
+        "slide_low"
+      ],
+      "mirror_second_half": false,
+      "beat_dur": 0.4,
+      "holds": [
+        0.5
+      ],
+      "ease": "sine_in_out",
+      "loop": true,
+      "priority": "Movement",
+      "default_style": "subtle_natural",
+      "markers": []
+    },
+    "crawl_cycle": {
+      "kind": "cycle",
+      "category": "locomotion",
+      "desc": "Downed/injured crawl (CW downed state): prone drag with alternating arm pulls and hitching knees, ~1.7s per full left+right pull. Movement priority so it replaces walk while downed.",
+      "poses": [
+        "crawl_reach_l",
+        "crawl_pull_l"
+      ],
+      "mirror_second_half": true,
+      "beat_dur": 0.42,
+      "ease": "sine_in_out",
+      "loop": true,
+      "priority": "Movement",
+      "default_style": "subtle_natural",
+      "markers": [
+        {
+          "name": "CrawlPull",
+          "at_pose": "crawl_pull_l",
+          "value": "left"
+        },
+        {
+          "name": "CrawlPull",
+          "at_pose": "crawl_pull_r",
+          "value": "right"
+        }
+      ]
     }
   },
   "rules": [
