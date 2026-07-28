@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from .schemas import Beat, FootLock, FragmentRef, Plan
+from .schemas import Beat, FootLock, FragmentRef, Plan, canonical_role
 
 KNOWN_FIXES = ("pin_feet", "retime_strikes", "add_contact_hold", "increase_extension",
                "retime_beat", "clamp_reach", "smooth_root", "align_hit_markers", "close_loop")
@@ -27,7 +27,7 @@ def apply_fix(plan: Plan, fix_id: str, args: Optional[dict[str, Any]] = None,
     if fix_id == "retime_strikes":
         n = 0
         for b in plan.beats:
-            if b.role == "strike" and (b.dur is None or b.dur > 0.075):
+            if canonical_role(b.role) == "strike" and (b.dur is None or b.dur > 0.075):
                 b.dur = 0.065
                 b.ease = b.ease or "snap"
                 n += 1
@@ -37,7 +37,7 @@ def apply_fix(plan: Plan, fix_id: str, args: Optional[dict[str, Any]] = None,
         hit = str(args.get("hit", ""))
         n = 0
         for b in plan.beats:
-            if b.role == "contact" and (not hit or f"hit:{hit}" in b.tags):
+            if canonical_role(b.role) == "contact" and (not hit or f"hit:{hit}" in b.tags):
                 b.hold += 0.05
                 n += 1
         return f"extended hold on {n} contact beats by 50ms"
@@ -85,7 +85,7 @@ def apply_fix(plan: Plan, fix_id: str, args: Optional[dict[str, Any]] = None,
                 moved.append(fd["metric"])
         if moved:
             for b in plan.beats:
-                if b.role == "strike" and (b.dur is None or b.dur > 0.05):
+                if canonical_role(b.role) == "strike" and (b.dur is None or b.dur > 0.05):
                     b.dur = (b.dur or 0.07) * 0.9
             return (f"strike beats tightened 10% to pull peak reach onto Hit markers "
                     f"(observed offsets: {moved})")

@@ -1,0 +1,112 @@
+{
+  "format": "animmcp-references/1",
+  "description": "Reference entries studied from the Roblox platform's animation benchmarks (July 2026 research pass). Every observation is sourced; confidence is stated inline. Frame-level numbers that are NOT publicly documented are explicitly marked 'unconfirmed - measure in game' rather than guessed. Sources: Combat Warriors wiki (combat-warriors.fandom.com), official @CWRBLX credits and patch notes (via tryhardguides.com), CW Discord archives, Roblox creator-docs repository, default Animate script mirrors, community analyses.",
+  "references": [
+    {
+      "name": "combat_warriors_m1_feel",
+      "tags": ["combat_warriors", "benchmark", "m1", "melee", "weighty", "r6", "studied"],
+      "source": "study: Combat Warriors wiki + official patch notes + community analysis (2026-07). CW is R6, animated in Blender by paid specialist contractors; its credited animator also animates The Strongest Battlegrounds.",
+      "fps": 60,
+      "beat_times": [],
+      "beat_labels": [],
+      "contact_hold_frames": 0,
+      "observations": [
+        "VERIFIED feel formula: 'weighty windup, fast release' - the anticipation carries the weight, the swing itself is fast.",
+        "VERIFIED: each weapon's windup is distinct enough to be machine-recognizable (auto-parry cheats pattern-match windups) - the telegraph is a gameplay contract, not decoration.",
+        "VERIFIED: a feint window exists during early anticipation - windups must be long enough to cancel meaningfully.",
+        "VERIFIED: hit detection raycasts along the animated swing arc (Raycast Hitbox module) - the arc the animation draws IS the hitbox; never cheat an arc.",
+        "VERIFIED: all melee slash animations were REMADE in Update 3 toward 'smoother, more realistic combat' - iteration on animation quality is continuous, sets are never done.",
+        "VERIFIED: weapon classes carry animation identity - Light (fast, low damage), Heavy (slow, high damage), Ranged (stamina cost); the Chainsaw has a unique 3-hit burst attack.",
+        "REPORTED: critical hits are random ragdolling M1s (same damage/range, victim ragdolls) - physics handoff is part of the hit vocabulary.",
+        "UNCONFIRMED - measure in game: per-weapon windup/active/recovery durations, hit-stop presence/length, camera-shake magnitudes."
+      ],
+      "suggested_profile": "snappy_m1",
+      "suggested_style": "grounded_realistic"
+    },
+    {
+      "name": "combat_warriors_defense_timing",
+      "tags": ["combat_warriors", "benchmark", "parry", "block", "defense", "stun", "studied"],
+      "source": "study: Combat Warriors wiki Parry/Kick/Keybinds pages (2026-07)",
+      "fps": 60,
+      "beat_times": [0.0, 0.5],
+      "beat_labels": ["guard_raised", "parry_window_ends"],
+      "contact_hold_frames": 0,
+      "observations": [
+        "VERIFIED: parry (F) raises a guard pose with a ~0.5s active window - prediction-based, not reaction-based.",
+        "VERIFIED: successful parry stuns the attacker ~1.75-3s (sources/patches vary); whiffed parry self-stuns ~1.5s - defensive animations need clear success and failure poses.",
+        "VERIFIED: kick (Q) is a side kick vs any stunned target that launches/ragdolls; stomping a grounded body extends ragdoll time - punish animations chain (kick, then stomp).",
+        "Design lesson: a defensive animation set is stance + success-reaction + failure-recovery + punish, each readable in under half a second."
+      ],
+      "suggested_profile": "reaction_snap",
+      "suggested_style": "grounded_realistic"
+    },
+    {
+      "name": "combat_warriors_executions",
+      "tags": ["combat_warriors", "benchmark", "finisher", "execution", "glory_kill", "paired", "studied"],
+      "source": "study: Combat Warriors wiki Finishers/Glory Kills pages + showcase videos (2026-07)",
+      "fps": 60,
+      "beat_times": [],
+      "beat_labels": [],
+      "contact_hold_frames": 0,
+      "observations": [
+        "VERIFIED: EVERY weapon has a unique finisher animation; finishers cannot be canceled once started - commitment is part of the drama.",
+        "VERIFIED: glory kills are long cinematic PAIRED animations - attacker and victim both play synchronized clips and are locked in place for the duration; completing one heals ~50 HP.",
+        "VERIFIED: team/shared executions (multi-attacker synchronized animations) were added ~Jan 2026 and expanded since.",
+        "Design lesson: the execution tier is where animation budget shows - per-weapon uniqueness and two-character synchronization are the benchmark, not single-character polish.",
+        "UNCONFIRMED - measure in game: cinematic durations, camera paths, character alignment/snapping method."
+      ],
+      "suggested_profile": "cinematic_hold",
+      "suggested_style": "dramatic_cinematic"
+    },
+    {
+      "name": "roblox_locomotion_sync",
+      "tags": ["locomotion", "walk", "run", "swim", "climb", "cycle", "animate_script", "studied"],
+      "source": "study: Roblox creator-docs repository + default Animate script (2026-07)",
+      "fps": 60,
+      "beat_times": [0.0, 0.5, 1.0],
+      "beat_labels": ["contact_l", "contact_r", "loop"],
+      "contact_hold_frames": 0,
+      "observations": [
+        "VERIFIED: Humanoid.WalkSpeed defaults to 16 studs/s - the reference every walk cadence syncs to via track:AdjustSpeed(speed/16).",
+        "VERIFIED: cycles are authored IN PLACE; the Humanoid drives travel. Arithmetic: an 8-stud virtual stride at 16 studs/s means the cycle loops every ~0.5s of ground time - author at a natural cadence and let playback scaling do the sync.",
+        "REPORTED: the Animate script scales climb playback by speed/5.0 and swim by speed/10.0 - climb and swim cycles must tolerate heavy speed scaling.",
+        "VERIFIED: Roblox does NOT interpolate a loop's last keyframe back to the first - loops must end on a duplicate of key 1 (this system's loop_close beat).",
+        "VERIFIED: animations replacing default Animate slots need their final keyframe NAMED 'End' (case-sensitive) - the script's re-loop logic listens for KeyframeReached('End').",
+        "REPORTED: wave/point/laugh/cheer default emotes are one-shot; the dance slots loop."
+      ],
+      "suggested_profile": "relaxed_gesture",
+      "suggested_style": "subtle_natural"
+    },
+    {
+      "name": "tsb_smoothness_lessons",
+      "tags": ["strongest_battlegrounds", "benchmark", "smooth", "anime", "studied"],
+      "source": "study: community analyses of The Strongest Battlegrounds (RIA 2024 Best Fighting winner) (2026-07)",
+      "fps": 60,
+      "beat_times": [],
+      "beat_labels": [],
+      "contact_hold_frames": 0,
+      "observations": [
+        "REPORTED: TSB's reputation rests on 'smooth motion without excessive use of effects' - imitators that copy the moves but miss the small details read heavy and unnatural on basic attacks.",
+        "VERIFIED: TSB shares a credited animator with Combat Warriors - the two benchmark styles (anime-smooth and weighty-realistic) come from the same discipline, differing in timing choices, not craft.",
+        "Design lesson: motion quality carries the feel; VFX volume cannot rescue weak spacing and timing. Peer game Jujutsu Shenanigans is praised for per-move camera tweening + hit sound - presentation markers (CameraShake, SFX) are half the perceived quality."
+      ],
+      "suggested_profile": "anime_rush",
+      "suggested_style": "anime_shonen"
+    },
+    {
+      "name": "deepwoken_stylization",
+      "tags": ["deepwoken", "benchmark", "stylized", "steppy", "studied"],
+      "source": "study: community analyses of Deepwoken's animation style (2026-07)",
+      "fps": 60,
+      "beat_times": [],
+      "beat_labels": [],
+      "contact_hold_frames": 0,
+      "observations": [
+        "REPORTED: Deepwoken's deliberately steppy, 'low-bit' dodges and attacks are emulated as a STYLE - proof the community values readable, consistent stylization over maximal smoothness.",
+        "Design lesson: fewer, harder-held keys with sharp transitions is a legitimate high-quality style (approximate here with longer holds, snap easing, and low drag) - what reads as cheap is INCONSISTENT smoothness, not low key counts."
+      ],
+      "suggested_profile": "heavy_single",
+      "suggested_style": "speedster"
+    }
+  ]
+}

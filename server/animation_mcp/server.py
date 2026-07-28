@@ -1,5 +1,6 @@
-"""animation-mcp server: MCP tools + resources for AI-driven Roblox combat
-animation through Blender (or the built-in pure-python solver).
+"""animation-mcp server: MCP tools + resources for AI-driven Roblox animation
+(combat, locomotion, idles, emotes, interactions, reactions) through Blender
+(or the built-in pure-python solver).
 
 The AI works at Level 1/2 (choreography, poses, IK anchors, timing, style);
 the engines produce Level 3 (solved geometry). Tools never accept or return
@@ -28,22 +29,26 @@ from .engine_fallback import FallbackEngine
 from .kinematics import euler_deg_from_q, q_angle_deg
 from .library import Library
 from .reference_import import analyze_bvh
-from .roblox_export import (build_combat_config, build_marker_sidecar,
-                            emit_combat_config_luau, export_all)
+from .roblox_export import (build_action_config, build_combat_config,
+                            build_marker_sidecar, emit_config_luau, export_all)
 from .schemas import (BakeResult, Beat, FootLock, FragmentRef, HitPause,
                       IKDirective, MarkerSpec, Overlay, Plan, Program, RootMotionSeg)
 
 mcp = FastMCP(
     "animation-mcp",
     instructions=(
-        "Roblox combat animation authoring. For new clients, read "
-        "animmcp://docs/client-onboarding. Typical flow: create_rig_session -> "
-        "search_motion_reference / list_pose_library -> compose_move -> refine with "
-        "set_ik_targets / apply_motion_path / add_hit_pause / apply_style_modifiers -> "
-        "solve_animation -> render_preview + critique_motion -> repair_animation or plan "
-        "edits -> export_for_roblox. Read animmcp://docs/style-bible and "
-        "animmcp://docs/quality-gates before composing. You choose WHAT happens and WHEN; "
-        "the engine computes all 3D geometry, IK and baking."
+        "Roblox animation authoring - ANY category: combat moves, locomotion cycles "
+        "(walk/run/idle/swim/climb/crouch), emotes and dances, interactions, hit "
+        "reactions. For new clients, read animmcp://docs/client-onboarding. Typical "
+        "flow: create_rig_session -> search_motion_reference / list_pose_library / "
+        "get_motion_grammar -> compose_move (strike, cycle, or sequence templates) -> "
+        "refine with set_ik_targets / apply_motion_path / add_hit_pause / "
+        "apply_style_modifiers -> solve_animation -> render_preview + critique_motion "
+        "(gates judge each category by its own rules) -> repair_animation or plan edits "
+        "-> export_for_roblox. Read animmcp://docs/style-bible and "
+        "animmcp://docs/quality-gates before composing; animmcp://docs/animation-categories "
+        "explains priorities, loops and Animate-script slots per category. You choose "
+        "WHAT happens and WHEN; the engine computes all 3D geometry, IK and baking."
     ),
 )
 
@@ -174,6 +179,13 @@ def res_client_onboarding() -> str:
     return _doc("client_onboarding.md")
 
 
+@mcp.resource("animmcp://docs/animation-categories")
+def res_animation_categories() -> str:
+    """Per-category playbook: locomotion cycles, idles, emotes, interactions,
+    reactions - Roblox Animate slots, priorities, loop rules, timing norms."""
+    return _doc("animation_categories.md")
+
+
 @mcp.resource("animmcp://rig/{name}")
 def res_rig(name: str) -> str:
     """Full rig profile JSON (joints, chains, anchors, limits)."""
@@ -287,10 +299,12 @@ def list_styles_and_timing() -> str:
 
 @mcp.tool()
 def get_motion_grammar(section: str = "") -> str:
-    """The combat grammar: strike catalog (windup/extend pose pairs + IK anchors +
-    arcs per strike), move templates (m1_combo, single_heavy, dash_attack,
-    aerial_attack), and composition rules. section: 'strikes'|'templates'|'rules'
-    or empty for everything."""
+    """The motion grammar: STRIKE catalog (combat: windup/extend pose pairs + IK
+    anchors + arcs per strike), ACTION catalog (general: emotes, gestures,
+    interactions, reactions as multi-phase motions), move templates (strike
+    templates like m1_combo, cycle templates like walk_cycle/swim_cycle, sequence
+    templates like emote_solo), and composition rules. section:
+    'strikes'|'actions'|'templates'|'rules' or empty for everything."""
     g = S.lib.grammar
     return _j(g.get(section, g) if section else g)
 
@@ -298,8 +312,9 @@ def get_motion_grammar(section: str = "") -> str:
 @mcp.tool()
 def search_motion_reference(query: str) -> str:
     """Search the reference database for timing signatures and frame-counted
-    observations from real/curated combat animation (boxing, anime rush chains,
-    greatsword timing...). Use the beat_times and observations to inform timing
+    observations from real/curated animation - combat (boxing, anime rush chains,
+    greatsword timing, Combat-Warriors-style M1s), locomotion (walk/run cadence),
+    emotes and gestures. Use the beat_times and observations to inform timing
     profiles, holds and cadence - this is how you ground choices in reference
     instead of guessing."""
     return _j(S.lib.search_references(query))
@@ -315,29 +330,41 @@ def list_bad_examples() -> str:
 
 # ============================================================== plan authoring
 @mcp.tool()
-def compose_move(name: str, template: str, strikes: list[str],
-                 style: Optional[str] = None, timing_profile: str = "snappy_m1",
+def compose_move(name: str, template: str, strikes: Optional[list[str]] = None,
+                 actions: Optional[list[str]] = None,
+                 style: Optional[str] = None, timing_profile: Optional[str] = None,
                  loop: bool = False, target_duration: Optional[float] = None) -> str:
-    """Create a full semantic plan from choreography. Two template kinds:
+    """Create a full semantic plan from choreography. Three template kinds
+    (see get_motion_grammar for the full catalog):
 
     STRIKE templates ('m1_combo', 'single_heavy', 'dash_attack', 'aerial_attack'):
     pass an ordered strike list from the grammar catalog (e.g.
-    ['jab_l','cross_r','hook_l','uppercut_r']). Auto-generates beats
+    strikes=['jab_l','cross_r','hook_l','uppercut_r']). Auto-generates beats
     (windup/strike/contact per hit), IK directives to each strike's anchor, foot
     locks, SFX/Hit/Hitbox/CameraShake markers, finisher hit pause and guard
     overlays. style defaults to 'anime_shonen'.
 
-    CYCLE templates ('walk_cycle', 'run_cycle', 'idle_cycle'): in-place looping
-    locomotion from the movement pose library - pass strikes=[] (ignored).
-    Auto-generates the pose keys (right half mirrored), a seam-closing repeat of
-    key 1, FootL/FootR footstep markers, loop=true and Movement/Idle priority;
-    deliberately NO foot locks (treadmill feet are correct - the Humanoid drives
-    travel, so ignore foot_sliding warnings on cycles). target_duration retimes
-    the whole cycle; style defaults to the template's (grounded_realistic).
+    CYCLE templates ('walk_cycle', 'run_cycle', 'idle_cycle', 'swim_cycle',
+    'climb_cycle', 'crouch_walk_cycle', ...): in-place looping locomotion from
+    the movement pose library - no strike/action list needed. Auto-generates the
+    pose keys (right half mirrored), a seam-closing repeat of key 1, footstep
+    markers, loop=true and Movement/Idle priority; deliberately NO foot locks
+    (treadmill feet are correct - the Humanoid drives travel). target_duration
+    retimes the whole cycle; style defaults to the template's.
+
+    SEQUENCE templates ('emote_solo', 'interaction', 'reaction', ...): general
+    animation from the grammar's ACTION catalog - pass an ordered action list,
+    e.g. actions=['wave_r'] or actions=['bow_formal'] or
+    actions=['point_forward_r','clap_triple']. Each action expands into its
+    anticipation/action/hold/transition phases with poses, markers and IK; the
+    composer adds a neutral lead-in, a settle back to neutral, and foot locks.
+    The plan's category (emote/interaction/reaction) makes critique_motion judge
+    it by the right rules.
 
     Returns the beat list + grammar lint warnings. REPLACES the current plan;
     refine with the other tools afterwards."""
-    plan, warnings = _compose_move(S.lib, name, template, strikes, style,
+    items = list(strikes or []) or list(actions or [])
+    plan, warnings = _compose_move(S.lib, name, template, items, style,
                                    timing_profile, fps=S.fps, loop=loop,
                                    target_duration=target_duration, rig=S.rig_name)
     S.plan = plan
@@ -712,10 +739,11 @@ def export_for_roblox(formats: Optional[list[str]] = None, tolerance_deg: float 
                       serve: bool = True, force: bool = False) -> str:
     """Export everything Roblox needs into exports/<move>/: anim.json (KeyframeSequence
     data with quaternion poses + markers, consumed by the Studio companion plugin),
-    markers sidecar, combat config JSON + CombatConfig.luau, and optionally 'fbx' /
-    'blend' (Blender engine). Refuses if the last critique had failing gates unless
-    force=true. serve=true starts a localhost file server the Studio plugin can pull
-    from (it defaults to /latest/anim.json). tolerance_deg controls keyframe reduction."""
+    markers sidecar, gameplay config JSON + Luau (combat config for moves with hits,
+    general action config otherwise), and optionally 'fbx' / 'blend' (Blender engine).
+    Refuses if the last critique had failing gates unless force=true. serve=true starts
+    a localhost file server the Studio plugin can pull from (it defaults to
+    /latest/anim.json). tolerance_deg controls keyframe reduction."""
     plan = S.require_plan()
     prog, bake = S.ensure_solved()
     if S.last_critique is None:
@@ -742,10 +770,11 @@ def export_for_roblox(formats: Optional[list[str]] = None, tolerance_deg: float 
                            "quality_score": S.last_critique["quality_score"]}
     if serve:
         url = http_serve.serve_exports(_export_root())
+        cfg_name = "combat_config" if prog.hits else "action_config"
         out["studio_plugin_urls"] = {
             "latest": f"{url}/latest/anim.json",
             "this_move": f"{url}/{plan.name}/{plan.name}.anim.json",
-            "combat_config": f"{url}/{plan.name}/{plan.name}.combat_config.json",
+            cfg_name: f"{url}/{plan.name}/{plan.name}.{cfg_name}.json",
         }
     return _j(out)
 
@@ -767,21 +796,32 @@ def create_marker_sidecar() -> str:
 
 @mcp.tool()
 def generate_combat_config(overrides: Optional[dict[str, Any]] = None) -> str:
-    """Regenerate the combat config (hit windows from markers, damage/knockback from
-    the strike catalog, hit pause, cancel windows, root-motion samples, sfx/vfx maps)
-    plus the CombatConfig.luau module. overrides merge into the JSON root, e.g.
+    """Regenerate the gameplay config + Luau module for the current move. Combat
+    moves (with Hit markers) get the combat config: hit windows from markers,
+    damage/knockback from the strike catalog, hit pause, cancel windows,
+    root-motion samples, sfx/vfx maps -> CombatConfig.luau. Non-combat moves
+    (emotes, locomotion, interactions) get the general action config: marker
+    event timeline, footsteps, loop/priority/category, root motion ->
+    ActionConfig.luau. overrides merge into the JSON root, e.g.
     {'baseDamage': 7, 'walkSpeedMult': 0.4, 'cooldown': 2.5}."""
     plan = S.require_plan()
     prog, _ = S.ensure_solved()
-    cfg = build_combat_config(prog, plan, S.lib, overrides)
     d = os.path.join(_export_root(), plan.name)
     os.makedirs(d, exist_ok=True)
-    pj = os.path.join(d, f"{plan.name}.combat_config.json")
+    if prog.hits:
+        cfg = build_combat_config(prog, plan, S.lib, overrides)
+        pj = os.path.join(d, f"{plan.name}.combat_config.json")
+        pl = os.path.join(d, "CombatConfig.luau")
+        var = "CombatConfig"
+    else:
+        cfg = build_action_config(prog, plan, S.lib, overrides)
+        pj = os.path.join(d, f"{plan.name}.action_config.json")
+        pl = os.path.join(d, "ActionConfig.luau")
+        var = "ActionConfig"
     with open(pj, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
-    pl = os.path.join(d, "CombatConfig.luau")
     with open(pl, "w", encoding="utf-8") as f:
-        f.write(emit_combat_config_luau(cfg))
+        f.write(emit_config_luau(cfg, var))
     return _j({"files": [pj, pl], "config": cfg})
 
 

@@ -232,6 +232,15 @@ class Library:
             raise KeyError(f"unknown strike '{name}'. Available: {sorted(self.grammar['strikes'])}")
         return copy.deepcopy(s)
 
+    def action(self, name: str) -> dict[str, Any]:
+        """General action catalog entry (emotes, gestures, interactions,
+        reactions) used by kind=sequence templates."""
+        a = self.grammar.get("actions", {}).get(name)
+        if a is None:
+            raise KeyError(f"unknown action '{name}'. "
+                           f"Available: {sorted(self.grammar.get('actions', {}))}")
+        return copy.deepcopy(a)
+
     def template(self, name: str) -> dict[str, Any]:
         t = self.grammar["templates"].get(name)
         if t is None:

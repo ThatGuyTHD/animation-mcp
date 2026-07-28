@@ -1,13 +1,18 @@
 # animation-mcp
 
-Animation MCP lets an AI coding assistant create Roblox combat animations by
-calling tools instead of hand-editing bones, CFrames, or rig math.
+Animation MCP lets an AI coding assistant create Roblox animations — combat
+moves, locomotion cycles, idles, emotes, dances, interactions, and reactions —
+by calling tools instead of hand-editing bones, CFrames, or rig math. Its
+quality bar is calibrated against the platform's animation benchmarks
+(Combat Warriors, The Strongest Battlegrounds), studied and encoded into the
+reference database, style bible, and critique gates.
 
 If you are new to MCP: think of this project as a local animation workstation for
 your AI app. You connect it once in Claude Code, Codex, Cursor, or another MCP
-client, then ask the AI for moves like "make a fast anime 4-hit M1 combo." The
-AI calls this server's tools, previews and critiques the result, repairs any
-mechanical issues, and exports Roblox-ready files.
+client, then ask the AI for "a fast anime 4-hit M1 combo", "a full locomotion
+set" (walk/run/idle/swim/climb), or "a cheerful wave emote." The AI calls this
+server's tools, previews and critiques the result (each category judged by its
+own rules), repairs any mechanical issues, and exports Roblox-ready files.
 
 ## One-command install
 
@@ -123,14 +128,25 @@ After connecting, open your client's MCP tools view and confirm that
 More complete setup paths live in [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
 and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
-## First prompt to try
+## First prompts to try
 
-Paste this into your AI app after the MCP is connected:
+Paste one of these into your AI app after the MCP is connected:
 
 ```text
 Use animation-mcp to create a fast anime 4-hit Roblox M1 combo for an R15 blocky
 rig. Read the style bible and quality gates first. Solve it, render a contact
 sheet, critique it, repair mechanical issues if needed, and export Roblox files.
+```
+
+```text
+Use animation-mcp to build a cheerful wave emote (emote_solo template, wave_r
+action), preview and critique it, then export it for Roblox.
+```
+
+```text
+Use animation-mcp to author a full locomotion set: walk_cycle, run_cycle,
+idle_cycle, swim_cycle, and climb_cycle. Read animmcp://docs/animation-categories
+first so priorities and loop rules match the Animate script's slots.
 ```
 
 The usual AI workflow is:
@@ -195,11 +211,21 @@ Blender rendering and FBX export when Blender is installed.
 ## What this MCP gives the AI
 
 - Semantic animation tools: choreography, poses, fragments, IK targets, root
-  motion, hit pause, markers, timing, and style
-- Resources the AI can read: style bible, combat timing, marker vocabulary,
-  export rules, quality gates, bad examples, rigs, poses, grammar, and references
-- Quality loop: solve, render, critique, auto-repair mechanical issues, export
-- Roblox outputs: `anim.json`, marker sidecar, combat config JSON, Luau module,
-  and optional FBX/Blend files through Blender
+  motion, hit pause, markers, timing, and style — for every animation category
+  (combat / locomotion / idle / emote / dance / interaction / reaction)
+- Three composition kinds: strike templates (combat), cycle templates
+  (walk/run/idle/swim/climb/crouch-walk/dance loops), and sequence templates
+  driven by a general action catalog (waves, bows, cheers, claps, sits,
+  pickups, drinks, scares, collapses...)
+- Resources the AI can read: style bible, combat timing, the per-category
+  animation playbook (Animate slots, priorities, loop rules), marker
+  vocabulary, export rules, quality gates, bad examples, rigs, poses, grammar,
+  and a reference DB that includes studied entries from Combat Warriors and
+  other platform benchmarks
+- Quality loop: solve, render, critique (category-aware gates: treadmill feet
+  are legal on locomotion, idles get an idle-life check, dance is judged on
+  the beat grid), auto-repair mechanical issues, export
+- Roblox outputs: `anim.json`, marker sidecar, combat config or general action
+  config JSON + Luau module, and optional FBX/Blend files through Blender
 
 See [DESIGN.md](DESIGN.md) for the architecture.

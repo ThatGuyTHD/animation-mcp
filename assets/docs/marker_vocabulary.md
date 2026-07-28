@@ -38,6 +38,19 @@ frames after any retime/hit-pause change.
 | `DashStart` / `DashEnd` | distance in studs | gameplay root-motion spans |
 | `Launch` | velocity hint `"0,18,-6"` | launcher finishers (knock the *target* up) |
 | `RootMotion` | curve id | points game code at the sidecar root-motion samples |
+| `Stroke` | `"left"` / `"right"` | swim pulls — splash SFX per stroke |
+| `Grip` | `"left"` / `"right"` | climb reaches — hand-on-rung SFX |
+
+## General animation (emotes, interactions, reactions)
+
+| Name | Value | Placement |
+|---|---|---|
+| `Gesture` | gesture id, e.g. `wave`, `bow`, `cheer` | the defining beat of an emote — chat bubbles, achievement hooks |
+| `Beat` | beat index `"1"`, `"3"` | dance downbeats — sync music/VFX pulses |
+| `Interact` | interaction id, e.g. `sit`, `reach` | the moment gameplay should react (prompt success, seat weld) |
+| `ItemPickup` | item hint | the grab frame — parent the item to the hand here |
+| `ItemUse` | use id, e.g. `drink` | consumption frame — gulp SFX, healing tick |
+| `React` | reaction id, e.g. `scare`, `ko` | reaction lands — status VFX, screen effects |
 
 ## Rules
 

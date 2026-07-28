@@ -1,0 +1,491 @@
+{
+  "format": "animmcp-poses/1",
+  "description": "Extended locomotion pose sets: front-crawl swim (authored prone via LowerTorso pitch - Roblox orients the HumanoidRootPart in water, the anim supplies the stroke), water treading for swim-idle, ladder climbing, and crouch-walking. Same euler conventions as core_poses.json; left-side keys auto-mirror for the right half of each cycle. All cycles are IN PLACE (the Humanoid drives travel).",
+  "poses": {
+    "swim_reach_l": {
+      "tags": [
+        "movement",
+        "swim",
+        "cycle",
+        "reach",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Front crawl key 1/2: prone body, left arm at full overhead extension slicing forward, right arm finishing its push at the hip, flutter kick split, face tilted up to breathe the stroke.",
+      "joints": {
+        "LowerTorso": [
+          -78,
+          0,
+          0
+        ],
+        "UpperTorso": [
+          -6,
+          -8,
+          0
+        ],
+        "Head": [
+          38,
+          -5,
+          0
+        ],
+        "LeftUpperArm": [
+          172,
+          0,
+          -8
+        ],
+        "LeftLowerArm": [
+          6,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          -45,
+          0,
+          6
+        ],
+        "RightLowerArm": [
+          15,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          -12,
+          0,
+          -2
+        ],
+        "LeftLowerLeg": [
+          -8,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          -15,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          14,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -18,
+          0,
+          0
+        ],
+        "RightFoot": [
+          -18,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    "swim_pull_l": {
+      "tags": [
+        "movement",
+        "swim",
+        "cycle",
+        "pull",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Front crawl key 2/2: left arm mid-pull under the chest, right arm recovering high and wide out of the water with a bent elbow, flutter kick flipped, torso rolling toward the recovery side.",
+      "joints": {
+        "LowerTorso": [
+          -80,
+          0,
+          0
+        ],
+        "UpperTorso": [
+          -4,
+          8,
+          0
+        ],
+        "Head": [
+          36,
+          3,
+          0
+        ],
+        "LeftUpperArm": [
+          60,
+          0,
+          -4
+        ],
+        "LeftLowerArm": [
+          35,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          -70,
+          0,
+          25
+        ],
+        "RightLowerArm": [
+          55,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          12,
+          0,
+          -2
+        ],
+        "LeftLowerLeg": [
+          -16,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          -18,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -10,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -6,
+          0,
+          0
+        ],
+        "RightFoot": [
+          -14,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    "tread_water_l": {
+      "tags": [
+        "movement",
+        "swim",
+        "idle",
+        "tread",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Water tread key: upright float, both arms sculling wide with soft elbows, left knee drawn up mid-kick while the right leg presses down. Mirror alternates the kick for a lazy eggbeater rhythm.",
+      "joints": {
+        "UpperTorso": [
+          -4,
+          6,
+          -4
+        ],
+        "Head": [
+          2,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          30,
+          0,
+          45
+        ],
+        "RightLowerArm": [
+          40,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          28,
+          0,
+          -42
+        ],
+        "LeftLowerArm": [
+          45,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          35,
+          0,
+          -4
+        ],
+        "LeftLowerLeg": [
+          -50,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          -10,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -8,
+          0,
+          3
+        ],
+        "RightLowerLeg": [
+          -25,
+          0,
+          0
+        ],
+        "RightFoot": [
+          -12,
+          0,
+          0
+        ],
+        "LowerTorso": [
+          0,
+          -4,
+          2
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.05,
+        0
+      ]
+    },
+    "climb_reach_l": {
+      "tags": [
+        "movement",
+        "climb",
+        "cycle",
+        "reach",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Ladder climb key: left hand reaching high overhead, right hand gripping at face height, left knee driven up onto the next rung while the right leg extends below, eyes up the ladder, body pulled close.",
+      "joints": {
+        "UpperTorso": [
+          -8,
+          -6,
+          0
+        ],
+        "Head": [
+          15,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          150,
+          0,
+          -10
+        ],
+        "LeftLowerArm": [
+          30,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          95,
+          0,
+          -5
+        ],
+        "RightLowerArm": [
+          45,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          65,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -85,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          10,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -5,
+          0,
+          3
+        ],
+        "RightLowerLeg": [
+          -10,
+          0,
+          0
+        ],
+        "RightFoot": [
+          -5,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        0,
+        -0.15
+      ]
+    },
+    "crouchwalk_contact_l": {
+      "tags": [
+        "movement",
+        "crouch",
+        "sneak",
+        "cycle",
+        "contact",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Crouch-walk key 1/2: staying low, left foot planted ahead, right leg folded deep behind, torso hunched with counter-rotation, arms half-raised for balance.",
+      "joints": {
+        "UpperTorso": [
+          -18,
+          6,
+          0
+        ],
+        "Head": [
+          10,
+          -4,
+          0
+        ],
+        "LeftUpperLeg": [
+          45,
+          0,
+          -5
+        ],
+        "LeftLowerLeg": [
+          -70,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          15,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          10,
+          0,
+          5
+        ],
+        "RightLowerLeg": [
+          -95,
+          0,
+          0
+        ],
+        "RightFoot": [
+          30,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          25,
+          0,
+          -12
+        ],
+        "RightLowerArm": [
+          55,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          10,
+          0,
+          8
+        ],
+        "LeftLowerArm": [
+          40,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.6,
+        0
+      ]
+    },
+    "crouchwalk_passing_l": {
+      "tags": [
+        "movement",
+        "crouch",
+        "sneak",
+        "cycle",
+        "passing",
+        "left",
+        "locomotion"
+      ],
+      "desc": "Crouch-walk key 2/2: the sneak's lowest moment - weight compressed onto the bent left leg while the right knee passes underneath, arms easing through neutral.",
+      "joints": {
+        "UpperTorso": [
+          -16,
+          0,
+          0
+        ],
+        "Head": [
+          8,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          25,
+          0,
+          -5
+        ],
+        "LeftLowerLeg": [
+          -85,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          25,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          30,
+          0,
+          5
+        ],
+        "RightLowerLeg": [
+          -100,
+          0,
+          0
+        ],
+        "RightFoot": [
+          35,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          18,
+          0,
+          -10
+        ],
+        "RightLowerArm": [
+          50,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          15,
+          0,
+          6
+        ],
+        "LeftLowerArm": [
+          45,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.65,
+        0
+      ]
+    }
+  }
+}

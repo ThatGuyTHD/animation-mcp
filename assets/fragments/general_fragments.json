@@ -1,0 +1,65 @@
+{
+  "format": "animmcp-fragments/1",
+  "description": "General-purpose fragments for non-combat animation: breathing, sway, head acting, casual arm sets, dance accents. Layer onto any pose with apply_pose_fragments (one beat) or add_overlay (a span). Weight <1 softens, >1 exaggerates. Suffix _r fragments auto-mirror to _l.",
+  "fragments": {
+    "breath_in": {
+      "tags": ["torso", "idle", "subtle"], "desc": "Chest lifted at the top of a breath. Alternate with weight ~0.6 against the base pose across long holds to keep idles alive.",
+      "joints": {"UpperTorso": [3, 0, 0], "Head": [-2, 0, 0]}
+    },
+    "sway_r": {
+      "tags": ["torso", "idle", "subtle"], "desc": "Whole-body weight drifted to the right: hips lean, torso counters, half a step of life for idle holds. Mirrors to sway_l.",
+      "joints": {"LowerTorso": [0, 0, 4], "UpperTorso": [0, 0, -3]},
+      "root_offset": [0.05, -0.01, 0]
+    },
+    "head_look_up": {
+      "tags": ["head", "acting"], "desc": "Chin lifted, eyes up - awe, cheering, checking a ledge.",
+      "joints": {"Head": [12, 0, 0]}
+    },
+    "head_look_down": {
+      "tags": ["head", "acting"], "desc": "Gaze dropped to the ground - defeat, searching, shyness.",
+      "joints": {"Head": [-14, 0, 0]}
+    },
+    "head_tilt_r": {
+      "tags": ["head", "acting"], "desc": "Head cocked toward the right shoulder - curiosity, listening. Mirrors to head_tilt_l.",
+      "joints": {"Head": [0, 0, 10]}
+    },
+    "head_turn_r": {
+      "tags": ["head", "acting"], "desc": "Face turned toward the right side. Mirrors to head_turn_l.",
+      "joints": {"Head": [0, -20, 0]}
+    },
+    "hands_on_hips": {
+      "tags": ["arms", "attitude"], "desc": "Both hands planted on the hips, elbows flared - confidence, impatience, superhero landing recovery.",
+      "joints": {"RightUpperArm": [12, 0, 34], "RightLowerArm": [58, 0, 0],
+                 "LeftUpperArm": [12, 0, -34], "LeftLowerArm": [62, 0, 0]}
+    },
+    "arms_relaxed": {
+      "tags": ["arms", "neutral"], "desc": "Arms hanging easy with soft elbows. Overlay onto combat-flavored poses to strip the guard for casual contexts.",
+      "joints": {"RightUpperArm": [4, 0, 5], "RightLowerArm": [10, 0, 0],
+                 "LeftUpperArm": [3, 0, -5], "LeftLowerArm": [9, 0, 0]}
+    },
+    "arms_crossed": {
+      "tags": ["arms", "attitude"], "desc": "Forearms folded across the chest - waiting, judging, boss energy.",
+      "joints": {"RightUpperArm": [55, 0, -18], "RightLowerArm": [105, 0, 0],
+                 "LeftUpperArm": [50, 0, 20], "LeftLowerArm": [110, 0, 0],
+                 "UpperTorso": [3, 0, 0]}
+    },
+    "wrist_flick_r": {
+      "tags": ["hand", "gesture"], "desc": "Right wrist flicked outward - wave accents, sparkle gestures. Mirrors to wrist_flick_l.",
+      "joints": {"RightHand": [0, 0, 22]}
+    },
+    "chest_proud": {
+      "tags": ["torso", "attitude"], "desc": "Chest puffed, chin up a touch - pride, salutes, victory.",
+      "joints": {"UpperTorso": [6, 0, 0], "Head": [3, 0, 0]}
+    },
+    "bounce_knees": {
+      "tags": ["legs", "root", "dance"], "desc": "Both knees softened with a root drop - the downbeat of any dance bounce. Pulse it against the base pose for rhythm.",
+      "joints": {"RightUpperLeg": [-6, 0, 0], "LeftUpperLeg": [6, 0, 0],
+                 "RightLowerLeg": [-20, 0, 0], "LeftLowerLeg": [-20, 0, 0]},
+      "root_offset": [0, -0.12, 0]
+    },
+    "point_toes": {
+      "tags": ["legs", "aerial"], "desc": "Both feet pointed - jumps, swims, ballet-adjacent flourishes.",
+      "joints": {"RightFoot": [-15, 0, 0], "LeftFoot": [-15, 0, 0]}
+    }
+  }
+}

@@ -41,3 +41,22 @@ Frame counts assume 60 fps (the export default). These are the numbers the
 Endlag is the balancing currency of Roblox combat: fast chains with no endlag are
 oppressive. Budget recovery = (total damage dealt / cadence) × ~0.4. The combat config
 exports `endlag` so designers can tune without re-animating.
+
+## Benchmark: Combat Warriors (verified numbers only)
+
+The platform's melee benchmark, studied 2026-07 (see the
+`combat_warriors_*` reference entries for sources):
+
+- **Feel formula:** weighty windup, fast release. Windups are distinct enough
+  per weapon to be recognized from anticipation alone, with a feint window in
+  the early windup — your telegraph is a readable, cancelable gameplay contract.
+- **Parry:** guard pose with a **~0.5 s** active window; success stuns the
+  attacker **~1.75–3 s**, a whiff self-stuns **~1.5 s**. Defense animations need
+  distinct stance / success / failure poses that read in under half a second.
+- **Hitboxes ride the swing arc** (raycast along the animated blade). The
+  `marker_alignment` gate enforces the same honesty here.
+- **Every weapon has a unique finisher**; glory kills are paired synchronized
+  two-character cinematics. Executions are where quality budget shows.
+- **Not publicly documented (do NOT invent):** per-weapon windup/active/recovery
+  durations, hit-stop frame counts, camera-shake magnitudes. If you need them,
+  measure in game; until then this file's genre norms above are the calibration.

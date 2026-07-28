@@ -5,10 +5,20 @@
 for `repair_animation`. Severities: `fail` blocks export (unless forced), `warn` is judgment,
 `info` is taste.
 
+**Gates are category-aware** (`plan.category`, auto-derived when unset — the critique
+result echoes it): locomotion and dance are exempt from `foot_sliding` (treadmill feet
+and dance steps are correct), locomotion/idle/cutscene skip `floaty` (cyclic and ambient
+motion is uniform by design), emote/dance/interaction/reaction get a softer accent-only
+contrast check, beats tagged `feet_move` (sitting down, kneeling) are exempt from foot
+sliding frame-by-frame, idles are exempt from `too_basic` and gain `idle_life`, and the
+`export_rules` gate checks the category→priority map (see
+`animmcp://docs/animation-categories`).
+
 | Gate | What it measures | Threshold (defaults) | Auto-fix |
 |---|---|---|---|
-| `foot_sliding` | ankle XZ speed while that foot is in a lock span or below contact height | > 0.6 studs/s during contact ⇒ warn, > 1.5 ⇒ fail | `pin_feet` |
-| `floaty` | speed contrast: peak effector speed ÷ mean speed across the move | < 3.0 ⇒ warn (motion is uniform), < 2.0 ⇒ fail | `retime_strikes` |
+| `foot_sliding` | ankle XZ speed while that foot is in a lock span or below contact height (≥2 frames or fail-level; locomotion/dance exempt) | > 0.6 studs/s during contact ⇒ warn, > 1.5 ⇒ fail | `pin_feet` |
+| `floaty` | speed contrast: peak effector speed ÷ mean speed across the move (combat/general; softer for gestures; skipped for cycles/idles) | < 3.0 ⇒ warn (motion is uniform), < 2.0 ⇒ fail | `retime_strikes` |
+| `idle_life` | idle category only: peak tip speed must sit in the alive-but-calm band; idles should loop | < 0.25 studs/s ⇒ warn (statue), > 8 ⇒ warn (fidget) | (fragments / holds) |
 | `weak_impact` | per `Hit` marker: peak striking-effector speed in the 6 pre-contact frames, and hold stillness after | < 18 studs/s peak ⇒ warn; hold < 3 frames ⇒ warn | `add_contact_hold`, `increase_extension` |
 | `timing_rhythm` | hit cadence vs combat_timing.md; windup ≥ 4 frames; finisher rhythm break | cadence outside 0.25–0.55 s ⇒ warn | `retime_beat` |
 | `silhouette` | extension reach outside torso box at each `Hit`; limb-overlap ratio front view | striking effector < 1.1 studs outside torso ⇒ warn | `increase_extension` |

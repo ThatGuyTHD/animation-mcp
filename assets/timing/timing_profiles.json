@@ -22,6 +22,26 @@
       "roles": {"idle": 0.25, "windup": 0.24, "strike": 0.11, "contact": 0.07, "recover": 0.28, "settle": 0.35, "custom": 0.18},
       "finisher_mult": {"windup": 1.3, "strike": 1.1, "contact": 1.5, "recover": 1.6, "settle": 1.2}
     },
+    "relaxed_gesture": {
+      "desc": "Casual social tempo for emotes and interactions: unhurried anticipation, readable gesture arrivals, easy settles. The default for sequence templates.",
+      "roles": {"idle": 0.22, "windup": 0.28, "strike": 0.20, "contact": 0.10, "recover": 0.32, "settle": 0.42, "custom": 0.24},
+      "finisher_mult": {"windup": 1.2, "strike": 1.1, "contact": 1.5, "recover": 1.2, "settle": 1.1}
+    },
+    "dance_beat": {
+      "desc": "120 BPM grid: every key lands on a half-beat (0.25s). Deliberately metronomic - dance reads through pose spacing and accents, not rubato. Use energetic_dance style for the accents.",
+      "roles": {"idle": 0.25, "windup": 0.25, "strike": 0.25, "contact": 0.02, "recover": 0.25, "settle": 0.50, "custom": 0.25},
+      "finisher_mult": {"contact": 2.0}
+    },
+    "cinematic_hold": {
+      "desc": "Theatrical pacing for bows, reveals, cutscene acting: long approaches into poses that are then genuinely held. Pair with dramatic_cinematic style.",
+      "roles": {"idle": 0.30, "windup": 0.50, "strike": 0.20, "contact": 0.28, "recover": 0.55, "settle": 0.60, "custom": 0.40},
+      "finisher_mult": {"windup": 1.3, "contact": 1.6, "recover": 1.2}
+    },
+    "reaction_snap": {
+      "desc": "Startle tempo for hit reactions and scares: near-instant action with a long recovering exhale afterward - the fright is fast, calming down is slow.",
+      "roles": {"idle": 0.12, "windup": 0.07, "strike": 0.09, "contact": 0.16, "recover": 0.45, "settle": 0.50, "custom": 0.15},
+      "finisher_mult": {"contact": 1.5, "recover": 1.3}
+    },
     "floaty_wrong": {
       "desc": "DELIBERATELY BAD reference: uniform durations and soft easing everywhere. Exists so critique examples have a target. Do not ship.",
       "roles": {"idle": 0.25, "windup": 0.25, "strike": 0.25, "contact": 0.25, "recover": 0.25, "settle": 0.25, "custom": 0.25},

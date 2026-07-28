@@ -14,7 +14,8 @@ from typing import Any, Optional
 from . import easing as E
 from . import kinematics as K
 from .library import Library, RigProfile
-from .schemas import (Beat, FKKey, HitPause, IKTask, LockTask, Plan, Program, ResolvedMarker)
+from .schemas import (Beat, FKKey, HitPause, IKTask, LockTask, Plan, Program,
+                      ResolvedMarker, canonical_role)
 
 ROLE_EASE_FALLBACK = {
     "idle": "sine_in_out", "windup": "sine_in_out", "strike": "snap",
@@ -47,12 +48,13 @@ def _rm_envelope(kind: str, easename: str):
 def _role_ease(beat: Beat, style: dict[str, Any]) -> str:
     if beat.ease:
         return beat.ease
+    role = canonical_role(beat.role)
     return {
         "windup": style.get("windup_ease", "sine_in_out"),
         "strike": style.get("strike_ease", "snap"),
         "recover": style.get("recover_ease", "cubic_out"),
         "settle": style.get("recover_ease", "sine_in_out"),
-    }.get(beat.role, ROLE_EASE_FALLBACK.get(beat.role, "cubic_in_out"))
+    }.get(role, ROLE_EASE_FALLBACK.get(role, "cubic_in_out"))
 
 
 def resolve_beat_times(plan: Plan, profile: dict[str, Any], style: dict[str, Any]
@@ -65,22 +67,23 @@ def resolve_beat_times(plan: Plan, profile: dict[str, Any], style: dict[str, Any
     times: dict[str, tuple[float, float, float]] = {}
     cursor = 0.0
     for b in plan.beats:
+        role = canonical_role(b.role)
         dur = b.dur
         if dur is None:
-            dur = float(roles.get(b.role, 0.15)) * plan.time_scale
+            dur = float(roles.get(role, 0.15)) * plan.time_scale
             if "finisher" in b.tags:
-                dur *= float(fmult.get(b.role, 1.0))
+                dur *= float(fmult.get(role, 1.0))
         if b.t is not None:
             cursor = b.t
         start = cursor
         key = start + dur
         hold = b.hold
-        if b.role == "contact":
+        if role == "contact":
             hold += float(style.get("contact_hold_extra", 0.0))
         end = key + hold
         times[b.id] = (start, key, end)
         cursor = end
-        if b.role == "windup" and dur < 4.0 / plan.fps:
+        if role == "windup" and dur < 4.0 / plan.fps:
             warnings.append(f"beat '{b.id}': windup {dur*1000:.0f}ms is under the 4-frame floor; "
                             f"the strike will read as a teleport (anticipation_floor rule).")
     return times, warnings
@@ -132,7 +135,8 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
     for b in plan.beats:
         s, k, e = times[b.id]
         eff = next((t.split(":", 1)[1] for t in b.tags if t.startswith("effector:")), None)
-        beat_meta[b.id] = {"frame": f(k), "start": f(s), "end": f(e), "role": b.role,
+        beat_meta[b.id] = {"frame": f(k), "start": f(s), "end": f(e),
+                           "role": canonical_role(b.role),
                            "effector": eff, "pose": b.pose, "tags": list(b.tags)}
 
     prog = Program(fps=fps, rig=plan.rig, loop=plan.loop, priority=plan.priority,
@@ -156,18 +160,63 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
     prev_pose_quats: Optional[dict[str, K.Quat]] = None
     prev_beat: Optional[Beat] = None
 
+    last_key_quat: dict[str, K.Quat] = {}
+
+    def _osh_for_excess(q: float) -> float:
+        """Invert the back-ease overshoot curve: the peak excess fraction for
+        back easing with parameter s is 4s^3 / (27(s+1)^2), and s = 17.0158*osh
+        (easing.py's mapping: osh 0.10 <-> the classic s=1.70158 <-> 10%).
+        Returns the largest osh whose peak excess stays <= q (bisection -
+        the curve is monotonic and superlinear, a linear estimate under-caps)."""
+        if q <= 0.0:
+            return 0.0
+        lo_s, hi_s = 0.0, 17.0158  # osh 1.0
+        for _ in range(24):
+            mid = (lo_s + hi_s) / 2.0
+            if 4.0 * mid ** 3 / (27.0 * (mid + 1.0) ** 2) <= q:
+                lo_s = mid
+            else:
+                hi_s = mid
+        return lo_s / 17.0158
+
+    def limit_overshoot(joint: str, quat: K.Quat, osh: float) -> float:
+        """Back-ease overshoot extrapolates PAST the key pose, so a big swing
+        arriving near a joint limit would hyperextend (elbows bending
+        backward). Cap each key's overshoot so the peak excess stays inside
+        the limit with ~2 deg to spare. Both engines consume the per-key
+        value, so they stay in exact agreement."""
+        lim = rig.limits.get(joint)
+        if not lim or osh <= 0.0:
+            return osh
+        prev = last_key_quat.get(joint, (0.0, 0.0, 0.0, 1.0))  # rest until keyed
+        e_p = K.euler_deg_from_q(prev)
+        e_t = K.euler_deg_from_q(quat)
+        for i, ax in enumerate(("x", "y", "z")):
+            if ax not in lim:
+                continue
+            d_i = e_t[i] - e_p[i]
+            if abs(d_i) < 1.0:
+                continue
+            lo, hi = lim[ax]
+            headroom = (hi - e_t[i]) if d_i > 0 else (e_t[i] - lo)
+            osh = min(osh, _osh_for_excess(max(0.0, headroom - 2.0) / abs(d_i)))
+        return osh
+
     def put(joint: str, frame: int, quat: K.Quat, ease: str, osh: float) -> None:
+        osh = limit_overshoot(joint, quat, osh)
         keymap[(joint, frame)] = FKKey(joint=joint, frame=frame, quat=quat, ease=ease, overshoot=osh)
+        last_key_quat[joint] = quat
 
     for b in plan.beats:
+        role = canonical_role(b.role)
         s, k, e = times[b.id]
         kf, ef = f(k), f(e)
         frs = [{"name": fr.name, "weight": fr.weight} for fr in b.fragments]
         frs += overlay_for_beat.get(b.id, [])
-        ex = exaggeration if b.role in EXAGGERATED_ROLES else 0.0
+        ex = exaggeration if role in EXAGGERATED_ROLES else 0.0
         quats, root_off = lib.compose_pose(rig, b.pose, frs, exaggeration=ex)
         ease = _role_ease(b, style)
-        osh = overshoot if b.role == "strike" else 0.12
+        osh = overshoot if role == "strike" else 0.12
         for j, q in quats.items():
             put(j, kf, q, ease, osh)
         root_pose_keys.append((kf, root_off, ease, osh))
@@ -188,7 +237,7 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
             root_pose_keys.append((ef, root_off, "linear", 0.0))
 
         # settle counter-key after contact holds (torso only), if room before next beat
-        if b.role == "contact" and float(style.get("settle", 0)) > 0 and prev_pose_quats:
+        if role == "contact" and float(style.get("settle", 0)) > 0 and prev_pose_quats:
             idx = plan.beat_index(b.id)
             next_key = f(times[plan.beats[idx + 1].id][1]) if idx + 1 < len(plan.beats) else None
             sf = ef + 3
@@ -197,7 +246,7 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
                 for j in ("UpperTorso", "Head"):
                     if j in quats and j in prev_pose_quats:
                         put(j, sf, K.qslerp(quats[j], prev_pose_quats[j], amt), "sine_in_out", 0.0)
-        if b.role != "contact":
+        if role != "contact":
             prev_pose_quats = quats
         prev_beat = b
 

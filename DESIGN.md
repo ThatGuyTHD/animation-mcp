@@ -1,13 +1,23 @@
 # animation-mcp — Design Document
 
-An MCP server that lets any AI agent author **advanced Roblox combat animations through
-Blender** without knowing 3D geometry, bone rotations, CFrames, or rig-space math.
+An MCP server that lets any AI agent author **any Roblox character animation through
+Blender** — combat moves, locomotion cycles, idles, emotes, dances, interactions,
+reactions — without knowing 3D geometry, bone rotations, CFrames, or rig-space math.
 This is not a separate AI app: it is a toolbelt. The AI plans choreography, timing,
 style, pose fragments, IK targets, motion paths, markers, and critique loops; the
-system does everything spatial.
+system does everything spatial. The quality bar is calibrated against the platform's
+studied benchmarks (Combat Warriors' "weighty windup, fast release" melee, The
+Strongest Battlegrounds' smoothness) — see `assets/references/` and the style bible.
+
+Every animation carries a **category** (combat / locomotion / idle / emote / dance /
+interaction / reaction / cutscene / general — auto-derived when unset) and is judged
+by its own rules: treadmill feet are correct on in-place locomotion, low speed
+contrast is correct on an idle, dance timing is deliberately metronomic, and only
+moves with hits get the impact/cadence/silhouette gates.
 
 Everything described here is implemented and verified end-to-end in this repo
-(see `scripts/smoke_test.py`, which runs both engines and asserts the pipeline).
+(see `scripts/smoke_test.py`, `scripts/verify_movement_poses.py`, and
+`scripts/verify_general_animation.py`, which run the engines and assert the pipeline).
 
 ---
 
@@ -174,15 +184,16 @@ Static knowledge the AI reads before/while composing (all under `assets/`, serve
 | Resource | Content |
 |---|---|
 | `animmcp://rig/{name}` | R15 rig profile: joint pivots (Motor6D-aligned), IK chains + pole hints + hinge signs, **semantic anchors**, joint limits, drag depths, exaggeration channels, scale sanity bounds |
-| `animmcp://docs/style-bible` | how combat should *feel*; energy anatomy of a hit; style recipes; posing taste |
+| `animmcp://docs/style-bible` | how every category should *feel*; energy anatomy of a hit; lessons studied from Combat Warriors/TSB/Deepwoken; per-category taste |
 | `animmcp://docs/animation-principles` | the classic principles mapped to the exact tool/parameter implementing each |
-| `animmcp://docs/combat-timing` | Roblox-calibrated numbers: M1 cadence 0.30–0.45s, hitbox windows, hit-pause frame counts, endlag economics |
+| `animmcp://docs/animation-categories` | per-category playbook: Animate-script slots, exact priority values, loop rules ("End" keyframe, duplicate-first-key seams), locomotion sync math (WalkSpeed 16), R6 notes |
+| `animmcp://docs/combat-timing` | Roblox-calibrated numbers: M1 cadence 0.30–0.45s, hitbox windows, hit-pause frame counts, endlag economics, verified Combat Warriors benchmarks |
 | `animmcp://docs/marker-vocabulary` | standard marker names/values (`Hit`, `HitboxOn/Off`, `SFX`, `VFX`, `CameraShake`, `CancelOpen`, `DashStart`…) and placement rules |
 | `animmcp://docs/roblox-export-rules` | plugin path vs FBX path, priority rules, the "markers can't ride FBX" constraint, loop/length/density limits |
 | `animmcp://docs/quality-gates` | every gate, thresholds, auto-fix ids |
 | `animmcp://library/poses` | pose index: names, tags, descriptions (never angles); `_l/_r` auto-mirroring |
 | `animmcp://library/fragments` | masked partial poses: guards, twists, crouches, leans, head snaps |
-| `animmcp://grammar` | strike catalog (windup/extend pose pairs + anchor + arc + damage/knockback per strike), strike templates (m1_combo, single_heavy, dash_attack, aerial_attack), locomotion cycle templates (walk_cycle, run_cycle, idle_cycle), composition rules |
+| `animmcp://grammar` | strike catalog (windup/extend pose pairs + anchor + arc + damage/knockback per strike), ACTION catalog (emotes/gestures/interactions/reactions as multi-phase motions with markers + optional IK), strike templates (m1_combo, single_heavy, dash_attack, aerial_attack), cycle templates (walk, run, idle, swim, swim-idle, climb, crouch-walk, dance groove), sequence templates (emote_solo, interaction, reaction), composition rules |
 | `animmcp://references` | reference DB: frame-counted timing signatures + observations (boxing, anime rush, greatsword, iai, launcher, dash, aerial) — grown by `save_as_reference` and `import_reference_clip` |
 | `animmcp://bad-examples` | anti-pattern DB: vacuum punch, foot skate, floaty, mushy contact, popping elbow, robot timing… each mapped to the gate that catches it |
 | `animmcp://session/plan` | live view of the current plan |
@@ -206,8 +217,10 @@ Grouped by phase; every tool's docstring carries "when to call" guidance for the
 
 **Compose & refine (Level 1→2)** — `compose_move` (strike templates → full plan with
 auto IK/locks/markers/hit-pause + grammar lint; cycle templates → in-place looping
-walk/run/idle with mirrored halves, seam closure, footstep markers and Movement/Idle
-priority), `get_plan`/`set_plan`, `update_beat`,
+walk/run/idle/swim/climb/crouch-walk/dance with mirrored halves, seam closure,
+footstep markers and category-correct priority; sequence templates → emotes/
+interactions/reactions from the action catalog with neutral bookends, inter-action
+resets, gesture markers and foot handling), `get_plan`/`set_plan`, `update_beat`,
 `add_beat`, `remove_beat`, `apply_pose_sequence`, `apply_pose_fragments`, `add_overlay`
 (span layering: the upper/lower-body tool), `set_ik_targets`, `apply_motion_path`,
 `lock_feet`, `set_root_motion` (visual vs gameplay modes), `add_hit_pause`,
@@ -220,8 +233,11 @@ warnings), `render_preview` (contact sheet/GIF/MP4 — returns the image inline 
 applies everything the last critique suggested), `bake_animation`.
 
 **Export** — `export_for_roblox` (anim.json + sidecar + config + Luau (+FBX/blend on
-Blender); refuses on failing gates unless forced; starts the localhost server and
-returns plugin URLs), `create_marker_sidecar`, `generate_combat_config`.
+Blender); combat moves ship `CombatConfig.luau` with hit windows/damage/knockback,
+everything else ships `ActionConfig.luau` with the marker event timeline, footsteps,
+loop/priority/category and root motion; refuses on failing gates unless forced;
+starts the localhost server and returns plugin URLs), `create_marker_sidecar`,
+`generate_combat_config` (category-aware: emits whichever config fits the move).
 
 **Advanced** — `make_variants` (deterministic combo variants: cadence jitter, style
 mutation, mirrored-strike substitution), `save_as_reference`, `save_pose_from_frame`
@@ -296,16 +312,20 @@ The exact flow (this repo's smoke test runs it; artifacts in `examples/`):
 
 ---
 
-## 8. Quality control (the 12 gates)
+## 8. Quality control (the gates)
 
 Implemented in `server/animation_mcp/critique.py`; thresholds in
 `assets/docs/quality_gates.md`; every finding carries frames, a metric, the matching
-anti-pattern id, and a repair id.
+anti-pattern id, and a repair id. **Gates are category-aware**: locomotion and dance
+are exempt from foot_sliding (treadmill feet / steps are correct), idles and cycles
+skip the contrast check, gesture categories get softer accent norms, beats tagged
+`feet_move` (sitting, kneeling) exempt frame-by-frame, and idles gain their own gate.
 
 | Gate | Measures | Catches |
 |---|---|---|
-| `foot_sliding` | ankle XZ speed while locked/grounded (hit-pause frames exempt) | foot skate, ice-skater lunges |
-| `floaty` | peak÷mean tip speed (needs ≥3.0) | underwater motion, uniform easing |
+| `foot_sliding` | ankle XZ speed while locked/grounded (hit-pause + feet_move frames exempt; locomotion/dance categories exempt) | foot skate, ice-skater lunges |
+| `floaty` | peak÷mean tip speed (needs ≥3.0 for combat; softer for emotes; skipped for cycles/idles) | underwater motion, uniform easing |
+| `idle_life` | idle-category peak tip speed within 0.25–8 studs/s; loop required | statue idles, fidgety idles |
 | `weak_impact` | per-hit peak tip speed in the 6 pre-contact frames; post-contact stillness ≥3f | vacuum punches, mushy contacts |
 | `timing_rhythm` | hit cadence vs 0.25–0.55s; windup ≥4f; metronome detection | robot timing, invisible tells |
 | `silhouette` | striking tip's distance outside the torso box at each hit | unreadable mud |
@@ -404,11 +424,26 @@ sequence), `plan_4hit_m1.json` (semantic plan), `critique_report_4hit_m1.json`,
 surface, seed libraries, critique/repair loop scoring 100 on the canonical combo,
 exports, Studio plugin, BVH reference mining, variants, learning loop.
 
+**Generalization — done in this repo.** The category system (combat / locomotion /
+idle / emote / dance / interaction / reaction) with category-aware gates; role aliases
+(anticipation/action/hold/transition); the action catalog + sequence templates (15
+seed actions: waves, bows, cheers, claps, points, shrugs, facepalms, salutes, sits,
+pickups, drinks, reaches, scares, collapses); five new cycle templates (swim,
+swim-idle, climb, crouch-walk, dance groove) with their pose sets; joint-limit-aware
+overshoot capping; feet-release handling for sit/kneel; general fragments, styles and
+timing profiles; ActionConfig export; the animation-categories playbook; and studied
+reference entries from Combat Warriors / TSB / Deepwoken (verified claims only —
+unavailable frame data is explicitly marked, never guessed). Verified end-to-end by
+`scripts/verify_general_animation.py` (all categories pass their gates at 95–100).
+
 **v0.2 — fidelity & breadth.** Weapon props (sword bone + grip attachments, trail
-emitter markers per blade point); R6 rig profile; pole-target control on the Blender
-side; richer pose seeds per archetype (brawler/katana/greatsword/martial-arts packs);
-silhouette gate upgrade to rendered-pixel analysis; `verify in Studio` loop via plugin
-round-trip screenshots.
+emitter markers per blade point); **R6 rig profile** (single-part limbs, one-bone
+chains — Combat Warriors itself is R6, so this is the authenticity milestone);
+pole-target control on the Blender side; richer pose seeds per archetype
+(brawler/katana/greatsword/martial-arts packs); paired two-character sequences
+(glory-kill-style synchronized executions — attacker + victim clips solved
+together); silhouette gate upgrade to rendered-pixel analysis; `verify in Studio`
+loop via plugin round-trip screenshots.
 
 **v0.3 — motion intelligence.** Full BVH/FBX retarget onto the R15 profile in Blender
 (then `save_pose_from_frame` harvests contact poses from real mocap); MediaPipe worker

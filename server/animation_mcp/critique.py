@@ -11,11 +11,18 @@ from typing import Any, Optional
 
 from . import kinematics as K
 from .library import RigProfile
-from .schemas import BakeResult, Plan, Program
+from .schemas import BakeResult, Plan, Program, plan_category
 
 EFFECTOR_TIP = {"right_hand": "RightHandTip", "left_hand": "LeftHandTip",
                 "right_foot": "RightFootTip", "left_foot": "LeftFootTip"}
 SEVERITY_COST = {"fail": 15, "warn": 5, "info": 1}
+
+# Category-aware gate applicability. Every animation is judged by its own
+# rules: treadmill feet are CORRECT on in-place locomotion, low speed contrast
+# is CORRECT on an idle, and only categories with hits get impact gates.
+FOOT_SLIDE_EXEMPT = ("locomotion", "dance")  # cycles sweep planted feet; dance steps move them
+CONTRAST_EXEMPT = ("locomotion", "idle", "cutscene")  # cyclic/ambient motion is uniform by design
+CONTRAST_SOFT = ("emote", "dance", "interaction", "reaction")  # accents wanted, gentler norms
 
 
 def _speed(positions: list[K.Vec3], f: int, fps: int) -> float:
@@ -44,9 +51,11 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
         "root_jump": 0.5,
         "marker_align_frames": 3,
         "loop_seam_deg": 1.0,
+        "idle_min_peak": 0.25, "idle_max_peak": 8.0,
     }
     th.update(thresholds or {})
     F, fps = bake.frames, bake.fps
+    category = plan_category(plan)
     findings: list[dict[str, Any]] = []
 
     def add(gate: str, severity: str, message: str, frames: Optional[list[int]] = None,
@@ -91,15 +100,24 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
                     f"ground on {len(below)} frames.", below[:8])
 
     # ----------------------------------------------------- foot sliding
+    # In-place locomotion cycles deliberately sweep planted feet backward (the
+    # Humanoid drives travel), so the grounded-foot check is meaningless there.
+    # Beats tagged 'feet_move' (sitting down, kneeling) legitimately reposition
+    # the feet and are exempted frame-by-frame.
+    feet_move_frames: set[int] = set()
+    for m in prog.beat_meta.values():
+        if "feet_move" in m.get("tags", []):
+            feet_move_frames.update(range(m["start"], m["end"] + 1))
     lock_spans = {"leg_l": [], "leg_r": []}
     for lk in prog.locks:
         lock_spans.setdefault(lk.chain, []).append((lk.start, lk.end))
-    for foot, chain in (("LeftFoot", "leg_l"), ("RightFoot", "leg_r")):
+    for foot, chain in (() if category in FOOT_SLIDE_EXEMPT
+                        else (("LeftFoot", "leg_l"), ("RightFoot", "leg_r"))):
         ps = bake.world_pos[foot]
         rest_y = rig.pivot(foot)[1]
         bad_frames, worst = [], 0.0
         for f in range(1, F):
-            if f in pause_frames:
+            if f in pause_frames or f in feet_move_frames:
                 continue
             in_lock = any(a < f <= b for a, b in lock_spans.get(chain, []))
             grounded = ps[f][1] < rest_y + 0.15
@@ -108,7 +126,9 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
                 if sp > th["foot_slide_warn"]:
                     bad_frames.append(f)
                     worst = max(worst, sp)
-        if bad_frames:
+        # single-frame events below the fail bar are solver noise (<0.02 studs
+        # of actual travel) - a visible skate lasts multiple frames
+        if bad_frames and (len(bad_frames) >= 2 or worst > th["foot_slide_fail"]):
             sev = "fail" if worst > th["foot_slide_fail"] else "warn"
             add("foot_sliding", sev,
                 f"{foot} slides at up to {worst:.2f} studs/s across {len(bad_frames)} grounded frames. "
@@ -129,7 +149,14 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
     moving = [s for s in tip_speeds if s > 0.5]
     mean_sp = sum(moving) / len(moving) if moving else 0.0
     contrast = peak / mean_sp if mean_sp > 0.1 else 99.0
-    if contrast < th["contrast_fail"]:
+    if category in CONTRAST_EXEMPT:
+        pass  # cyclic/ambient motion is uniform by design
+    elif category in CONTRAST_SOFT:
+        if contrast < 1.6:
+            add("floaty", "warn", f"Speed contrast {contrast:.1f}: even a {category} needs an "
+                f"accent - one beat should move visibly faster than the rest.", metric=contrast,
+                fix={"id": "retime_strikes"}, bad_example="floaty_everything")
+    elif contrast < th["contrast_fail"]:
         add("floaty", "fail", f"Speed contrast {contrast:.1f} (peak {peak:.0f} / mean {mean_sp:.0f} studs/s): "
             f"everything moves at the same speed - underwater feel.", metric=contrast,
             fix={"id": "retime_strikes"}, bad_example="floaty_everything")
@@ -226,11 +253,16 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
         qs = bake.local_quats.get(j)
         if not qs:
             continue
+        # exempt frames adjacent to this joint's actual FK keys (drag shifts
+        # keys off the beat frames) - a fast-start ease legitimately moves
+        # quickly right after its key; a pop mid-span is the real defect
+        joint_keys = {k.frame for k in prog.fk_keys if k.joint == j}
         spikes = []
         for f in range(1, F):
             if f in pause_frames or (f - 1) in pause_frames:
                 continue
-            near_key = any(abs(f - m["frame"]) <= 1 for m in prog.beat_meta.values())
+            near_key = (any(abs(f - m["frame"]) <= 1 for m in prog.beat_meta.values())
+                        or any(abs(f - kf) <= 1 for kf in joint_keys))
             dq = K.q_angle_deg(qs[f - 1], qs[f])
             if dq > th["pop_deg_per_frame"] and not near_key:
                 spikes.append((f, dq))
@@ -293,18 +325,43 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
                 [0, F - 1], mean_d, fix={"id": "close_loop"}, bad_example="uncapped_root_drift")
 
     # ----------------------------------------------------- too basic
-    pose_names = {m.get("pose") for m in prog.beat_meta.values() if m.get("pose")}
-    if len(pose_names) < 4:
-        add("too_basic", "info", f"Only {len(pose_names)} distinct poses - likely reads as a preset. "
-            f"Add fragments or vary strikes.", metric=float(len(pose_names)))
-    ut = bake.local_quats.get("UpperTorso")
-    if ut:
-        yaws = [K.euler_deg_from_q(q)[1] for q in ut]
-        yaw_range = max(yaws) - min(yaws)
-        if yaw_range < 10.0:
-            add("too_basic", "info",
-                f"UpperTorso yaw range is {yaw_range:.0f} deg across the whole move - no body rotation, "
-                f"arm-only animation.", metric=yaw_range, bad_example="vacuum_punch")
+    # A 2-pose breathing idle is correct, not basic - idles are exempt, and a
+    # single-gesture emote legitimately has few poses (combat/general only).
+    if category in ("combat", "general"):
+        pose_names = {m.get("pose") for m in prog.beat_meta.values() if m.get("pose")}
+        if len(pose_names) < 4:
+            add("too_basic", "info", f"Only {len(pose_names)} distinct poses - likely reads as a preset. "
+                f"Add fragments or vary strikes.", metric=float(len(pose_names)))
+    if category != "idle":
+        ut = bake.local_quats.get("UpperTorso")
+        if ut:
+            es = [K.euler_deg_from_q(q) for q in ut]
+            yaw_range = max(e[1] for e in es) - min(e[1] for e in es)
+            pitch_range = max(e[0] for e in es) - min(e[0] for e in es)
+            torso_range = max(yaw_range, pitch_range)  # bows are pitch-dominant
+            if torso_range < 10.0:
+                add("too_basic", "info",
+                    f"UpperTorso rotates only {torso_range:.0f} deg (yaw or pitch) across the whole "
+                    f"move - no body participation, limb-only animation.", metric=torso_range,
+                    bad_example="robotic_emote" if category in ("emote", "dance", "interaction",
+                                                                "reaction") else "vacuum_punch")
+
+    # ----------------------------------------------------- idle life (idles only)
+    # An idle must be alive but calm: some visible motion (breathing, sway),
+    # never fast enough to distract. Peak tip speed is the proxy for both.
+    if category == "idle":
+        if not plan.loop:
+            add("idle_life", "warn", "Idle animations should loop (loop=true).",
+                fix={"id": "close_loop"})
+        if peak < th["idle_min_peak"]:
+            add("idle_life", "warn",
+                f"Peak tip speed {peak:.2f} studs/s - a statue, not an idle. Add a breathing "
+                f"fragment, weight shift, or head drift.", metric=peak, bad_example="dead_idle")
+        elif peak > th["idle_max_peak"]:
+            add("idle_life", "warn",
+                f"Peak tip speed {peak:.1f} studs/s is action-speed inside an idle - it will "
+                f"distract in-game. Slow the accents or lengthen holds.", metric=peak,
+                bad_example="hyper_idle")
 
     # ----------------------------------------------------- export rules
     action_tiers = ("Action", "Action2", "Action3", "Action4")
@@ -317,6 +374,18 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
             f"Combat animation (has Hit markers) at priority '{plan.priority}' will be "
             f"overridden by Movement/Idle tracks in game - export at Action.",
             fix=None, bad_example="priority_underride")
+    elif category == "locomotion" and plan.priority != "Movement":
+        add("export_rules", "warn",
+            f"Locomotion cycle at priority '{plan.priority}' - export at Movement so "
+            f"action tracks override it and it overrides the idle.")
+    elif category == "idle" and plan.priority not in ("Idle", "Core"):
+        add("export_rules", "warn",
+            f"Idle cycle at priority '{plan.priority}' - export at Idle so every other "
+            f"track overrides it.")
+    elif category in ("emote", "dance") and plan.priority not in action_tiers:
+        add("export_rules", "warn",
+            f"{category.capitalize()} at priority '{plan.priority}' - Roblox plays emotes at "
+            f"Action tier; lower priorities let movement tracks fight the emote.")
     if F / fps > 10.0:
         add("export_rules", "fail", f"Animation is {F/fps:.1f}s; Roblox caps at 10s.")
 
@@ -327,6 +396,7 @@ def critique(bake: BakeResult, prog: Program, plan: Plan, rig: RigProfile,
     fails = sum(1 for fd in findings if fd["severity"] == "fail")
     return {
         "engine": bake.engine,
+        "category": category,
         "quality_score": score,
         "shippable": fails == 0 and score >= 80,
         "fails": fails,

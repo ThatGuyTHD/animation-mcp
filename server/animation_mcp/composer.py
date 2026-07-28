@@ -23,21 +23,30 @@ def _strike_side(name: str) -> Optional[str]:
 
 
 def compose_move(lib: Library, name: str, template: str, strikes: list[str],
-                 style: Optional[str] = None, timing_profile: str = "snappy_m1",
+                 style: Optional[str] = None, timing_profile: Optional[str] = None,
                  fps: int = 60, loop: bool = False,
                  target_duration: Optional[float] = None,
                  rig: str = "r15_blocky") -> tuple[Plan, list[str]]:
+    """Expand a choreography request into a Plan. Three template kinds:
+    strike templates (combat: the list is strike names), cycle templates
+    (locomotion/idle loops: list ignored), and sequence templates (general
+    animation: the list is action names from the grammar's action catalog).
+    timing_profile=None means 'the template's default' (snappy_m1 for strikes)."""
     tmpl = lib.template(template)
     if tmpl.get("kind") == "cycle":
         return _compose_cycle(lib, name, template, tmpl, strikes, style,
-                              timing_profile, fps, target_duration, rig)
+                              timing_profile or "snappy_m1", fps, target_duration, rig)
+    if tmpl.get("kind") == "sequence":
+        return _compose_sequence(lib, name, template, tmpl, strikes, style,
+                                 timing_profile, fps, loop, target_duration, rig)
 
+    timing_profile = timing_profile or tmpl.get("default_timing", "snappy_m1")
     style = style or "anime_shonen"
     warnings: list[str] = []
     auto = tmpl.get("auto", {})
     style_params = lib.style(style)
 
-    plan = Plan(name=name, fps=fps, rig=rig, loop=loop,
+    plan = Plan(name=name, fps=fps, rig=rig, loop=loop, category="combat",
                 timing_profile=timing_profile, style=StyleSpec(base=style))
 
     strike_data = [lib.strike(s) for s in strikes]
@@ -226,6 +235,8 @@ def _compose_cycle(lib: Library, name: str, template_name: str, tmpl: dict[str, 
     lib.style(style)  # validate early with a helpful error
     plan = Plan(name=name, fps=fps, rig=rig, loop=bool(tmpl.get("loop", True)),
                 priority=tmpl.get("priority", "Movement"),
+                category=tmpl.get("category",
+                                  "idle" if tmpl.get("priority") == "Idle" else "locomotion"),
                 timing_profile=timing_profile, style=StyleSpec(base=style))
 
     half = list(tmpl["poses"])
@@ -268,4 +279,130 @@ def _compose_cycle(lib: Library, name: str, template_name: str, tmpl: dict[str, 
     problems = plan.validate()
     if problems:
         raise ValueError("composed cycle failed validation (composer bug): " + "; ".join(problems))
+    return plan, warnings
+
+
+# ------------------------------------------------------------------ sequences
+def _compose_sequence(lib: Library, name: str, template_name: str, tmpl: dict[str, Any],
+                      actions: list[str], style: Optional[str],
+                      timing_profile: Optional[str],
+                      fps: int, loop: bool, target_duration: Optional[float],
+                      rig: str) -> tuple[Plan, list[str]]:
+    """Expand a kind=sequence template (emotes, gestures, interactions,
+    reactions) from the grammar's ACTION catalog. Each action is a named
+    multi-phase motion (anticipation/action/hold/transition phases with poses,
+    optional fragments, markers and IK); the composer chains the requested
+    actions between a neutral lead-in and settle, pins the feet (planted
+    gestures read best), and stamps the template's category so the critique
+    gates judge it by the right rules."""
+    warnings: list[str] = []
+    if not actions:
+        raise ValueError(f"template '{template_name}' is a sequence; pass an ordered list of "
+                         f"action names from the grammar action catalog "
+                         f"(available: {sorted(lib.grammar.get('actions', {}))})")
+
+    style = style or tmpl.get("default_style", "playful_bouncy")
+    lib.style(style)
+    timing_profile = timing_profile or tmpl.get("default_timing", "relaxed_gesture")
+    plan = Plan(name=name, fps=fps, rig=rig, loop=loop,
+                priority=tmpl.get("priority", "Action"),
+                category=tmpl.get("category", "emote"),
+                timing_profile=timing_profile, style=StyleSpec(base=style))
+    rig_profile = lib.rig(rig)
+
+    lead_pose = tmpl.get("lead_in_pose", "idle_neutral")
+    lib.pose(lead_pose)
+    plan.beats.append(Beat(id="ready", role="idle", pose=lead_pose, dur=0.12,
+                           note="neutral lead-in"))
+
+    action_data = []
+    for a in actions:
+        ad = lib.action(a)
+        action_data.append(ad)
+
+    reset_between = bool(tmpl.get("auto", {}).get("reset_between_actions", True))
+    for i, (aname, ad) in enumerate(zip(actions, action_data), start=1):
+        phases = ad.get("phases", [])
+        if not phases:
+            warnings.append(f"action '{aname}' has no phases; skipped")
+            continue
+        if i > 1 and reset_between:
+            # pass back through neutral between gestures - chaining one gesture
+            # straight into the next reads as a glitch, not a performance.
+            # After a feet-repositioning action, the return trip moves feet too.
+            reset_tags = ["feet_move"] if action_data[i - 2].get("release_feet") else []
+            plan.beats.append(Beat(id=f"reset{i-1}", role="transition", pose=lead_pose,
+                                   tags=reset_tags, note="neutral breath between actions"))
+        atags = [f"action:{aname}"] + list(ad.get("tags", []))
+        phase_beat_ids: list[str] = []
+        for j, ph in enumerate(phases, start=1):
+            bid = f"a{i}p{j}_{aname}"
+            lib.pose(ph["pose"])  # validate early (mirror-aware, suggests close names)
+            frs = [FragmentRef(name=fr["name"], weight=float(fr.get("weight", 1.0)))
+                   for fr in ph.get("fragments", [])]
+            plan.beats.append(Beat(id=bid, role=ph.get("role", "action"), pose=ph["pose"],
+                                   fragments=frs,
+                                   dur=ph.get("dur"), hold=float(ph.get("hold", 0.0)),
+                                   ease=ph.get("ease"), tags=list(atags),
+                                   note=f"{aname} phase {j}/{len(phases)}"))
+            phase_beat_ids.append(bid)
+
+        for mk in ad.get("markers", []):
+            idx = int(mk.get("at_phase", 1)) - 1
+            if not (0 <= idx < len(phase_beat_ids)):
+                warnings.append(f"action '{aname}' marker '{mk.get('name')}' at_phase "
+                                f"{mk.get('at_phase')} out of range; skipped")
+                continue
+            plan.markers.append(MarkerSpec(at_beat=phase_beat_ids[idx], name=mk["name"],
+                                           value=str(mk.get("value", "")),
+                                           offset=float(mk.get("offset", 0.0))))
+
+        for ikd in ad.get("ik", []):
+            f_idx = int(ikd.get("from_phase", 1)) - 1
+            t_idx = int(ikd.get("to_phase", len(phase_beat_ids))) - 1
+            if not (0 <= f_idx < len(phase_beat_ids) and 0 <= t_idx < len(phase_beat_ids)):
+                warnings.append(f"action '{aname}' ik phase span out of range; skipped")
+                continue
+            rig_profile.anchor(ikd["anchor"])
+            plan.ik.append(IKDirective(effector=ikd["effector"],
+                                       from_beat=phase_beat_ids[f_idx],
+                                       to_beat=phase_beat_ids[t_idx],
+                                       anchor=ikd["anchor"],
+                                       offset=tuple(ikd.get("offset", (0, 0, 0))),
+                                       shape=ikd.get("shape", "straight"),
+                                       bow=float(ikd.get("bow", 0.0))))
+
+    settle_pose = tmpl.get("settle_pose", lead_pose)
+    lib.pose(settle_pose)
+    # standing back up after a sit/kneel moves the feet just as legitimately
+    settle_tags = ["feet_move"] if action_data and action_data[-1].get("release_feet") else []
+    plan.beats.append(Beat(id="settle", role="settle", pose=settle_pose,
+                           tags=settle_tags, note="ease back to neutral"))
+    if loop and settle_pose != lead_pose:
+        warnings.append(f"loop=true but settle pose '{settle_pose}' != lead-in "
+                        f"'{lead_pose}' - the loop seam will pop.")
+
+    # actions that reposition the feet (sitting, kneeling) must NOT pin them -
+    # locked soles fight the IK while the pelvis drops and knees fold past limits
+    feet_released = any(ad.get("release_feet") for ad in action_data)
+    if tmpl.get("auto", {}).get("foot_lock_full", True) and not feet_released:
+        plan.foot_locks.append(FootLock(foot="left", from_beat="ready", to_beat="settle"))
+        plan.foot_locks.append(FootLock(foot="right", from_beat="ready", to_beat="settle"))
+
+    if target_duration:
+        from .compiler import resolve_beat_times
+        prof = lib.timing_profile(timing_profile)
+        style_params = lib.style(style)
+        times, _ = resolve_beat_times(plan, prof, style_params)
+        natural = max(t[2] for t in times.values())
+        if natural > 0.05:
+            plan.time_scale = max(0.4, min(2.5, target_duration / natural))
+            if abs(plan.time_scale - 1.0) > 0.45:
+                warnings.append(f"target_duration {target_duration}s is far from the natural "
+                                f"{natural:.2f}s; time_scale={plan.time_scale:.2f} may distort "
+                                f"the gesture rhythm.")
+
+    problems = plan.validate()
+    if problems:
+        raise ValueError("composed sequence failed validation (composer bug): " + "; ".join(problems))
     return plan, warnings

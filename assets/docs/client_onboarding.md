@@ -5,18 +5,28 @@ make a Roblox animation with it.
 
 ## What this server does
 
-This MCP server lets you author Roblox combat animations at the level of
+This MCP server lets you author ANY Roblox character animation — combat moves,
+locomotion cycles (walk/run/idle/swim/climb/crouch-walk), emotes and dances,
+interactions (sit/pickup/drink/reach), and reactions — at the level of
 choreography, timing, style, IK targets, hit pause, markers, critique, repair,
 and export. Do not invent raw bone rotations or CFrames unless the user
 explicitly asks for low-level debugging.
+
+Three template kinds in `compose_move`:
+- **strike** templates + `strikes=[...]` for combat (m1_combo, single_heavy...)
+- **cycle** templates for loops (walk_cycle, swim_cycle, idle_cycle, groove_cycle...)
+- **sequence** templates + `actions=[...]` for emotes/interactions/reactions
+  (emote_solo with wave_r / bow_formal / cheer_jump..., interaction, reaction)
 
 ## Required first steps
 
 1. Call `create_rig_session`.
 2. Read `animmcp://docs/style-bible`.
 3. Read `animmcp://docs/quality-gates`.
-4. Use `search_motion_reference`, `list_pose_library`, `list_pose_fragments`,
-   and `list_styles_and_timing` to ground the move.
+4. For non-combat work, read `animmcp://docs/animation-categories` (priorities,
+   Animate-script slots, loop rules per category).
+5. Use `search_motion_reference`, `list_pose_library`, `list_pose_fragments`,
+   `get_motion_grammar`, and `list_styles_and_timing` to ground the move.
 
 ## Normal production loop
 

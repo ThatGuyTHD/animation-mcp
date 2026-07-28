@@ -1,0 +1,1316 @@
+{
+  "format": "animmcp-poses/1",
+  "description": "Emote, gesture and social poses: waves, points, claps, bows, cheers, salutes, shrugs, facepalms, dance groove keys, sits. Same euler conventions as core_poses.json (arms/legs rest pointing down, X+ swings forward, Z tilts toward +X; torso X- leans forward, Y+ leads the right side). Authored with deliberate asymmetry and torso participation - an emote that only moves an arm reads robotic. _r poses auto-mirror to _l.",
+  "poses": {
+    "wave_raise_r": {
+      "tags": [
+        "emote",
+        "wave",
+        "anticipation",
+        "right",
+        "gesture"
+      ],
+      "desc": "Wave lead-in: right arm swept up overhead and slightly out, torso counter-tilts left, head lifts toward the greeted target. Left arm stays relaxed at the side.",
+      "joints": {
+        "UpperTorso": [
+          -2,
+          11,
+          -6
+        ],
+        "Head": [
+          4,
+          -4,
+          3
+        ],
+        "RightUpperArm": [
+          155,
+          0,
+          18
+        ],
+        "RightLowerArm": [
+          25,
+          0,
+          0
+        ],
+        "RightHand": [
+          0,
+          0,
+          -8
+        ],
+        "LeftUpperArm": [
+          4,
+          0,
+          -6
+        ],
+        "LeftLowerArm": [
+          10,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          2,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -5,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -3,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -6,
+          0,
+          0
+        ],
+        "LowerTorso": [
+          0,
+          4,
+          0
+        ]
+      },
+      "root_offset": [
+        0.03,
+        -0.02,
+        0
+      ]
+    },
+    "wave_swing_out_r": {
+      "tags": [
+        "emote",
+        "wave",
+        "action",
+        "right",
+        "gesture"
+      ],
+      "desc": "Wave outswing: the raised arm tilts outward from the elbow and shoulder, wrist flicks out, torso tips a touch further to counter. Pair with wave_swing_in_r for the back-and-forth.",
+      "joints": {
+        "UpperTorso": [
+          -2,
+          13,
+          -8
+        ],
+        "Head": [
+          4,
+          -3,
+          4
+        ],
+        "RightUpperArm": [
+          150,
+          0,
+          42
+        ],
+        "RightLowerArm": [
+          18,
+          0,
+          0
+        ],
+        "RightHand": [
+          0,
+          0,
+          18
+        ],
+        "LeftUpperArm": [
+          4,
+          0,
+          -6
+        ],
+        "LeftLowerArm": [
+          10,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          2,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -5,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -3,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -6,
+          0,
+          0
+        ],
+        "LowerTorso": [
+          0,
+          5,
+          0
+        ]
+      },
+      "root_offset": [
+        0.04,
+        -0.02,
+        0
+      ]
+    },
+    "wave_swing_in_r": {
+      "tags": [
+        "emote",
+        "wave",
+        "action",
+        "right",
+        "gesture"
+      ],
+      "desc": "Wave inswing: arm sweeps back over the head, wrist flicks inward, torso eases back toward center.",
+      "joints": {
+        "UpperTorso": [
+          -2,
+          8,
+          -4
+        ],
+        "Head": [
+          4,
+          -4,
+          2
+        ],
+        "RightUpperArm": [
+          158,
+          0,
+          2
+        ],
+        "RightLowerArm": [
+          30,
+          0,
+          0
+        ],
+        "RightHand": [
+          0,
+          0,
+          -15
+        ],
+        "LeftUpperArm": [
+          4,
+          0,
+          -6
+        ],
+        "LeftLowerArm": [
+          10,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          2,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -5,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -3,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -6,
+          0,
+          0
+        ],
+        "LowerTorso": [
+          0,
+          3,
+          0
+        ]
+      },
+      "root_offset": [
+        0.02,
+        -0.02,
+        0
+      ]
+    },
+    "point_chamber_r": {
+      "tags": [
+        "emote",
+        "point",
+        "anticipation",
+        "right",
+        "gesture"
+      ],
+      "desc": "Point lead-in: right hand chambered at the chest, right shoulder coiled back, eyes already on the target.",
+      "joints": {
+        "UpperTorso": [
+          -3,
+          -10,
+          0
+        ],
+        "Head": [
+          2,
+          8,
+          0
+        ],
+        "RightUpperArm": [
+          35,
+          0,
+          -8
+        ],
+        "RightLowerArm": [
+          95,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          5,
+          0,
+          -5
+        ],
+        "LeftLowerArm": [
+          12,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          3,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -6,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -4,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -8,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.03,
+        0.02
+      ]
+    },
+    "point_extend_r": {
+      "tags": [
+        "emote",
+        "point",
+        "action",
+        "right",
+        "gesture"
+      ],
+      "desc": "Point at full extension: right arm rams straight forward at shoulder height, right side of the torso drives through, weight tips onto the front foot. The whole body points, not just the finger.",
+      "joints": {
+        "UpperTorso": [
+          -4,
+          14,
+          -2
+        ],
+        "Head": [
+          0,
+          -4,
+          0
+        ],
+        "RightUpperArm": [
+          82,
+          0,
+          -4
+        ],
+        "RightLowerArm": [
+          4,
+          0,
+          0
+        ],
+        "RightHand": [
+          -8,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          -8,
+          0,
+          -6
+        ],
+        "LeftLowerArm": [
+          18,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          8,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -8,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -10,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -10,
+          0,
+          0
+        ],
+        "RightFoot": [
+          4,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.03,
+        -0.06
+      ]
+    },
+    "clap_apart": {
+      "tags": [
+        "emote",
+        "clap",
+        "anticipation",
+        "gesture"
+      ],
+      "desc": "Clap open: both hands raised chest-high and spread apart, elbows soft, slight forward address.",
+      "joints": {
+        "UpperTorso": [
+          2,
+          1,
+          0
+        ],
+        "Head": [
+          2,
+          -1,
+          0
+        ],
+        "RightUpperArm": [
+          55,
+          0,
+          22
+        ],
+        "RightLowerArm": [
+          55,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          53,
+          0,
+          -24
+        ],
+        "LeftLowerArm": [
+          58,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          2,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -5,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -3,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -6,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.02,
+        0
+      ]
+    },
+    "clap_together": {
+      "tags": [
+        "emote",
+        "clap",
+        "action",
+        "gesture"
+      ],
+      "desc": "Clap contact: hands meet on the center line in front of the chest, head nods a touch into the beat.",
+      "joints": {
+        "UpperTorso": [
+          -9,
+          1,
+          0
+        ],
+        "Head": [
+          -8,
+          -1,
+          0
+        ],
+        "RightUpperArm": [
+          60,
+          0,
+          -14
+        ],
+        "RightLowerArm": [
+          70,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          58,
+          0,
+          14
+        ],
+        "LeftLowerArm": [
+          72,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          2,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -5,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -3,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -6,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.03,
+        0
+      ]
+    },
+    "bow_prepare": {
+      "tags": [
+        "emote",
+        "bow",
+        "anticipation",
+        "gesture"
+      ],
+      "desc": "Bow lead-in: spine lifted tall, chest open, arms settled at the sides - the small rise before the fold sells the bow.",
+      "joints": {
+        "UpperTorso": [
+          6,
+          0,
+          0
+        ],
+        "Head": [
+          4,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          6,
+          0,
+          4
+        ],
+        "RightLowerArm": [
+          8,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          6,
+          0,
+          -4
+        ],
+        "LeftLowerArm": [
+          10,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          1,
+          0,
+          -2
+        ],
+        "LeftLowerLeg": [
+          -3,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -1,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -3,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        0.01,
+        0.02
+      ]
+    },
+    "bow_deep": {
+      "tags": [
+        "emote",
+        "bow",
+        "action",
+        "gesture"
+      ],
+      "desc": "Deep bow: torso folds 55 degrees at the waist, hips push back to counterweight, head continues the line, arms hang forward under gravity.",
+      "joints": {
+        "UpperTorso": [
+          -55,
+          0,
+          0
+        ],
+        "Head": [
+          -15,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          35,
+          0,
+          6
+        ],
+        "RightLowerArm": [
+          12,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          33,
+          0,
+          -5
+        ],
+        "LeftLowerArm": [
+          14,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          4,
+          0,
+          -2
+        ],
+        "LeftLowerLeg": [
+          -8,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          2,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -8,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.12,
+        0.1
+      ]
+    },
+    "cheer_crouch": {
+      "tags": [
+        "emote",
+        "cheer",
+        "anticipation",
+        "gesture"
+      ],
+      "desc": "Cheer load: small crouch with fists chambered low behind the hips, torso folded slightly - the spring compressing before the jump-for-joy.",
+      "joints": {
+        "UpperTorso": [
+          -12,
+          0,
+          0
+        ],
+        "Head": [
+          -6,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          -15,
+          0,
+          -8
+        ],
+        "RightLowerArm": [
+          70,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          -15,
+          0,
+          8
+        ],
+        "LeftLowerArm": [
+          70,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          10,
+          0,
+          -4
+        ],
+        "LeftLowerLeg": [
+          -28,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -8,
+          0,
+          4
+        ],
+        "RightLowerLeg": [
+          -30,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.25,
+        0
+      ]
+    },
+    "cheer_up": {
+      "tags": [
+        "emote",
+        "cheer",
+        "action",
+        "gesture",
+        "finisher"
+      ],
+      "desc": "Cheer peak: both arms thrown into a wide V overhead, back arched, chin up, heels off the ground. The biggest silhouette the rig can make.",
+      "joints": {
+        "UpperTorso": [
+          10,
+          4,
+          0
+        ],
+        "Head": [
+          18,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          162,
+          0,
+          30
+        ],
+        "RightLowerArm": [
+          14,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          160,
+          0,
+          -28
+        ],
+        "LeftLowerArm": [
+          16,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          2,
+          0,
+          -2
+        ],
+        "LeftLowerLeg": [
+          -4,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          12,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -2,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -4,
+          0,
+          0
+        ],
+        "RightFoot": [
+          12,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        0.14,
+        0
+      ]
+    },
+    "salute_r": {
+      "tags": [
+        "emote",
+        "salute",
+        "action",
+        "right",
+        "gesture"
+      ],
+      "desc": "Salute: right forearm snapped to the brow, chest lifted, chin level, left arm pinned to the seam, feet nearly together.",
+      "joints": {
+        "UpperTorso": [
+          4,
+          0,
+          0
+        ],
+        "Head": [
+          3,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          72,
+          0,
+          38
+        ],
+        "RightLowerArm": [
+          128,
+          0,
+          0
+        ],
+        "RightHand": [
+          0,
+          0,
+          -12
+        ],
+        "LeftUpperArm": [
+          2,
+          0,
+          -2
+        ],
+        "LeftLowerArm": [
+          4,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          0,
+          0,
+          -1
+        ],
+        "LeftLowerLeg": [
+          -2,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          0,
+          0,
+          1
+        ],
+        "RightLowerLeg": [
+          -2,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        0.01,
+        0
+      ]
+    },
+    "shrug_up": {
+      "tags": [
+        "emote",
+        "shrug",
+        "action",
+        "gesture"
+      ],
+      "desc": "Shrug: both forearms rotated out with palms up, elbows pinned near the ribs, head tilted right, eyebrows-in-the-torso lean back.",
+      "joints": {
+        "UpperTorso": [
+          4,
+          0,
+          0
+        ],
+        "Head": [
+          2,
+          0,
+          8
+        ],
+        "RightUpperArm": [
+          18,
+          0,
+          30
+        ],
+        "RightLowerArm": [
+          95,
+          0,
+          0
+        ],
+        "RightHand": [
+          0,
+          0,
+          15
+        ],
+        "LeftUpperArm": [
+          18,
+          0,
+          -30
+        ],
+        "LeftLowerArm": [
+          95,
+          0,
+          0
+        ],
+        "LeftHand": [
+          0,
+          0,
+          -15
+        ],
+        "LeftUpperLeg": [
+          2,
+          0,
+          -2
+        ],
+        "LeftLowerLeg": [
+          -4,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -2,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -4,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.01,
+        0
+      ]
+    },
+    "facepalm_r": {
+      "tags": [
+        "emote",
+        "facepalm",
+        "action",
+        "right",
+        "gesture"
+      ],
+      "desc": "Facepalm: right palm pressed to the face, head dropping into the hand, shoulders slumped forward, left arm hanging defeated.",
+      "joints": {
+        "UpperTorso": [
+          -10,
+          3,
+          0
+        ],
+        "Head": [
+          -16,
+          0,
+          4
+        ],
+        "RightUpperArm": [
+          98,
+          0,
+          8
+        ],
+        "RightLowerArm": [
+          135,
+          0,
+          0
+        ],
+        "RightHand": [
+          -10,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          8,
+          0,
+          -6
+        ],
+        "LeftLowerArm": [
+          35,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          3,
+          0,
+          -3
+        ],
+        "LeftLowerLeg": [
+          -6,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -4,
+          0,
+          2
+        ],
+        "RightLowerLeg": [
+          -8,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.04,
+        0
+      ]
+    },
+    "groove_down_l": {
+      "tags": [
+        "emote",
+        "dance",
+        "groove",
+        "down",
+        "left",
+        "cycle"
+      ],
+      "desc": "Dance groove key 1/2: the bounce DOWN with weight shifting left - knees soft, hips and shoulders counter-rotated, right arm swinging across the body, left arm trailing back. Auto-mirrors to groove_down_r for the other side of the beat.",
+      "joints": {
+        "LowerTorso": [
+          0,
+          -6,
+          -4
+        ],
+        "UpperTorso": [
+          -6,
+          8,
+          -5
+        ],
+        "Head": [
+          0,
+          -4,
+          3
+        ],
+        "RightUpperArm": [
+          30,
+          0,
+          -10
+        ],
+        "RightLowerArm": [
+          80,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          -18,
+          0,
+          -12
+        ],
+        "LeftLowerArm": [
+          45,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          8,
+          0,
+          -6
+        ],
+        "LeftLowerLeg": [
+          -26,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -6,
+          0,
+          4
+        ],
+        "RightLowerLeg": [
+          -24,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        -0.06,
+        -0.16,
+        0
+      ]
+    },
+    "groove_up_l": {
+      "tags": [
+        "emote",
+        "dance",
+        "groove",
+        "up",
+        "left",
+        "cycle"
+      ],
+      "desc": "Dance groove key 2/2: the rise onto the left leg - left arm flicked up and out, right arm swept down-back, hip popped left, head tilted into it. Auto-mirrors to groove_up_r.",
+      "joints": {
+        "LowerTorso": [
+          0,
+          -4,
+          -6
+        ],
+        "UpperTorso": [
+          -2,
+          -10,
+          -8
+        ],
+        "Head": [
+          2,
+          6,
+          5
+        ],
+        "LeftUpperArm": [
+          95,
+          0,
+          -45
+        ],
+        "LeftLowerArm": [
+          55,
+          0,
+          0
+        ],
+        "LeftHand": [
+          0,
+          0,
+          -12
+        ],
+        "RightUpperArm": [
+          -20,
+          0,
+          6
+        ],
+        "RightLowerArm": [
+          30,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          4,
+          0,
+          -6
+        ],
+        "LeftLowerLeg": [
+          -8,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          -2,
+          0,
+          3
+        ],
+        "RightLowerLeg": [
+          -18,
+          0,
+          0
+        ],
+        "RightFoot": [
+          10,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        -0.1,
+        -0.02,
+        0
+      ]
+    },
+    "sit_ground": {
+      "tags": [
+        "emote",
+        "sit",
+        "ground",
+        "idle"
+      ],
+      "desc": "Sitting on the ground: legs extended forward with soft knees, torso settled upright, forearms resting toward the knees. Hold as a long idle with breathing fragments.",
+      "joints": {
+        "UpperTorso": [
+          -6,
+          0,
+          0
+        ],
+        "Head": [
+          -2,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          80,
+          0,
+          -8
+        ],
+        "LeftLowerLeg": [
+          -25,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          -10,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          84,
+          0,
+          8
+        ],
+        "RightLowerLeg": [
+          -30,
+          0,
+          0
+        ],
+        "RightFoot": [
+          -8,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          42,
+          0,
+          -4
+        ],
+        "RightLowerArm": [
+          30,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          40,
+          0,
+          4
+        ],
+        "LeftLowerArm": [
+          28,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -1.55,
+        0.05
+      ]
+    },
+    "sit_chair": {
+      "tags": [
+        "emote",
+        "sit",
+        "chair",
+        "idle"
+      ],
+      "desc": "Sitting on a seat: thighs level, shins dropped vertical, feet flat, hands resting on the thighs, spine easy. Root drops ~0.85 studs (standard Roblox seat height).",
+      "joints": {
+        "UpperTorso": [
+          -3,
+          0,
+          0
+        ],
+        "Head": [
+          -1,
+          0,
+          0
+        ],
+        "LeftUpperLeg": [
+          88,
+          0,
+          -4
+        ],
+        "LeftLowerLeg": [
+          -88,
+          0,
+          0
+        ],
+        "LeftFoot": [
+          2,
+          0,
+          0
+        ],
+        "RightUpperLeg": [
+          86,
+          0,
+          5
+        ],
+        "RightLowerLeg": [
+          -85,
+          0,
+          0
+        ],
+        "RightFoot": [
+          4,
+          0,
+          0
+        ],
+        "RightUpperArm": [
+          30,
+          0,
+          -2
+        ],
+        "RightLowerArm": [
+          45,
+          0,
+          0
+        ],
+        "LeftUpperArm": [
+          28,
+          0,
+          3
+        ],
+        "LeftLowerArm": [
+          48,
+          0,
+          0
+        ]
+      },
+      "root_offset": [
+        0,
+        -0.85,
+        0.02
+      ]
+    }
+  }
+}

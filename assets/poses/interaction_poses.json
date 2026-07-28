@@ -1,0 +1,78 @@
+{
+  "format": "animmcp-poses/1",
+  "description": "Interaction and reaction poses: reaching, picking up, carrying, drinking, recoiling, collapsing. Same euler conventions as core_poses.json. Interactions keep the torso involved (a reach is a lean, not an arm extension); reactions read from the silhouette first.",
+  "poses": {
+    "reach_forward_r": {
+      "tags": ["interaction", "reach", "right"],
+      "desc": "Reaching forward with the right hand: arm at shoulder height, torso leaning and rotating into the reach, left arm counterweighting behind, front foot taking the weight.",
+      "joints": {
+        "UpperTorso": [-14, 10, 0], "Head": [-4, -4, 0],
+        "RightUpperArm": [85, 0, -2], "RightLowerArm": [6, 0, 0],
+        "LeftUpperArm": [-12, 0, -8], "LeftLowerArm": [25, 0, 0],
+        "LeftUpperLeg": [14, 0, -3], "LeftLowerLeg": [-14, 0, 0],
+        "RightUpperLeg": [-16, 0, 3], "RightLowerLeg": [-10, 0, 0], "RightFoot": [4, 0, 0]
+      },
+      "root_offset": [0, -0.06, -0.12]
+    },
+    "pickup_crouch_r": {
+      "tags": ["interaction", "pickup", "crouch", "right"],
+      "desc": "Picking something off the ground: deep knee bend, torso folded over, right hand dropping to the floor in front, eyes on the item, left forearm braced toward the knee.",
+      "joints": {
+        "UpperTorso": [-38, 6, 0], "Head": [6, -2, 0],
+        "RightUpperArm": [55, 0, -6], "RightLowerArm": [10, 0, 0],
+        "LeftUpperArm": [40, 0, 8], "LeftLowerArm": [60, 0, 0],
+        "LeftUpperLeg": [24, 0, -6], "LeftLowerLeg": [-95, 0, 0], "LeftFoot": [30, 0, 0],
+        "RightUpperLeg": [20, 0, 6], "RightLowerLeg": [-100, 0, 0], "RightFoot": [34, 0, 0]
+      },
+      "root_offset": [0, -0.85, -0.05]
+    },
+    "carry_hold": {
+      "tags": ["interaction", "carry", "hold"],
+      "desc": "Carrying a box-sized object at the chest: both forearms cradling, elbows tucked, torso counter-leaning back a touch against the load, sturdy stance.",
+      "joints": {
+        "UpperTorso": [6, 0, 0], "Head": [-4, 0, 0],
+        "RightUpperArm": [48, 0, -10], "RightLowerArm": [85, 0, 0],
+        "LeftUpperArm": [46, 0, 12], "LeftLowerArm": [88, 0, 0],
+        "LeftUpperLeg": [3, 0, -5], "LeftLowerLeg": [-8, 0, 0],
+        "RightUpperLeg": [-3, 0, 5], "RightLowerLeg": [-8, 0, 0]
+      },
+      "root_offset": [0, -0.05, 0]
+    },
+    "drink_sip_r": {
+      "tags": ["interaction", "drink", "consume", "right"],
+      "desc": "Drinking: right hand raised to the mouth with the elbow folded tight, head tipped back into the sip, left arm relaxed. Also works for eating with a shorter head tip.",
+      "joints": {
+        "UpperTorso": [2, 2, 0], "Head": [10, 0, 0],
+        "RightUpperArm": [55, 0, 6], "RightLowerArm": [138, 0, 0],
+        "LeftUpperArm": [4, 0, -5], "LeftLowerArm": [12, 0, 0],
+        "LeftUpperLeg": [2, 0, -3], "LeftLowerLeg": [-5, 0, 0],
+        "RightUpperLeg": [-3, 0, 2], "RightLowerLeg": [-6, 0, 0]
+      },
+      "root_offset": [0, -0.02, 0]
+    },
+    "scared_recoil": {
+      "tags": ["reaction", "scared", "recoil", "defense"],
+      "desc": "Startled recoil: forearms crossed shielding the face, torso thrown back, chin tucked behind the arms, weight dumped onto the rear foot.",
+      "joints": {
+        "UpperTorso": [16, 0, -3], "Head": [-14, 0, -3],
+        "RightUpperArm": [95, 0, -20], "RightLowerArm": [115, 0, 0],
+        "LeftUpperArm": [92, 0, 22], "LeftLowerArm": [118, 0, 0],
+        "LeftUpperLeg": [12, 0, -4], "LeftLowerLeg": [-18, 0, 0],
+        "RightUpperLeg": [-14, 0, 3], "RightLowerLeg": [-20, 0, 0], "RightFoot": [8, 0, 0]
+      },
+      "root_offset": [0, -0.08, 0.14]
+    },
+    "ko_slump": {
+      "tags": ["reaction", "ko", "defeat", "kneel"],
+      "desc": "Defeated collapse to the knees: shins folded flat behind, torso slumped forward, head hanging, arms dangling limp past the thighs.",
+      "joints": {
+        "UpperTorso": [-35, 0, 2], "Head": [-25, 0, 0],
+        "RightUpperArm": [25, 0, -6], "RightLowerArm": [8, 0, 0],
+        "LeftUpperArm": [22, 0, 5], "LeftLowerArm": [10, 0, 0],
+        "LeftUpperLeg": [2, 0, -3], "LeftLowerLeg": [-120, 0, 0], "LeftFoot": [40, 0, 0],
+        "RightUpperLeg": [-2, 0, 3], "RightLowerLeg": [-122, 0, 0], "RightFoot": [42, 0, 0]
+      },
+      "root_offset": [0, -0.95, 0]
+    }
+  }
+}

@@ -18,10 +18,28 @@ from dataclasses import dataclass, field, asdict
 from typing import Any, Optional
 
 ROLES = ("idle", "windup", "strike", "contact", "recover", "settle", "custom")
+# General-animation aliases: the same timeline mechanics under non-combat names.
+# A wave emote's raise is an "anticipation", its wave peak an "action", the held
+# gesture a "hold", the arm dropping a "transition". Aliases canonicalize before
+# every role-keyed lookup (timing profiles, easing, exaggeration, gates).
+ROLE_ALIASES = {"anticipation": "windup", "action": "strike", "hold": "contact",
+                "transition": "recover"}
+
+# Animation categories drive category-aware critique gates and export config.
+# None = derive automatically (see plan_category).
+CATEGORIES = ("combat", "locomotion", "idle", "emote", "dance", "interaction",
+              "reaction", "cutscene", "general")
+
 EFFECTORS = ("right_hand", "left_hand", "right_foot", "left_foot")
 ARC_SHAPES = ("straight", "arc_up", "arc_down", "arc_left", "arc_right", "arc_out")
 ROOT_KINDS = ("lunge", "dash", "step", "hop", "recoil", "drift")
 ROOT_MODES = ("visual", "gameplay", "both")
+
+
+def canonical_role(role: str) -> str:
+    """Map alias roles (anticipation/action/hold/transition) onto the canonical
+    set every role-keyed table uses (windup/strike/contact/recover)."""
+    return ROLE_ALIASES.get(role, role)
 
 
 @dataclass
@@ -116,6 +134,7 @@ class Plan:
     rig: str = "r15_blocky"
     priority: str = "Action"
     loop: bool = False
+    category: Optional[str] = None       # None = derive (see plan_category)
     timing_profile: Optional[str] = "snappy_m1"
     style: StyleSpec = field(default_factory=StyleSpec)
     beats: list[Beat] = field(default_factory=list)
@@ -146,13 +165,16 @@ class Plan:
         from . import easing as E
         ease_names = set(E.names())
         problems: list[str] = []
+        if self.category is not None and self.category not in CATEGORIES:
+            problems.append(f"unknown category '{self.category}'. Available: {CATEGORIES}")
         seen: set[str] = set()
         for b in self.beats:
             if b.id in seen:
                 problems.append(f"duplicate beat id '{b.id}'")
             seen.add(b.id)
-            if b.role not in ROLES:
-                problems.append(f"beat '{b.id}': unknown role '{b.role}'")
+            if canonical_role(b.role) not in ROLES:
+                problems.append(f"beat '{b.id}': unknown role '{b.role}'. "
+                                f"Available: {ROLES + tuple(ROLE_ALIASES)}")
             if b.ease and b.ease.lower() not in ease_names:
                 problems.append(f"beat '{b.id}': unknown ease '{b.ease}'. "
                                 f"Available: {sorted(ease_names)}")
@@ -210,6 +232,23 @@ class Plan:
         d["markers"] = [MarkerSpec(**m) for m in d.get("markers", [])]
         d["overlays"] = [Overlay(**o) for o in d.get("overlays", [])]
         return Plan(**d)
+
+
+def plan_category(plan: "Plan") -> str:
+    """The plan's animation category: the explicit field wins, otherwise derive
+    from structure. Hit markers -> combat; looping Movement track -> locomotion;
+    looping Idle track -> idle; everything else -> general. Critique gates and
+    export use this to judge each animation by its own rules (treadmill feet are
+    correct on locomotion, low speed contrast is correct on an idle, ...)."""
+    if plan.category:
+        return plan.category
+    if any(m.name == "Hit" for m in plan.markers):
+        return "combat"
+    if plan.loop and plan.priority == "Movement":
+        return "locomotion"
+    if plan.loop and plan.priority in ("Idle", "Core"):
+        return "idle"
+    return "general"
 
 
 # ------------------------------------------------------------------ Program

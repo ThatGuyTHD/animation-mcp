@@ -38,6 +38,30 @@
       "exaggeration": 0.35, "overshoot": 0.50, "settle": 0.30, "drag_frames": 0.6,
       "contact_hold_extra": 0.03, "arc_bias": 0.45, "hit_pause_default": 2, "vibration": 0.4,
       "windup_ease": "sine_out", "strike_ease": "snap", "recover_ease": "quart_out"
+    },
+    "playful_bouncy": {
+      "desc": "Cartoon-happy emote energy: springy overshoot into every gesture, generous settle-back, follow-through on the head and hands. The default for waves, cheers and social emotes.",
+      "exaggeration": 0.45, "overshoot": 0.35, "settle": 0.60, "drag_frames": 1.8,
+      "contact_hold_extra": 0.03, "arc_bias": 0.30, "hit_pause_default": 0, "vibration": 0.2,
+      "windup_ease": "sine_in_out", "strike_ease": "back_out", "recover_ease": "cubic_out"
+    },
+    "subtle_natural": {
+      "desc": "Understated realism for idles and interactions: tiny exaggeration, almost no overshoot, everything on soft sine eases. Nothing calls attention to itself.",
+      "exaggeration": 0.08, "overshoot": 0.05, "settle": 0.20, "drag_frames": 1.2,
+      "contact_hold_extra": 0.01, "arc_bias": 0.08, "hit_pause_default": 0, "vibration": 0.1,
+      "windup_ease": "sine_in_out", "strike_ease": "sine_in_out", "recover_ease": "sine_in_out"
+    },
+    "dramatic_cinematic": {
+      "desc": "Slow theatrical weight for bows, reveals and cutscene beats: big poses arrived at deliberately, long drags, held moments.",
+      "exaggeration": 0.50, "overshoot": 0.12, "settle": 0.40, "drag_frames": 2.2,
+      "contact_hold_extra": 0.08, "arc_bias": 0.25, "hit_pause_default": 0, "vibration": 0.2,
+      "windup_ease": "quad_in", "strike_ease": "cubic_in_out", "recover_ease": "sine_in_out"
+    },
+    "energetic_dance": {
+      "desc": "On-the-beat groove: sharp arrivals with a rubbery back-out, strong follow-through, big arcs. Pair with the dance_beat timing profile so keys land on the music grid.",
+      "exaggeration": 0.50, "overshoot": 0.30, "settle": 0.50, "drag_frames": 1.4,
+      "contact_hold_extra": 0.02, "arc_bias": 0.40, "hit_pause_default": 0, "vibration": 0.3,
+      "windup_ease": "sine_out", "strike_ease": "back_out", "recover_ease": "sine_in_out"
     }
   }
 }

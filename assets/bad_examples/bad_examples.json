@@ -85,6 +85,34 @@
       "cause": "Loop enabled but first/last root positions differ.",
       "fix_in_this_system": "Loop plans must end on a settle beat matching the first pose; the loop_seam gate diffs first/last frames.",
       "gate": "loop_seam"
+    },
+    {
+      "id": "dead_idle",
+      "symptom": "Idle is a statue: the character freezes solid between actions and the game feels cheap.",
+      "cause": "Idle authored as one held pose with no breathing, sway or head drift.",
+      "fix_in_this_system": "Alternate at least two poses (idle_neutral / idle_weight_shift) with long sine holds, or overlay breath_in / sway_r fragments at low weight. The idle_life gate measures peak tip speed >= ~0.25 studs/s.",
+      "gate": "idle_life"
+    },
+    {
+      "id": "hyper_idle",
+      "symptom": "Idle bounces and fidgets so hard it distracts from gameplay - a lobby of 20 characters looks like a mosh pit.",
+      "cause": "Action-speed movements or big pose distances inside a looping Idle-priority track.",
+      "fix_in_this_system": "Keep idle peak tip speed under ~8 studs/s: longer holds, smaller pose deltas, sine easing. Save the flourishes for emotes.",
+      "gate": "idle_life"
+    },
+    {
+      "id": "robotic_emote",
+      "symptom": "Emote technically plays but reads mechanical - an arm swings while the body stands rigid.",
+      "cause": "Gesture authored on the arm joints only: no torso rotation, no head accent, no weight shift.",
+      "fix_in_this_system": "Use the seed emote poses (they bake torso/head/weight participation in) or stack twist/lean/head fragments; the too_basic gate flags zero torso yaw.",
+      "gate": "too_basic"
+    },
+    {
+      "id": "gesture_pop_in",
+      "symptom": "Emote snaps in from nowhere and snaps back, popping against locomotion when the track blends.",
+      "cause": "No neutral lead-in/settle bookends, so the first authored frame is already mid-gesture.",
+      "fix_in_this_system": "The sequence templates add idle_neutral bookends automatically - keep them, and let AnimationTrack fade handle the rest.",
+      "gate": "loop_seam"
     }
   ]
 }

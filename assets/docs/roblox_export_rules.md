@@ -22,7 +22,15 @@ What the exporter produces, why, and the constraints Roblox imposes.
   templates set this automatically. 
 - **HumanoidRootPart is never animated.** Character travel = gameplay code; the `Root`
   joint (LowerTorso) carries visual-only offsets. Gameplay root motion ships as data in
-  the combat config, not as keys.
+  the combat/action config, not as keys.
+- **Config file by category:** moves with `Hit` markers export `combat_config.json` +
+  `CombatConfig.luau` (hit windows, damage, knockback, cancel windows); everything else
+  exports `action_config.json` + `ActionConfig.luau` (marker event timeline, footsteps,
+  loop/priority/category, root motion). The plugin's config button tries both.
+- **Default-slot replacement:** animations that replace Animate-script slots (walk, run,
+  idle, swim...) need their final keyframe NAMED `End` — the script's re-loop logic
+  listens for `KeyframeReached("End")`. The plugin names the last keyframe `End`
+  automatically on import.
 - **Length:** ≤ 10 s per Roblox limits (combat moves should be ≤ 3 s anyway).
 - **Keyframe density:** baked at 60 fps then reduced (quaternion error pruning, default
   tolerance 0.7°). Typical 1.5 s combo ⇒ 25–60 keyframes/joint, well inside asset limits.
