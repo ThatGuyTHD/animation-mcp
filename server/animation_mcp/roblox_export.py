@@ -341,5 +341,13 @@ def export_all(out_root: str, bake: BakeResult, prog: Program, plan: Plan,
             data = f.read()
         with open(os.path.join(latest, fname), "w", encoding="utf-8") as f:
             f.write(data)
+    # remove the OTHER config kind left by a previous move's export - the
+    # plugin tries combat_config.json first and must not fetch a stale one
+    stale_names = (("action_config.json", "ActionConfig.luau") if prog.hits
+                   else ("combat_config.json", "CombatConfig.luau"))
+    for fname in stale_names:
+        sp = os.path.join(latest, fname)
+        if os.path.isfile(sp):
+            os.remove(sp)
     files["latest_dir"] = latest
     return files
