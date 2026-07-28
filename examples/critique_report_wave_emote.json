@@ -1,0 +1,20 @@
+{
+  "engine": "fallback",
+  "category": "emote",
+  "quality_score": 100,
+  "shippable": true,
+  "fails": 0,
+  "warns": 0,
+  "infos": 0,
+  "findings": [],
+  "available_fixes": [],
+  "stats": {
+    "frames": 101,
+    "seconds": 1.683,
+    "peak_tip_speed": 64.7,
+    "speed_contrast": 5.72,
+    "root_travel": 0.0,
+    "hits": 0
+  },
+  "_comment": "Real critique_motion output for the wave emote (emote-category gates)."
+}

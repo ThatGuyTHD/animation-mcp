@@ -1,0 +1,31 @@
+{
+  "format": "animmcp-action-config/1",
+  "move": "wave_cheerful",
+  "category": "emote",
+  "animationAssetId": "",
+  "animationFile": "wave_cheerful.anim.json",
+  "priority": "Action",
+  "loop": false,
+  "duration": 1.6667,
+  "fps": 60,
+  "events": [
+    {
+      "time": 0.4,
+      "name": "Gesture",
+      "value": "wave"
+    }
+  ],
+  "footsteps": [],
+  "rootMotion": {
+    "mode": "none",
+    "samples": []
+  },
+  "sfx": {},
+  "vfx": {},
+  "cameraShake": [],
+  "markers": [
+    "End",
+    "Gesture",
+    "Start"
+  ]
+}

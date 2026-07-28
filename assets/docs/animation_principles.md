@@ -1,9 +1,13 @@
 # Animation Principles — as MCP controls
 
 The classic principles, mapped to the exact tool/parameter that implements each one.
-Use this as a checklist when a critique report says something feels off but you're not sure why.
+Use this as a checklist when a critique report says something feels off but you're not
+sure why. The examples lean combat (the hardest case), but every row applies to every
+category: an emote's raise is its anticipation, a dance bounce is its timing contrast,
+a sit's counter-lean is its solid posing, a reaction's slow recovery is its
+follow-through.
 
-| Principle | What it means in combat | The control in this system |
+| Principle | What it means in motion | The control in this system |
 |---|---|---|
 | Anticipation | Coil before release | windup beats (grammar adds them); `finisher_mult.windup`; `crouch_small`/`crouch_deep` fragments |
 | Timing | Speed contrast carries meaning | timing profiles; per-beat `dur`; `snap` strike easing |

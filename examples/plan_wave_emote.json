@@ -1,0 +1,147 @@
+{
+  "name": "wave_cheerful",
+  "fps": 60,
+  "rig": "r15_blocky",
+  "priority": "Action",
+  "loop": false,
+  "category": "emote",
+  "timing_profile": "relaxed_gesture",
+  "style": {
+    "base": "playful_bouncy",
+    "overrides": {}
+  },
+  "beats": [
+    {
+      "id": "ready",
+      "role": "idle",
+      "pose": "idle_neutral",
+      "fragments": [],
+      "t": null,
+      "dur": 0.12,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [],
+      "note": "neutral lead-in"
+    },
+    {
+      "id": "a1p1_wave_r",
+      "role": "anticipation",
+      "pose": "wave_raise_r",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "action:wave_r",
+        "emote",
+        "greeting"
+      ],
+      "note": "wave_r phase 1/5"
+    },
+    {
+      "id": "a1p2_wave_r",
+      "role": "action",
+      "pose": "wave_swing_out_r",
+      "fragments": [],
+      "t": null,
+      "dur": 0.18,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "action:wave_r",
+        "emote",
+        "greeting"
+      ],
+      "note": "wave_r phase 2/5"
+    },
+    {
+      "id": "a1p3_wave_r",
+      "role": "action",
+      "pose": "wave_swing_in_r",
+      "fragments": [],
+      "t": null,
+      "dur": 0.18,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "action:wave_r",
+        "emote",
+        "greeting"
+      ],
+      "note": "wave_r phase 3/5"
+    },
+    {
+      "id": "a1p4_wave_r",
+      "role": "action",
+      "pose": "wave_swing_out_r",
+      "fragments": [],
+      "t": null,
+      "dur": 0.18,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [
+        "action:wave_r",
+        "emote",
+        "greeting"
+      ],
+      "note": "wave_r phase 4/5"
+    },
+    {
+      "id": "a1p5_wave_r",
+      "role": "action",
+      "pose": "wave_swing_in_r",
+      "fragments": [],
+      "t": null,
+      "dur": 0.18,
+      "hold": 0.06,
+      "ease": null,
+      "tags": [
+        "action:wave_r",
+        "emote",
+        "greeting"
+      ],
+      "note": "wave_r phase 5/5"
+    },
+    {
+      "id": "settle",
+      "role": "settle",
+      "pose": "idle_neutral",
+      "fragments": [],
+      "t": null,
+      "dur": null,
+      "hold": 0.0,
+      "ease": null,
+      "tags": [],
+      "note": "ease back to neutral"
+    }
+  ],
+  "ik": [],
+  "foot_locks": [
+    {
+      "foot": "left",
+      "from_beat": "ready",
+      "to_beat": "settle"
+    },
+    {
+      "foot": "right",
+      "from_beat": "ready",
+      "to_beat": "settle"
+    }
+  ],
+  "root_motion": [],
+  "hit_pauses": [],
+  "markers": [
+    {
+      "at_beat": "a1p1_wave_r",
+      "name": "Gesture",
+      "value": "wave",
+      "offset": 0.0
+    }
+  ],
+  "overlays": [],
+  "time_scale": 1.0,
+  "smooth_root": false,
+  "notes": "",
+  "_comment": "Level 1/2 plan for a wave emote: neutral bookends, anticipation/action phases from the wave_r action, foot locks, Gesture marker, category=emote."
+}

@@ -1,0 +1,49 @@
+{
+  "_comment": "The exact MCP tool calls an AI agent makes for 'a cheerful wave emote'. Sequence templates take actions=[...] from the grammar's action catalog; the critique judges it by emote rules.",
+  "tool_calls": [
+    {
+      "tool": "create_rig_session",
+      "args": {
+        "rig": "r15_blocky",
+        "fps": 60,
+        "engine": "auto"
+      }
+    },
+    {
+      "tool": "get_motion_grammar",
+      "args": {
+        "section": "actions"
+      }
+    },
+    {
+      "tool": "compose_move",
+      "args": {
+        "name": "wave_cheerful",
+        "template": "emote_solo",
+        "actions": [
+          "wave_r"
+        ]
+      }
+    },
+    {
+      "tool": "solve_animation",
+      "args": {}
+    },
+    {
+      "tool": "render_preview",
+      "args": {
+        "mode": "contact_sheet"
+      }
+    },
+    {
+      "tool": "critique_motion",
+      "args": {}
+    },
+    {
+      "tool": "export_for_roblox",
+      "args": {
+        "serve": true
+      }
+    }
+  ]
+}

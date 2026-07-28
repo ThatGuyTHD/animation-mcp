@@ -10,7 +10,8 @@ from animation_mcp.composer import compose_move
 from animation_mcp.critique import critique
 from animation_mcp.engine_fallback import FallbackEngine
 from animation_mcp.library import Library
-from animation_mcp.roblox_export import build_anim_json, build_combat_config, build_marker_sidecar
+from animation_mcp.roblox_export import (build_action_config, build_anim_json,
+                                         build_combat_config, build_marker_sidecar)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 EX = os.path.join(ROOT, "examples")
@@ -88,3 +89,42 @@ dump("anim_excerpt_4hit_m1.json", anim)
 
 print("warnings:", warnings)
 print("critique score:", rep["quality_score"])
+
+# ---------------------------------------------------------------- emote set
+# The same pipeline authoring a NON-combat animation: a cheerful wave emote
+# through the sequence template + action catalog, judged by emote rules and
+# exported with the general action config.
+dump("request_wave_emote.json", {
+    "_comment": "The exact MCP tool calls an AI agent makes for 'a cheerful wave "
+                "emote'. Sequence templates take actions=[...] from the grammar's "
+                "action catalog; the critique judges it by emote rules.",
+    "tool_calls": [
+        {"tool": "create_rig_session", "args": {"rig": "r15_blocky", "fps": 60, "engine": "auto"}},
+        {"tool": "get_motion_grammar", "args": {"section": "actions"}},
+        {"tool": "compose_move", "args": {
+            "name": "wave_cheerful", "template": "emote_solo", "actions": ["wave_r"]}},
+        {"tool": "solve_animation", "args": {}},
+        {"tool": "render_preview", "args": {"mode": "contact_sheet"}},
+        {"tool": "critique_motion", "args": {}},
+        {"tool": "export_for_roblox", "args": {"serve": True}},
+    ],
+})
+
+wplan, wwarnings = compose_move(lib, "wave_cheerful", "emote_solo", ["wave_r"])
+wplan_doc = wplan.to_dict()
+wplan_doc["_comment"] = ("Level 1/2 plan for a wave emote: neutral bookends, "
+                         "anticipation/action phases from the wave_r action, foot "
+                         "locks, Gesture marker, category=emote.")
+dump("plan_wave_emote.json", wplan_doc)
+
+wprog = compile_plan(wplan, lib)
+weng = FallbackEngine()
+weng.new_scene(rig.raw, wplan.fps)
+weng.solve(wprog)
+wbake = weng.bake()
+wrep = critique(wbake, wprog, wplan, rig)
+wrep["_comment"] = "Real critique_motion output for the wave emote (emote-category gates)."
+dump("critique_report_wave_emote.json", wrep)
+dump("action_config_wave_emote.json", build_action_config(wprog, wplan, lib))
+print("wave warnings:", wwarnings)
+print("wave critique score:", wrep["quality_score"])

@@ -4,6 +4,7 @@
   "rig": "r15_blocky",
   "priority": "Action",
   "loop": false,
+  "category": "combat",
   "timing_profile": "anime_rush",
   "style": {
     "base": "anime_shonen",

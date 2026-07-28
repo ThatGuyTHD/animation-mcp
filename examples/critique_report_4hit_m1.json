@@ -1,5 +1,6 @@
 {
   "engine": "fallback",
+  "category": "combat",
   "quality_score": 100,
   "shippable": true,
   "fails": 0,
