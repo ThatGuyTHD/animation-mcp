@@ -132,7 +132,7 @@ To preview what it would change:
 .\install.ps1 -DryRun
 ```
 
-After you publish this repo, you can offer an `irm`-style remote command:
+ `irm` remote command:
 
 ```powershell
 $env:ANIMMCP_REPO_ZIP="https://github.com/ThatGuyTHD/animation-mcp/archive/refs/heads/main.zip"; irm "https://raw.githubusercontent.com/ThatGuyTHD/animation-mcp/main/install.ps1" | iex
