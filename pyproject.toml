@@ -4,7 +4,7 @@ version = "0.4.0"
 description = "AI animation workbench for Roblox R6/R15 and Blender: pose-by-intent body controls, secondary-motion polish, readable review renders and animator critique."
 requires-python = ">=3.11"
 dependencies = [
-    "mcp>=1.2.0",
+    "mcp>=1.2.0,<2",
     "pillow>=10.0.0",
 ]
 
