@@ -1,0 +1,557 @@
+{
+ "source_session": "14fc58bafffd430aba46af1e2f039f58",
+ "source_revision": 18,
+ "plan": {
+  "name": "bench_base_T2",
+  "fps": 60,
+  "rig": "r6_classic",
+  "priority": "Action",
+  "loop": false,
+  "timing_profile": null,
+  "style": {
+   "base": null,
+   "overrides": {}
+  },
+  "beats": [
+   {
+    "id": "stand",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0,
+    "dur": 0,
+    "hold": 0,
+    "ease": "spline",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0,
+       0
+      ],
+      "turn": 0,
+      "lean": 0,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.5,
+       -5
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.15,
+       -1,
+       -0.05
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       -0.15,
+       -1,
+       -0.05
+      ],
+      "from": "ground"
+     },
+     "left_foot": {
+      "at": [
+       -0.5,
+       0,
+       0
+      ]
+     },
+     "right_foot": {
+      "at": [
+       0.5,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "id": "anticipate",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.25,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       -0.25,
+       0
+      ],
+      "turn": 4,
+      "lean": 25
+     },
+     "head": {
+      "look_at": [
+       0,
+       2.5,
+       -5
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.25,
+       -0.75,
+       0.65
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       -0.3,
+       -0.7,
+       0.6
+      ],
+      "from": "ground"
+     }
+    }
+   },
+   {
+    "id": "takeoff",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.4,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_in",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0.35,
+       -0.15
+      ],
+      "turn": 0,
+      "lean": -4
+     },
+     "head": {
+      "look_at": [
+       0,
+       3.5,
+       -6
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.2,
+       0.55,
+       -1
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       -0.22,
+       0.6,
+       -1
+      ],
+      "from": "ground"
+     },
+     "right_foot": {
+      "at": [
+       0.65,
+       -1.95,
+       0.35
+      ],
+      "from": "pelvis"
+     },
+     "left_foot": {
+      "at": [
+       -0.65,
+       -1.95,
+       -0.3
+      ],
+      "from": "pelvis"
+     }
+    }
+   },
+   {
+    "id": "apex",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.62,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       1.5,
+       -0.3
+      ],
+      "turn": -12,
+      "lean": -16
+     },
+     "head": {
+      "look_at": [
+       0,
+       1.5,
+       -5
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.35,
+       1,
+       0.08
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       -0.4,
+       1,
+       0.02
+      ],
+      "from": "ground"
+     },
+     "right_foot": {
+      "at": [
+       0.6,
+       -1.6,
+       1.1
+      ],
+      "from": "pelvis"
+     },
+     "left_foot": {
+      "at": [
+       -0.6,
+       -1.8,
+       0.7
+      ],
+      "from": "pelvis"
+     }
+    }
+   },
+   {
+    "id": "slam",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.8,
+    "dur": 0,
+    "hold": 0,
+    "ease": "quad_in",
+    "tags": [
+     "effector:right_hand"
+    ],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       -1.2,
+       -0.95
+      ],
+      "turn": 15,
+      "lean": 68
+     },
+     "head": {
+      "look_at": [
+       0,
+       0,
+       -4
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       -0.2,
+       -1,
+       -0.85
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       0.08,
+       -1,
+       -0.75
+      ],
+      "from": "ground"
+     },
+     "left_foot": {
+      "at": [
+       -1.5,
+       0,
+       -2
+      ]
+     },
+     "right_foot": {
+      "at": [
+       1.4,
+       0,
+       1.2
+      ]
+     }
+    }
+   },
+   {
+    "id": "impact_hold",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       -1.25,
+       -0.95
+      ],
+      "turn": 15,
+      "lean": 70
+     },
+     "head": {
+      "look_at": [
+       0,
+       0,
+       -3.2
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       -0.2,
+       -1,
+       -0.72
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       0.08,
+       -1,
+       -0.64
+      ],
+      "from": "ground"
+     }
+    }
+   },
+   {
+    "id": "recover",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1.45,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0,
+       -0.45
+      ],
+      "turn": 0,
+      "lean": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.5,
+       -5
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.15,
+       -1,
+       -0.05
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       -0.15,
+       -1,
+       -0.05
+      ],
+      "from": "ground"
+     },
+     "left_foot": {
+      "at": [
+       -0.5,
+       0,
+       -0.5
+      ]
+     },
+     "right_foot": {
+      "at": [
+       0.5,
+       0,
+       -0.4
+      ]
+     }
+    }
+   },
+   {
+    "id": "settled",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1.7,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0,
+       -0.45
+      ],
+      "turn": 0,
+      "lean": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.5,
+       -5
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.15,
+       -1,
+       -0.05
+      ],
+      "from": "ground"
+     },
+     "left_hand": {
+      "direction": [
+       -0.15,
+       -1,
+       -0.05
+      ],
+      "from": "ground"
+     }
+    }
+   }
+  ],
+  "ik": [],
+  "foot_locks": [],
+  "root_motion": [],
+  "hit_pauses": [
+   {
+    "at_beat": "slam",
+    "frames": 5,
+    "decay": 0.5
+   }
+  ],
+  "markers": [
+   {
+    "at_beat": "takeoff",
+    "name": "SFX",
+    "value": "jump_whoosh",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "apex",
+    "name": "VFX",
+    "value": "windup_glint",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "slam",
+    "name": "Hit",
+    "value": "ground_slam",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "slam",
+    "name": "SFX",
+    "value": "slam_impact",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "slam",
+    "name": "VFX",
+    "value": "ground_crater",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "slam",
+    "name": "CameraShake",
+    "value": "1.0",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "recover",
+    "name": "CancelOpen",
+    "value": "1",
+    "offset": 0.0
+   }
+  ],
+  "overlays": [],
+  "time_scale": 1.0,
+  "smooth_root": false,
+  "notes": "",
+  "intent": "combat",
+  "export_target": "roblox_game",
+  "objects": {},
+  "constraints": [],
+  "metadata": {},
+  "gameplay_root_keys": [],
+  "baked_hit_pauses": [],
+  "pose_layers": [],
+  "polish": {
+   "overlap": 0.45,
+   "breathing": 0.3
+  }
+ }
+}

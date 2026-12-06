@@ -1,0 +1,480 @@
+{
+  "name": "r6_classic",
+  "schema": "animmcp-rig/2",
+  "rig_type": "R6",
+  "description": "Native classic R6 dimensions and Motor6D bases measured on a disposable Roblox R6 fixture. Character space +Y up, -Z forward, ground y=0. Six animated rigid body parts; no synthetic elbow or knee joints.",
+  "units": "studs",
+  "ground_y": 0,
+  "root_joint": "Torso",
+  "pose_container": "HumanoidRootPart",
+  "joints": {
+    "Right Arm": {
+      "parent": "Torso",
+      "pivot": [
+        1,
+        3.5,
+        0
+      ],
+      "motor": "Right Shoulder",
+      "basis_quaternion": [
+        0,
+        0.7071067811865476,
+        0,
+        0.7071067811865476
+      ],
+      "parent_attachment": [
+        1,
+        0.5,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "child_attachment": [
+        -0.5,
+        0.5,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "leaf_tail": [
+        0.5,
+        -1.5,
+        0
+      ]
+    },
+    "Left Arm": {
+      "parent": "Torso",
+      "pivot": [
+        -1,
+        3.5,
+        0
+      ],
+      "motor": "Left Shoulder",
+      "basis_quaternion": [
+        0,
+        -0.7071067811865476,
+        0,
+        0.7071067811865476
+      ],
+      "parent_attachment": [
+        -1,
+        0.5,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "child_attachment": [
+        0.5,
+        0.5,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "leaf_tail": [
+        -0.5,
+        -1.5,
+        0
+      ]
+    },
+    "Right Leg": {
+      "parent": "Torso",
+      "pivot": [
+        1,
+        2,
+        0
+      ],
+      "motor": "Right Hip",
+      "basis_quaternion": [
+        0,
+        0.7071067811865476,
+        0,
+        0.7071067811865476
+      ],
+      "parent_attachment": [
+        1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "child_attachment": [
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "leaf_tail": [
+        -0.5,
+        -2,
+        0
+      ]
+    },
+    "Left Leg": {
+      "parent": "Torso",
+      "pivot": [
+        -1,
+        2,
+        0
+      ],
+      "motor": "Left Hip",
+      "basis_quaternion": [
+        0,
+        -0.7071067811865476,
+        0,
+        0.7071067811865476
+      ],
+      "parent_attachment": [
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "child_attachment": [
+        -0.5,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "leaf_tail": [
+        0.5,
+        -2,
+        0
+      ]
+    },
+    "Head": {
+      "parent": "Torso",
+      "pivot": [
+        0,
+        4,
+        0
+      ],
+      "motor": "Neck",
+      "basis_quaternion": [
+        0,
+        0.7071067811865476,
+        0.7071067811865476,
+        0
+      ],
+      "parent_attachment": [
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "child_attachment": [
+        0,
+        -0.5,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "leaf_tail": [
+        0,
+        1,
+        0
+      ]
+    },
+    "Torso": {
+      "parent": null,
+      "pivot": [
+        0,
+        3,
+        0
+      ],
+      "motor": "RootJoint",
+      "basis_quaternion": [
+        0,
+        0.7071067811865476,
+        0.7071067811865476,
+        0
+      ],
+      "parent_attachment": [
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "child_attachment": [
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "parts": {
+    "Right Arm": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "center": [
+        1.5,
+        3,
+        0
+      ]
+    },
+    "Left Arm": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "center": [
+        -1.5,
+        3,
+        0
+      ]
+    },
+    "Right Leg": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "center": [
+        0.5,
+        1,
+        0
+      ]
+    },
+    "Left Leg": {
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "center": [
+        -0.5,
+        1,
+        0
+      ]
+    },
+    "Head": {
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "center": [
+        0,
+        4.5,
+        0
+      ]
+    },
+    "Torso": {
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "center": [
+        0,
+        3,
+        0
+      ]
+    }
+  },
+  "chains": {
+    "arm_r": {
+      "joints": [
+        "Right Arm"
+      ],
+      "effector": "Right Arm",
+      "effector_offset": [
+        0.5,
+        -1.5,
+        0
+      ],
+      "pole": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "arm_l": {
+      "joints": [
+        "Left Arm"
+      ],
+      "effector": "Left Arm",
+      "effector_offset": [
+        -0.5,
+        -1.5,
+        0
+      ],
+      "pole": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "leg_r": {
+      "joints": [
+        "Right Leg"
+      ],
+      "effector": "Right Leg",
+      "effector_offset": [
+        -0.5,
+        -2,
+        0
+      ],
+      "pole": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "leg_l": {
+      "joints": [
+        "Left Leg"
+      ],
+      "effector": "Left Leg",
+      "effector_offset": [
+        0.5,
+        -2,
+        0
+      ],
+      "pole": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "effector_chain": {
+    "right_hand": "arm_r",
+    "left_hand": "arm_l",
+    "right_foot": "leg_r",
+    "left_foot": "leg_l"
+  },
+  "anchors": {
+    "chest_front": [
+      0,
+      3.2,
+      -1.6
+    ],
+    "ground_front": [
+      0,
+      0,
+      -1.6
+    ],
+    "guard_chin_right": [
+      0.65,
+      3.7,
+      -0.6
+    ],
+    "guard_chin_left": [
+      -0.65,
+      3.7,
+      -0.6
+    ]
+  },
+  "landmarks": {},
+  "limits_deg": {
+    "Head": {
+      "x": [
+        -60,
+        60
+      ],
+      "y": [
+        -85,
+        85
+      ],
+      "z": [
+        -45,
+        45
+      ]
+    }
+  }
+}

@@ -72,6 +72,11 @@ def back_in(t: float, overshoot: float = 0.35) -> float:
     return (s + 1.0) * t ** 3 - s * t ** 2
 
 
+def constant(t: float) -> float:
+    # A held drawing: the previous value until the key's own frame, then a jump.
+    return 1.0 if t >= 1.0 else 0.0
+
+
 def elastic_out(t: float) -> float:
     if t <= 0.0:
         return 0.0
@@ -82,6 +87,7 @@ def elastic_out(t: float) -> float:
 
 
 _TABLE: dict[str, EaseFn] = {
+    "spline": linear,  # contextual interpolation supplied by curves.Curve
     "linear": linear,
     "sine_in": sine_in,
     "sine_out": sine_out,
@@ -97,6 +103,7 @@ _TABLE: dict[str, EaseFn] = {
     "back_out": back_out,
     "back_in": back_in,
     "elastic_out": elastic_out,
+    "constant": constant,
     # strike easing: nearly all the motion happens in the last 30% of the
     # segment - reads as "snap". expo_in is the workhorse of punchy combat.
     "snap": expo_in,
@@ -134,4 +141,5 @@ BLENDER_MAP: dict[str, tuple[str, str]] = {
     "back_in": ("BACK", "EASE_IN"),
     "elastic_out": ("ELASTIC", "EASE_OUT"),
     "snap": ("EXPO", "EASE_IN"),
+    "constant": ("CONSTANT", "EASE_IN_OUT"),
 }

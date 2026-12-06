@@ -1,8 +1,8 @@
 [project]
 name = "animation-mcp"
-version = "0.1.0"
-description = "MCP server that lets an AI agent author advanced Roblox combat animations through Blender, working at the level of choreography, poses, IK targets, timing and style instead of raw bone math."
-requires-python = ">=3.10"
+version = "0.4.0"
+description = "AI animation workbench for Roblox R6/R15 and Blender: pose-by-intent body controls, secondary-motion polish, readable review renders and animator critique."
+requires-python = ">=3.11"
 dependencies = [
     "mcp>=1.2.0",
     "pillow>=10.0.0",
@@ -17,3 +17,29 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["server/animation_mcp"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"assets/docs" = "animation_mcp/bundled/assets/docs"
+"assets/viewer" = "animation_mcp/bundled/assets/viewer"
+"assets/poses/core_poses.json" = "animation_mcp/bundled/assets/poses/core_poses.json"
+"assets/poses/movement_poses.json" = "animation_mcp/bundled/assets/poses/movement_poses.json"
+"assets/poses/r6_poses.json" = "animation_mcp/bundled/assets/poses/r6_poses.json"
+"assets/fragments/core_fragments.json" = "animation_mcp/bundled/assets/fragments/core_fragments.json"
+"assets/rigs" = "animation_mcp/bundled/assets/rigs"
+"assets/styles/styles.json" = "animation_mcp/bundled/assets/styles/styles.json"
+"assets/timing/timing_profiles.json" = "animation_mcp/bundled/assets/timing/timing_profiles.json"
+"assets/grammar/motion_grammar.json" = "animation_mcp/bundled/assets/grammar/motion_grammar.json"
+"assets/references/reference_db.json" = "animation_mcp/bundled/assets/references/reference_db.json"
+"assets/bad_examples/bad_examples.json" = "animation_mcp/bundled/assets/bad_examples/bad_examples.json"
+"blender/animmcp_daemon.py" = "animation_mcp/bundled/blender/animmcp_daemon.py"
+"blender/bpy_ops.py" = "animation_mcp/bundled/blender/bpy_ops.py"
+"blender/scene_workbench.py" = "animation_mcp/bundled/blender/scene_workbench.py"
+"blender/motion_assets.py" = "animation_mcp/bundled/blender/motion_assets.py"
+"blender/contact_inspection.py" = "animation_mcp/bundled/blender/contact_inspection.py"
+"blender/surface_regions.py" = "animation_mcp/bundled/blender/surface_regions.py"
+"scripts/convert_kimodo_motion.py" = "animation_mcp/bundled/adapters/convert_kimodo_motion.py"
+"roblox/AnimationIO.luau" = "animation_mcp/bundled/roblox/AnimationIO.luau"
+"roblox/CuePlayer.luau" = "animation_mcp/bundled/roblox/CuePlayer.luau"
+"roblox/CueBindingsExample.luau" = "animation_mcp/bundled/roblox/CueBindingsExample.luau"
+"roblox/AnimMCPImporter.luau" = "animation_mcp/bundled/roblox/AnimMCPImporter.luau"
+"roblox/AnimMCPImporter.rbxmx" = "animation_mcp/bundled/roblox/AnimMCPImporter.rbxmx"

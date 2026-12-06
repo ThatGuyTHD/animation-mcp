@@ -1,3 +1,10 @@
+# Historical v0.1 design
+
+This document records the original combat-focused design. The v0.2 implementation
+removes its prohibition on direct pose authoring and its universal quality/length
+gates. See `docs/AI_WORKFLOWS.md` and `assets/docs/scene_workbench.md` for the current
+general animation architecture and evidence semantics.
+
 # animation-mcp — Design Document
 
 An MCP server that lets any AI agent author **advanced Roblox combat animations through

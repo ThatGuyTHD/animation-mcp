@@ -1,46 +1,73 @@
-# Roblox Export Rules
+# Roblox export and native transport
 
-What the exporter produces, why, and the constraints Roblox imposes.
+Use measured rigs when targeting a real avatar. `inspect_rig` captures Motor6D C0/C1,
+AnimationConstraint attachment bases and Bone rest transforms; canonical deformation
+rotations are converted into those native joint bases during export. Ambiguous names,
+cycles and unsupported joints are rejected before solving.
 
-## The two paths into Roblox
+`export_for_roblox` emits reduced quaternion key data, markers and optional combat
+configuration in an isolated session/revision directory. Exact source provenance is
+embedded. `import_animation_to_studio` builds native KeyframeSequences and optional
+temporary test IDs. It preserves earlier imported revisions and reuses the same exact
+revision on repeated calls. The reusable `roblox/AnimationIO.luau` adapter contains
+measurement and import logic. The optional UI uses this same adapter; install the
+packaged `roblox/AnimMCPImporter.rbxmx` with its child modules, not a lone UI script.
 
-1. **Primary — `anim.json` + Studio companion plugin (recommended).**
-   The plugin builds a `KeyframeSequence` directly: nested `Pose` instances per body part,
-   quaternion CFrames, easing styles, **and `KeyframeMarker`s**. This is the only path that
-   carries markers — FBX import cannot create them. Quaternions cross the boundary verbatim
-   (`CFrame.new(x,y,z, qx,qy,qz,qw)`), so there is no euler-convention risk.
-2. **Secondary — FBX via Blender** (`export_for_roblox formats:["fbx"]`).
-   For Roblox's Animation Editor importer or external DCC round-trips. Markers must then be
-   re-added by hand or via the sidecar + plugin. Use only when a human wants to polish in
-   the Roblox editor timeline.
+`tolerance_deg` bounds local angular key reduction (default 0.7 degrees).
+`position_tolerance` adds a world-point error budget (default 0.002 studs).
+The exporter checks every joint, all measured part-bound corners, declared
+tips/landmarks, resolved sole/support points and authored contact offsets,
+including targets attached to another joint. Part corners remain in the budget
+after assembly, retiming or layers bake away the live contact diagnostics.
+It restores contributing ancestor keys until the reduced curves match the baked
+FK within that budget at baked frames and half frames. Static holds still reduce
+to endpoints; difficult motion can retain more source keys. Original poses,
+bone lengths and duplicate cues remain intact. Native preview uses the same
+default export path.
 
-## Hard rules (enforced by the `export_rules` gate)
+This avoids a small angular error becoming a visible palm, weapon-tip or planted
+foot displacement through the hierarchy. Export `stats` state the measurement
+count, added keys and maximum **pre-serialization** sampled position/angle error.
+`position_checked_part_corners` identifies how many measured bound corners were
+included. Those bounds use each part's measured rest frame and offset from its
+joint pivot; the exporter does not invent bounds for rigs that lack them.
+Quaternion/time/root serialization retains additional decimal precision. The
+budget measures transport fidelity, not the correctness of the baked pose,
+unlisted skin vertices or continuous collision. Check the actual exported motion
+in Studio using observed palm/sole landmarks as well as joint pivots; a rigid
+limb can rotate incorrectly while its shoulder/hip pivot still matches.
 
-- **Priority:** combat moves export `Action` (or `Action2`–`Action4` for layered systems) —
-  anything lower gets eaten by Movement/Idle tracks. Locomotion cycles are the inverse:
-  they export `Movement` (walk/run) or `Idle` so actions override them; the cycle
-  templates set this automatically. 
-- **HumanoidRootPart is never animated.** Character travel = gameplay code; the `Root`
-  joint (LowerTorso) carries visual-only offsets. Gameplay root motion ships as data in
-  the combat config, not as keys.
-- **Length:** ≤ 10 s per Roblox limits (combat moves should be ≤ 3 s anyway).
-- **Keyframe density:** baked at 60 fps then reduced (quaternion error pruning, default
-  tolerance 0.7°). Typical 1.5 s combo ⇒ 25–60 keyframes/joint, well inside asset limits.
-- **Names:** `Pose` names must exactly match R15 part names; the rig profile guarantees it.
-- **Loops:** `Loop=true` requires first/last poses within 1° per joint (`loop_seam` gate).
-- **Scale:** rotations are scale-independent; root translation is in studs calibrated to the
-  rig profile. Re-export the profile from your actual avatar if it's scaled (plugin button).
+Exports include a separate `CueRuntime.rbxmx` containing inert cosmetic data and
+runtime ModuleScripts. This is a helper kit, not the animation itself. Its private
+final-frame marker disambiguates natural completion from an interrupted track.
+Read `animmcp://docs/cue-runtime` before wiring owned effects and playback controls.
 
-## Easing across the boundary
+`formats` accepts `json`, `fbx` and `blend`; JSON and sidecars are always included.
+FBX and editable BLEND files require a Blender session. Unsupported formats or an
+unavailable engine are rejected before export, including when `force=true` is used.
+The returned `formats` and `files` describe the actual artifacts. `rbxmx` is not an
+animation export format here; create a native KeyframeSequence using
+`import_animation_to_studio` and the exported JSON.
 
-Engine curves are baked to frames before export, so Roblox easing fidelity is not load-bearing;
-reduced keys export as `Linear` poses by default (dense enough that it's invisible). `keys`
-mode instead exports sparse authored keys with mapped `PoseEasingStyle` (back→Elastic-ish is
-NOT mapped — bake mode handles overshoot correctly; prefer bake mode, the default).
+Temporary IDs are scoped to Studio. Published AnimationTracks are the production
+route; ownership/access and actual playback must be checked in the target experience.
+The root container is measured rather than always assumed to be HumanoidRootPart.
+Separate visual root offsets from authoritative gameplay movement deliberately.
+Gameplay root curves retain every compiled sample with eight decimal places for
+time and displacement. Fixed-stride thinning can erase a short hit-stop or alter
+a curved path; root-curve consumers should interpolate these samples linearly.
+This sidecar is movement data, not a server movement controller. When travel was
+authored with `mode="both"`, it is also present in the animated root; choose how
+the game consumes these two representations so travel is applied once.
 
-## Asset workflow
+Priorities: Core, Idle, Movement, Action, Action2, Action3, Action4. Choose the priority
+appropriate to the performance and track blending. A generic animation should not
+automatically inherit a combat priority policy.
 
-The plugin parents the `KeyframeSequence` to `ServerStorage/AnimMCP/<move>`. For playtesting,
-the plugin's *Register Temp Id* button uses `KeyframeSequenceProvider:RegisterKeyframeSequence`
-(session-local hash id). For production, right-click the sequence → *Save to Roblox* and paste
-the published asset id into the combat config (`animationAssetId`).
+Roblox Marketplace emotes must be less than ten seconds, per the official emote
+specifications. That is not a universal cap for animations inside experiences.
+Selecting marketplace_emote checks the duration only; other Marketplace requirements
+still need verification. This exporter does not publish Marketplace emotes.
+
+Sources: https://create.roblox.com/docs/avatar/emotes/specifications
+https://create.roblox.com/docs/physics/constraints/animation

@@ -5,3 +5,5 @@ uv.lock
 exports/
 assets/poses/learned_poses.json
 assets/references/learned_references.json
+animmcp-scratch/
+docs/animator_upgrade/refs/

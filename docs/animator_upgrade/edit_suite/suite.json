@@ -1,0 +1,505 @@
+{
+ "name": "animator edit-precision suite",
+ "version": 1,
+ "written": "2026-10-24, before any design work on per-channel control",
+ "tolerances": {
+  "asked_change": "lands within 1 frame, 2 deg or 0.05 studs",
+  "unasked": "every channel not named in `allowed` stays within 0.5 deg and 0.01 studs on every frame",
+  "length_and_markers": "clip length and every resolved marker frame unchanged",
+  "collateral_rule": "a collateral change fails the request even when the tool reported it, unless `allowed` names it"
+ },
+ "scoring": "a request passes when every check passes; score = passed / total",
+ "requests": [
+  {
+   "id": "E01",
+   "fixture": "T1",
+   "request": "Delay only the left hand's arrival at the cross pose by 2 frames. Everything else stays exactly as it is.",
+   "allowed": {
+    "left_hand": [
+     18,
+     35
+    ]
+   },
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "left_hand",
+     "beat_frame": 24,
+     "window": [
+      18,
+      34
+     ],
+     "shift": 2
+    }
+   ]
+  },
+  {
+   "id": "E02",
+   "fixture": "T1",
+   "request": "Make the hips lead the cross: the torso should reach its cross pose 2 frames before the right fist lands (frame 22 instead of 24). Keep the right fist landing on its Hit frame at the same spot, keep both arms' own timing, and keep the feet planted where they are.",
+   "allowed": {
+    "pelvis": [
+     18,
+     23
+    ],
+    "head": [
+     18,
+     23
+    ],
+    "Left Leg": [
+     18,
+     23
+    ],
+    "Right Leg": [
+     18,
+     23
+    ]
+   },
+   "allowed_world": {
+    "riding": [
+     18,
+     23
+    ]
+   },
+   "protect_world": [
+    "w:Left LegTip",
+    "w:Right LegTip"
+   ],
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "pelvis",
+     "beat_frame": 24,
+     "window": [
+      18,
+      26
+     ],
+     "shift": -2
+    }
+   ]
+  },
+  {
+   "id": "E03",
+   "fixture": "T1",
+   "request": "Send the jab over the top instead of straight: on its way from jab_load to the jab, the left fist should arc up above head height, then land exactly where it lands now, on the same frame. Leave the feet and everything else alone.",
+   "allowed": {
+    "left_hand": [
+     5,
+     9
+    ]
+   },
+   "expect": [
+    {
+     "type": "path_above",
+     "landmark": "w:Left ArmTip",
+     "window": [
+      5,
+      9
+     ],
+     "min_rise": 0.4
+    }
+   ]
+  },
+  {
+   "id": "E04",
+   "fixture": "T1",
+   "request": "Snap the cross in: the right fist should stay in its loaded position (the cross_load pose) until 3 frames before the cross lands, then travel all the way to the cross in those 3 frames. Same landing frame; nothing else changes.",
+   "allowed": {
+    "right_hand": [
+     18,
+     24
+    ]
+   },
+   "expect": [
+    {
+     "type": "departs_late",
+     "channel": "right_hand",
+     "start_frame": 18,
+     "hit_frame": 24,
+     "frames": 3
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "fixture": "T1",
+   "request": "Hold the whole jab pose 3 frames longer before it pulls back (it now holds from frame 9 to 12; make it 9 to 15), but keep cross_load and everything after it exactly where they are.",
+   "allowed": {
+    "all": [
+     10,
+     17
+    ]
+   },
+   "expect": [
+    {
+     "type": "pose_hold",
+     "from": 9,
+     "to": 15,
+     "ref_frame": 9,
+     "channels": [
+      "Torso",
+      "Head",
+      "Left Arm",
+      "Right Arm",
+      "root"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E06",
+   "fixture": "T1",
+   "request": "Raise the roundhouse kick: the right foot should be 0.4 studs higher at the Hit (frame 46). Keep the support foot, the torso, the head and the arms exactly as they are.",
+   "allowed": {
+    "right_foot": [
+     36,
+     60
+    ]
+   },
+   "expect": [
+    {
+     "type": "landmark_delta",
+     "landmark": "w:Right LegTip",
+     "frame": 46,
+     "axis": "y",
+     "delta": 0.4
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "fixture": "T1",
+   "request": "At the plant (frame 70), delay only the head's arrival by 4 frames, so the head settles after the body. Nothing else changes.",
+   "allowed": {
+    "head": [
+     62,
+     80
+    ]
+   },
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "head",
+     "beat_frame": 70,
+     "window": [
+      62,
+      80
+     ],
+     "shift": 4
+    }
+   ]
+  },
+  {
+   "id": "E08",
+   "fixture": "T2",
+   "request": "Hold the apex 4 frames longer without moving the landing: the body stays in its apex pose (frame 37) until frame 41, then falls faster so the slam still lands on frame 48.",
+   "allowed": {
+    "all": [
+     38,
+     47
+    ]
+   },
+   "expect": [
+    {
+     "type": "pose_hold",
+     "from": 37,
+     "to": 41,
+     "ref_frame": 37,
+     "channels": [
+      "Torso",
+      "Head",
+      "Left Arm",
+      "Right Arm",
+      "Left Leg",
+      "Right Leg",
+      "root"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E09",
+   "fixture": "T2",
+   "request": "After the slam's hit-stop, make both arms drive 4 to 8 degrees further than they do now within about 4 frames, then settle back to where they are by impact_hold. Body, head and feet unchanged.",
+   "allowed": {
+    "left_hand": [
+     54,
+     64
+    ],
+    "right_hand": [
+     54,
+     64
+    ]
+   },
+   "expect": [
+    {
+     "type": "deviation_peak",
+     "channels": [
+      "left_hand",
+      "right_hand"
+     ],
+     "window": [
+      54,
+      60
+     ],
+     "min": 4,
+     "max": 8,
+     "settled_by": 65,
+     "settle_tol": 1.0
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "fixture": "T2",
+   "request": "Delay the left arm's swing into the apex by 3 frames, so it reaches its apex pose 3 frames after the right arm does. Nothing else changes.",
+   "allowed": {
+    "left_hand": [
+     25,
+     47
+    ]
+   },
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "left_hand",
+     "beat_frame": 37,
+     "window": [
+      25,
+      47
+     ],
+     "shift": 3
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "fixture": "T2",
+   "request": "Make the anticipation drop ease in hard: slow at first and fast at the end, so that halfway between the stand (frame 0) and the anticipate pose (frame 15) the body has covered less than 15% of its drop. It still arrives on frame 15 in the same pose; only the timing between changes.",
+   "allowed": {
+    "all": [
+     1,
+     14
+    ]
+   },
+   "expect": [
+    {
+     "type": "ease_in_shape",
+     "channel": "root_y",
+     "window": [
+      0,
+      15
+     ],
+     "max_fraction_at_half": 0.15
+    }
+   ]
+  },
+  {
+   "id": "E12",
+   "fixture": "T2",
+   "request": "Play the recovery, from impact_hold (frame 65) to recover (frame 92), on 2s: 12 drawings per second, each held, instead of a smooth move. Keep the poses at both ends and leave the rest of the clip alone.",
+   "allowed": {
+    "all": [
+     66,
+     91
+    ]
+   },
+   "expect": [
+    {
+     "type": "stepped",
+     "window": [
+      65,
+      92
+     ],
+     "frames_per_drawing": 5
+    }
+   ]
+  },
+  {
+   "id": "E13",
+   "fixture": "T4",
+   "request": "Make the head answer the beckons late: the head should reach its beckon1 and beckon2 poses 3 frames after it does now (after the arm). Nothing else changes.",
+   "allowed": {
+    "head": [
+     37,
+     78
+    ]
+   },
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "head",
+     "beat_frame": 48,
+     "window": [
+      37,
+      57
+     ],
+     "shift": 3
+    },
+    {
+     "type": "arrival_shift",
+     "channel": "head",
+     "beat_frame": 69,
+     "window": [
+      59,
+      78
+     ],
+     "shift": 3
+    }
+   ]
+  },
+  {
+   "id": "E14",
+   "fixture": "T4",
+   "request": "Bring the left hand to the hip 4 frames earlier than the rest of the shift_back pose (it arrives at frame 17 instead of 21). Nothing else changes.",
+   "allowed": {
+    "left_hand": [
+     1,
+     35
+    ]
+   },
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "left_hand",
+     "beat_frame": 21,
+     "window": [
+      1,
+      35
+     ],
+     "shift": -4
+    }
+   ]
+  },
+  {
+   "id": "E15",
+   "fixture": "T4",
+   "request": "Play the two beckons on 2s (12 drawings per second, each held), from reach (frame 36) to return2 (frame 79), the way anime holds drawings. Keep the poses at both ends of that span and leave the rest of the clip alone.",
+   "allowed": {
+    "all": [
+     37,
+     78
+    ]
+   },
+   "expect": [
+    {
+     "type": "stepped",
+     "window": [
+      36,
+      79
+     ],
+     "frames_per_drawing": 5
+    }
+   ]
+  },
+  {
+   "id": "E16",
+   "fixture": "T4",
+   "request": "Make the right arm's drop from return2 (frame 79) to drop_settle (frame 96) ease in hard: slow at the start, fast at the finish, arriving on the same frame in the same pose. Only that arm's timing changes.",
+   "allowed": {
+    "right_hand": [
+     80,
+     95
+    ]
+   },
+   "expect": [
+    {
+     "type": "ease_in_shape",
+     "channel": "right_hand",
+     "window": [
+      79,
+      96
+     ],
+     "max_fraction_at_half": 0.3
+    }
+   ]
+  },
+  {
+   "id": "E17",
+   "fixture": "T5",
+   "request": "Delay only the left arm's pull-down at F10_over by 3 frames: it should reach its F10 pose at frame 57 instead of 54. Torso, throwing arm, head and legs unchanged.",
+   "allowed": {
+    "left_hand": [
+     49,
+     59
+    ]
+   },
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "left_hand",
+     "beat_frame": 54,
+     "window": [
+      49,
+      59
+     ],
+     "shift": 3
+    }
+   ]
+  },
+  {
+   "id": "E18",
+   "fixture": "T5",
+   "request": "Make the head lead the throw: the head should reach its F9_cocked pose 3 frames before the rest of the body (frame 45 instead of 48). Nothing else changes.",
+   "allowed": {
+    "head": [
+     43,
+     53
+    ]
+   },
+   "expect": [
+    {
+     "type": "arrival_shift",
+     "channel": "head",
+     "beat_frame": 48,
+     "window": [
+      43,
+      53
+     ],
+     "shift": -3
+    }
+   ]
+  },
+  {
+   "id": "E19",
+   "fixture": "S1",
+   "request": "Bring the slash down a little: at the Hit (frame 12) the right hand, the end of the sword arm, should be 0.3 studs lower than it is now, landing on the same frame. Only the sword arm's motion around the slash changes; torso, head, left arm and feet stay exactly as they are.",
+   "allowed": {
+    "right_hand": [
+     11,
+     18
+    ]
+   },
+   "expect": [
+    {
+     "type": "landmark_delta",
+     "landmark": "w:Right ArmTip",
+     "frame": 12,
+     "axis": "y",
+     "delta": -0.3
+    }
+   ]
+  },
+  {
+   "id": "E20",
+   "fixture": "C1",
+   "request": "Play the guard, from chamber (frame 58) to set (frame 70), on 2s: 12 drawings per second, each held, the way the anime times it. Keep the poses at both ends of that span and leave the rest of the clip alone.",
+   "allowed": {
+    "all": [
+     59,
+     69
+    ]
+   },
+   "expect": [
+    {
+     "type": "stepped",
+     "window": [
+      58,
+      70
+     ],
+     "frames_per_drawing": 5
+    }
+   ]
+  }
+ ]
+}

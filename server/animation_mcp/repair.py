@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from .schemas import Beat, FootLock, FragmentRef, Plan
+from .schemas import Beat, FootLock, FragmentRef, NotFound, Plan
 
 KNOWN_FIXES = ("pin_feet", "retime_strikes", "add_contact_hold", "increase_extension",
-               "retime_beat", "clamp_reach", "smooth_root", "align_hit_markers", "close_loop")
+               "retime_beat", "clamp_reach", "smooth_root", "align_hit_markers", "close_loop",
+               "clear_self_collision")
 
 
 def apply_fix(plan: Plan, fix_id: str, args: Optional[dict[str, Any]] = None,
@@ -101,4 +102,15 @@ def apply_fix(plan: Plan, fix_id: str, args: Optional[dict[str, Any]] = None,
                                note="auto-added to close the loop"))
         return "appended 'loop_close' beat matching the first pose"
 
-    raise KeyError(f"unknown fix '{fix_id}'. Known: {KNOWN_FIXES}")
+    if fix_id == "clear_self_collision":
+        # From a self_collision craft note: an additive pose layer turning the limb about its pivot
+        # over the colliding frames (eased in and out), so it clears the other part.
+        layer = args.get("layer")
+        if not isinstance(layer, dict) or not layer.get("id") or not layer.get("keys"):
+            return "clear_self_collision needs the layer from a self_collision note (critique_motion craft notes)"
+        plan.pose_layers = [row for row in plan.pose_layers if not (isinstance(row, dict) and row.get("id") == layer["id"])]
+        plan.pose_layers.append(dict(layer))
+        return (f"pose layer '{layer['id']}': {args.get('joint')} turned {args.get('angle_deg')} deg about its pivot "
+                f"over f{args.get('frames', ['?'])[0]}-f{args.get('frames', ['?', '?'])[-1]} to clear {args.get('other')}")
+
+    raise NotFound(f"unknown fix '{fix_id}'. Known: {KNOWN_FIXES}")

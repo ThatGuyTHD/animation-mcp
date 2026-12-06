@@ -1,0 +1,1242 @@
+<?xml version='1.0' encoding='utf-8'?>
+<roblox version="4"><Item class="Script" referent="AnimMCPPlugin"><Properties><string name="Name">AnimMCPImporter</string><ProtectedString name="Source">--!strict
+-- AnimMCP Importer - Roblox Studio companion plugin for animation-mcp.
+--
+-- Install: run python scripts/build_studio_plugin.py and install its .rbxmx
+-- local plugin package (includes native IO and cosmetic cue runtime). Requires HTTP in Game
+-- Settings &gt; Security while the animation-mcp export server is running
+-- (export_for_roblox starts it on http://127.0.0.1:8973).
+--
+-- What it does:
+--   Import Animation   : fetch &lt;url&gt;/anim.json -&gt; build a KeyframeSequence with
+--                        quaternion Poses AND KeyframeMarkers (the part FBX
+--                        import cannot do), parented to ServerStorage/AnimMCP.
+--   Register Temp Id   : KeyframeSequenceProvider hash id + ready Animation
+--                        instance for instant playtesting this session.
+--   Build CombatConfig : fetch combat_config.json -&gt; ModuleScript next to the
+--                        sequence.
+--   Export Rig Profile : dump the selected rig's Motor6D pivots/part sizes as
+--                        animmcp rig-profile JSON (paste into assets/rigs/) so
+--                        exports match scaled/custom avatars exactly.
+
+local IO = require(script:WaitForChild("AnimationIO"))
+local HttpService = game:GetService("HttpService")
+local ServerStorage = game:GetService("ServerStorage")
+local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
+local Selection = game:GetService("Selection")
+
+local toolbar = plugin:CreateToolbar("AnimMCP")
+local toggleButton = toolbar:CreateButton("AnimMCP Importer",
+	"Import animation-mcp exports as KeyframeSequences with markers", "rbxassetid://413367266")
+
+local widgetInfo = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, false, 360, 340, 300, 300)
+local widget = plugin:CreateDockWidgetPluginGui("AnimMCPImporter", widgetInfo)
+widget.Title = "AnimMCP Importer"
+
+-- ------------------------------------------------------------------ UI
+local root = Instance.new("Frame")
+root.Size = UDim2.fromScale(1, 1)
+root.BackgroundColor3 = Color3.fromRGB(36, 36, 42)
+root.Parent = widget
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = root
+local pad = Instance.new("UIPadding")
+pad.PaddingTop = UDim.new(0, 8); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8)
+pad.Parent = root
+
+local urlBox = Instance.new("TextBox")
+urlBox.Size = UDim2.new(1, 0, 0, 26)
+urlBox.Text = plugin:GetSetting("animmcp_url") or "http://127.0.0.1:8973/latest/anim.json"
+urlBox.ClearTextOnFocus = false
+urlBox.TextScaled = false; urlBox.TextSize = 13
+urlBox.TextColor3 = Color3.fromRGB(230, 230, 235)
+urlBox.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+urlBox.LayoutOrder = 1
+urlBox.Parent = root
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, 0, 0, 54)
+status.Text = "Point at an anim.json (latest/ or a move folder) and Import."
+status.TextWrapped = true
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.TextYAlignment = Enum.TextYAlignment.Top
+status.TextSize = 12
+status.TextColor3 = Color3.fromRGB(180, 180, 190)
+status.BackgroundTransparency = 1
+status.LayoutOrder = 99
+status.Parent = root
+
+local function say(msg: string)
+	status.Text = msg
+	print("[AnimMCP] " .. msg)
+end
+
+local function makeButton(text: string, order: number, fn: () -&gt; ())
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, 0, 0, 26)
+	b.Text = text
+	b.TextSize = 13
+	b.TextColor3 = Color3.fromRGB(235, 235, 240)
+	b.BackgroundColor3 = Color3.fromRGB(58, 58, 70)
+	b.LayoutOrder = order
+	b.Parent = root
+	b.MouseButton1Click:Connect(function()
+		local ok, err = pcall(fn)
+		if not ok then
+			say("ERROR: " .. tostring(err))
+		end
+	end)
+	return b
+end
+
+-- ------------------------------------------------------------------ helpers
+local function fetchJson(url: string): any
+	local ok, body = pcall(function()
+		return HttpService:GetAsync(url, false)
+	end)
+	if not ok then
+		error("HTTP failed (" .. tostring(body) .. "). Is export_for_roblox serving, and are " ..
+			"HTTP requests allowed in Game Settings &gt; Security?")
+	end
+	return HttpService:JSONDecode(body)
+end
+
+local function storageFolder(): Folder
+	local f = ServerStorage:FindFirstChild("AnimMCP")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "AnimMCP"
+		f.Parent = ServerStorage
+	end
+	return f :: Folder
+end
+
+local lastSequence: KeyframeSequence? = nil
+
+-- ------------------------------------------------------------------ import
+local function importAnimation()
+	local url = urlBox.Text
+	plugin:SetSetting("animmcp_url", url)
+	local data = fetchJson(url)
+	if data.format ~= "animmcp-keyframes/1" then
+		error("unexpected format: " .. tostring(data.format))
+	end
+
+	local kfs = IO.buildSequence(data)
+	local times = kfs:GetKeyframes()
+	local totalPoses, markerCount = 0, 0
+	for _, instance in ipairs(kfs:GetDescendants()) do
+		if instance:IsA("Pose") then totalPoses += 1 end
+		if instance:IsA("KeyframeMarker") then markerCount += 1 end
+	end
+
+	local folder = storageFolder()
+	if folder:FindFirstChild(kfs.Name) then
+		kfs.Name ..= "_" .. HttpService:GenerateGUID(false):sub(1,8)
+	end
+	kfs.Parent = folder
+	lastSequence = kfs
+	Selection:Set({ kfs })
+	say(("Imported '%s': %d keyframes, %d poses, %d markers, %.2fs @ %dfps (engine: %s). " ..
+		"Right-click the sequence &gt; Save to Roblox to publish, or use Register Temp Id to playtest.")
+		:format(kfs.Name, #times, totalPoses, markerCount, data.length, data.fps, tostring(data.engine)))
+end
+
+-- ------------------------------------------------------------------ temp id
+local function registerTempId()
+	local kfs = lastSequence
+	if not kfs or not kfs.Parent then
+		local sel = Selection:Get()[1]
+		if sel and sel:IsA("KeyframeSequence") then
+			kfs = sel
+		else
+			error("import (or select) a KeyframeSequence first")
+		end
+	end
+	assert(kfs, "no sequence")
+	local hashId = KeyframeSequenceProvider:RegisterKeyframeSequence(kfs)
+	local anim = kfs.Parent:FindFirstChild(kfs.Name .. "_Animation") :: Animation?
+	if not anim then
+		anim = Instance.new("Animation")
+		anim.Name = kfs.Name .. "_Animation"
+		anim.Parent = kfs.Parent
+	end
+	assert(anim, "no animation")
+	anim.AnimationId = hashId
+	Selection:Set({ anim })
+	say("Temp id registered (THIS Studio session only): " .. hashId ..
+		" - Animation instance ready next to the sequence. Publish for production ids.")
+end
+
+-- ------------------------------------------------------------------ combat config
+local function buildCombatConfig()
+	local url = urlBox.Text:gsub("anim%.json$", "combat_config.json")
+	local cfg = fetchJson(url)
+	local module = Instance.new("ModuleScript")
+	module.Name = (cfg.move or "Move") .. "_CombatConfig"
+	module.Source = IO.jsonModuleSource(cfg)
+	module.Parent = storageFolder()
+	Selection:Set({ module })
+	say("CombatConfig module built: ServerStorage/AnimMCP/" .. module.Name ..
+		". For a static-table version use the exported CombatConfig.luau file.")
+end
+
+local function buildCueRuntime()
+	local timeline = fetchJson(urlBox.Text:gsub("anim%.json$", "cues.json"))
+	assert(timeline.schema == "animmcp-cues/1", "Unsupported cue timeline")
+	local folder = Instance.new("Folder")
+	folder.Name = (lastSequence and lastSequence.Name or "Animation") .. "_CueRuntime"
+	local ok, err = pcall(function()
+		for _, name in ipairs({"CuePlayer", "CueBindingsExample"}) do
+			local source = script:FindFirstChild(name)
+			assert(source and source:IsA("ModuleScript"), "Reinstall the packaged plugin with cue modules")
+			source:Clone().Parent = folder
+		end
+		local module = Instance.new("ModuleScript")
+		module.Name = "CueTimeline"
+		module.Source = IO.jsonModuleSource(timeline)
+		module.Parent = folder
+		if storageFolder():FindFirstChild(folder.Name) then folder.Name ..= "_" .. HttpService:GenerateGUID(false):sub(1,8) end
+		folder.Parent = storageFolder()
+	end)
+	if not ok then folder:Destroy(); error(err) end
+	Selection:Set({folder})
+	say("Cue modules created in ServerStorage/AnimMCP/" .. folder.Name ..
+		". Supply effect assets and bindings; use one shared CuePlayer for the experience. No playback has started.")
+end
+
+-- ------------------------------------------------------------------ rig profile export
+local function exportRigProfile()
+	local model = Selection:Get()[1]
+	if not model or not model:IsA("Model") then
+		error("select an R6, R15 or custom rig Model in the Explorer first")
+	end
+	local profile = IO.inspectRig(model, model.Name:lower():gsub("%W", "_") .. "_measured")
+	local json = HttpService:JSONEncode(profile)
+	local holder = Instance.new("StringValue")
+	holder.Name = profile.name .. "_profile_json"
+	holder.Value = json
+	holder.Parent = storageFolder()
+	Selection:Set({ holder })
+	print("[AnimMCP] rig profile JSON (also stored in ServerStorage/AnimMCP/" .. holder.Name .. "):")
+	print(json)
+	say("Rig profile measured -&gt; Output window + StringValue. Paste into assets/rigs/&lt;name&gt;.json " ..
+		"or pass it as rig_profile to create_rig_session. Measured chains and joint bases are included.")
+end
+
+makeButton("Import Animation", 2, importAnimation)
+makeButton("Register Temp Id (playtest)", 3, registerTempId)
+makeButton("Build CombatConfig Module", 4, buildCombatConfig)
+makeButton("Build Cosmetic Cue Modules", 5, buildCueRuntime)
+makeButton("Export Rig Profile (select rig)", 6, exportRigProfile)
+
+toggleButton.Click:Connect(function()
+	widget.Enabled = not widget.Enabled
+end)
+</ProtectedString></Properties><Item class="ModuleScript" referent="AnimationIO"><Properties><string name="Name">AnimationIO</string><ProtectedString name="Source">-- Reusable native Roblox adapter. Kept separate from the optional plugin UI.
+local IO = {}
+local Http = game:GetService('HttpService')
+
+local function cfdata(cf)
+    return {cf:GetComponents()}
+end
+local function vec(v) return {v.X,v.Y,v.Z} end
+local function quaternion(cf)
+    local axis, angle = cf:ToAxisAngle()
+    local s = math.sin(angle/2)
+    return {axis.X*s,axis.Y*s,axis.Z*s,math.cos(angle/2)}
+end
+
+function IO.resolve(path)
+    local cursor = game
+    local pieces = type(path) == 'table' and path or string.split(path,'.')
+    for _,name in ipairs(pieces) do
+        if name ~= 'game' and name ~= '' then
+            cursor = cursor:FindFirstChild(name)
+            assert(cursor,'Missing path segment: '..name)
+        end
+    end
+    return cursor
+end
+
+function IO.inspectRig(model, name)
+    assert(model:IsA('Model'),'Target must be a Model')
+    local joints, parts, edges, driven, unsupported = {}, {}, {}, {}, {}
+    local rootPart = model:FindFirstChild('HumanoidRootPart') or model.PrimaryPart
+    for _,inst in ipairs(model:GetDescendants()) do
+        local p0,p1,c0,c1
+        if inst:IsA('Motor6D') then
+            p0,p1,c0,c1 = inst.Part0,inst.Part1,inst.C0,inst.C1
+        elseif inst:IsA('AnimationConstraint') then
+            local a0,a1 = inst.Attachment0,inst.Attachment1
+            if a0 and a1 and a0.Parent:IsA('BasePart') and a1.Parent:IsA('BasePart') then
+                p0,p1,c0,c1 = a0.Parent,a1.Parent,a0.CFrame,a1.CFrame
+            else
+                table.insert(unsupported,inst:GetFullName()..': missing or unsupported attachments')
+            end
+        end
+        if p0 and p1 and p0:IsDescendantOf(model) and p1:IsDescendantOf(model) then
+            if driven[p1] then table.insert(unsupported,'Multiple joints drive '..p1:GetFullName()) end
+            local edge = {instance=inst,p0=p0,p1=p1,c0=c0,c1=c1}
+            table.insert(edges,edge)
+            driven[p1] = edge
+        elseif inst:IsA('Motor6D') then
+            table.insert(unsupported,inst:GetFullName()..': missing or external parts')
+        end
+    end
+    local rootCandidates = {}
+    for _,edge in ipairs(edges) do
+        if not driven[edge.p0] then rootCandidates[edge.p0] = true end
+    end
+    if not rootPart then
+        for p in pairs(rootCandidates) do rootPart=p; break end
+    end
+    if not rootPart then rootPart=model:FindFirstChildWhichIsA('BasePart',true) end
+    assert(rootPart,'Rig has no root BasePart')
+    local origin = model:GetPivot()
+    local restParts, visiting = {}, {}
+    local function rest(part)
+        if restParts[part] then return restParts[part] end
+        assert(not visiting[part],'Joint cycle at '..part.Name)
+        visiting[part]=true
+        local edge=driven[part]
+        local cf = edge and rest(edge.p0)*edge.c0*edge.c1:Inverse() or origin:ToObjectSpace(part.CFrame)
+        visiting[part]=nil; restParts[part]=cf
+        return cf
+    end
+    local function put(j,info)
+        if joints[j] then table.insert(unsupported,'Duplicate Pose name '..j) else joints[j]=info end
+    end
+    for _,edge in ipairs(edges) do
+        local basis=rest(edge.p0)*edge.c0
+        put(edge.p1.Name,{parent=driven[edge.p0] and edge.p0.Name or nil,
+            pivot=vec(basis.Position),basis_quaternion=quaternion(basis),
+            motor=edge.instance.Name,joint_type=edge.instance.ClassName,
+            parent_attachment=cfdata(edge.c0),child_attachment=cfdata(edge.c1),
+            source_path=edge.instance:GetFullName(),part0=edge.p0.Name,part1=edge.p1.Name})
+        parts[edge.p1.Name]={size=vec(edge.p1.Size),center=vec(rest(edge.p1).Position),
+            rest_cframe=cfdata(rest(edge.p1)),can_collide=edge.p1.CanCollide}
+    end
+    local function boneRest(bone)
+        local parent=bone.Parent
+        if parent:IsA('Bone') then return boneRest(parent)*bone.CFrame end
+        assert(parent:IsA('BasePart'),'Unsupported bone parent')
+        return rest(parent)*bone.CFrame
+    end
+    for _,bone in ipairs(model:GetDescendants()) do
+        if bone:IsA('Bone') then
+            local basis=boneRest(bone)
+            local par=bone.Parent
+            put(bone.Name,{parent=(par:IsA('Bone') or joints[par.Name]) and par.Name or nil,
+                pivot=vec(basis.Position),basis_quaternion=quaternion(basis),
+                joint_type='Bone',parent_attachment=cfdata(bone.CFrame),child_attachment=cfdata(CFrame.new()),
+                source_path=bone:GetFullName()})
+        end
+    end
+    local roots={}
+    for j,info in pairs(joints) do if not info.parent then table.insert(roots,j) end end
+    table.sort(roots)
+    assert(#roots&gt;0,'No supported animation joints were found')
+    local rootJoint=roots[1]
+    if #roots&gt;1 then
+        rootJoint=rootPart.Name
+        if joints[rootJoint] then table.insert(unsupported,'Ambiguous common root '..rootJoint)
+        else
+            put(rootJoint,{pivot=vec(rest(rootPart).Position),basis_quaternion=quaternion(rest(rootPart)),joint_type='Root',virtual=true})
+            for _,j in ipairs(roots) do joints[j].parent=rootJoint end
+        end
+    end
+    local chains,effectorMap={},{ }
+    -- Endpoints are measured in canonical rest axes, including rotated parts.
+    for j,info in pairs(joints) do
+        local part=parts[j]
+        if part then
+            local endpoint=nil
+            if j=='Head' then endpoint=Vector3.new(0,part.size[2]/2,0)
+            elseif string.find(j,'Hand') or string.find(j,'Arm') or string.find(j,'Leg') then
+                endpoint=Vector3.new(0,-part.size[2]/2,0)
+            elseif string.find(j,'Foot') then endpoint=Vector3.new(0,-part.size[2]/2,-part.size[3]/2) end
+            if endpoint then
+                local position=CFrame.new(table.unpack(part.rest_cframe)):PointToWorldSpace(endpoint)
+                info.leaf_tail=vec(position-Vector3.new(table.unpack(info.pivot)))
+            end
+        end
+    end
+    for _,spec in ipairs({{'arm_l','LeftUpperArm','LeftLowerArm','LeftHand','left_hand'},
+        {'arm_r','RightUpperArm','RightLowerArm','RightHand','right_hand'},
+        {'leg_l','LeftUpperLeg','LeftLowerLeg','LeftFoot','left_foot'},
+        {'leg_r','RightUpperLeg','RightLowerLeg','RightFoot','right_foot'}}) do
+        if joints[spec[2]] and joints[spec[3]] and joints[spec[4]] then
+            chains[spec[1]]={joints={spec[2],spec[3]},effector=spec[4],pole={0,0,-1}}
+            effectorMap[spec[5]]=spec[1]
+        end
+    end
+    local humanoid=model:FindFirstChildWhichIsA('Humanoid')
+    local rigType=humanoid and humanoid.RigType.Name or 'custom'
+    if rigType=='R6' then
+        for _,spec in ipairs({{'arm_l','Left Arm','left_hand'},{'arm_r','Right Arm','right_hand'},
+            {'leg_l','Left Leg','left_foot'},{'leg_r','Right Leg','right_foot'}}) do
+            local j=spec[2]
+            if joints[j] and joints[j].leaf_tail then
+                chains[spec[1]]={joints={j},effector=j,effector_offset=joints[j].leaf_tail,pole={0,0,-1},solver='rigid'}
+                effectorMap[spec[3]]=spec[1]
+            end
+        end
+    end
+    return {name=name, schema='animmcp-rig/2',units='studs',root_joint=rootJoint,
+        rig_type=rigType,
+        pose_container=rootJoint==rootPart.Name and false or rootPart.Name,
+        joints=joints,parts=parts,chains=chains,effector_chain=effectorMap,anchors={},unsupported=unsupported,
+        source={model_path=model:GetFullName(),place_id=game.PlaceId,origin=cfdata(origin)},
+        measurement='Rest reconstructed from both attachment bases; current animation Transform excluded'}
+end
+
+function IO.jsonModuleSource(data)
+    local encoded = game:GetService('HttpService'):JSONEncode(data)
+    local equals = '='
+    while string.find(encoded, ']'..equals..']', 1, true) do equals ..= '=' end
+    return '-- Generated data module.\nreturn game:GetService("HttpService"):JSONDecode(['
+        ..equals..'['..encoded..']'..equals..'])\n'
+end
+
+function IO.buildSequence(data)
+    assert(data.format=='animmcp-keyframes/1','Unsupported animation format')
+    local sequence=Instance.new('KeyframeSequence')
+    sequence.Name=data.name
+    sequence.Loop=data.loop==true
+    sequence.Priority=Enum.AnimationPriority[data.priority]
+    local times,cursors={},{}
+    for _,j in ipairs(data.joints) do
+        assert(data.keys[j] and #data.keys[j]&gt;0,'Missing joint keys: '..j)
+        cursors[j]=1
+        local previous=-math.huge
+        for _,key in ipairs(data.keys[j]) do
+            assert(type(key.t)=='number' and key.t==key.t and key.t&gt;=0 and key.t&lt;math.huge and key.t&gt;previous,'Joint key times must be finite and strictly increasing')
+            previous=key.t;times[key.t]=true
+        end
+        -- Native AnimationTrack interpolation can depart from the exported
+        -- spherical curve across a wide rotation. Refine only moving spans;
+        -- static holds retain their sparse keys. Intermediate CFrames below
+        -- still come from the same exported curve, without changing its times.
+        local keys=data.keys[j]
+        for i=1,#keys-1 do
+            local a,b=keys[i],keys[i+1]
+            local qa,qb=a.q,b.q
+            local ca=CFrame.new(0,0,0,qa[1],qa[2],qa[3],qa[4])
+            local cb=CFrame.new(0,0,0,qb[1],qb[2],qb[3],qb[4])
+            local _,angle=(ca:Inverse()*cb):ToAxisAngle()
+            local steps=math.ceil(math.abs(angle)/math.rad(8))
+            for step=1,steps-1 do times[a.t+(b.t-a.t)*step/steps]=true end
+        end
+    end
+    for _,marker in ipairs(data.markers or {}) do times[marker.t]=true end
+    local ordered={}
+    for t in pairs(times) do table.insert(ordered,t) end
+    table.sort(ordered)
+    local frames={}
+    for _,t in ipairs(ordered) do
+        local frame=Instance.new('Keyframe');frame.Time=t;frame.Parent=sequence;frames[t]=frame
+        local poses,building={},{}
+        local function poseFor(j)
+            if poses[j] then return poses[j] end
+            assert(not building[j],'Pose hierarchy cycle')
+            building[j]=true
+            local pose=Instance.new('Pose');pose.Name=j;pose.Weight=0
+            pose.EasingStyle=Enum.PoseEasingStyle.Linear
+            local par=data.hierarchy[j]
+            if par then pose.Parent=poseFor(par)
+            elseif data.pose_container and data.pose_container~=j then
+                local container=poses[data.pose_container]
+                if not container then
+                    container=Instance.new('Pose');container.Name=data.pose_container;container.Weight=0;container.Parent=frame
+                    poses[data.pose_container]=container
+                end
+                pose.Parent=container
+            else pose.Parent=frame end
+            poses[j]=pose;building[j]=nil
+            return pose
+        end
+        -- Materialize every joint at every union time. This preserves interpolation
+        -- when reduced channels or marker-only frames introduce intermediate keys.
+        for _,j in ipairs(data.joints) do
+            local keys=data.keys[j]
+            local lo,hi=keys[1],keys[#keys]
+            if t&lt;=lo.t then hi=lo elseif t&gt;=hi.t then lo=hi
+            else
+                local i=cursors[j]
+                while i&lt;#keys and keys[i+1].t&lt;t do i+=1 end
+                cursors[j]=i;lo=keys[i];hi=keys[i+1]
+            end
+            local function transform(k)
+                local p=k.p or {0,0,0};local q=k.q
+                return CFrame.new(p[1],p[2],p[3],q[1],q[2],q[3],q[4])
+            end
+            local alpha=hi.t==lo.t and 0 or (t-lo.t)/(hi.t-lo.t)
+            local pose=poseFor(j);pose.CFrame=transform(lo):Lerp(transform(hi),alpha);pose.Weight=1
+        end
+    end
+    for _,m in ipairs(data.markers or {}) do
+        local marker=Instance.new('KeyframeMarker');marker.Name=m.name;marker.Value=tostring(m.value or '')
+        marker.Parent=frames[m.t]
+    end
+    if data.provenance then
+        sequence:SetAttribute('AnimMCPSourceHash',data.provenance.source_hash)
+        sequence:SetAttribute('AnimMCPSession',data.provenance.session_id)
+        sequence:SetAttribute('AnimMCPRevision',data.provenance.revision)
+    end
+    return sequence
+end
+
+function IO.importSequence(data, registerTemporary)
+    local storage=game:GetService('ServerStorage')
+    local folder=storage:FindFirstChild('AnimMCP')
+    if not folder then folder=Instance.new('Folder');folder.Name='AnimMCP';folder.Parent=storage end
+    local provenance=assert(data.provenance,'Import requires source provenance')
+    local owned=folder:FindFirstChild(provenance.session_id)
+    if not owned then owned=Instance.new('Folder');owned.Name=provenance.session_id;owned.Parent=folder end
+    local identity=data.name..'_r'..provenance.revision..'_'..string.sub(provenance.source_hash,1,12)
+    local sequence=owned:FindFirstChild(identity)
+    if sequence then assert(sequence:GetAttribute('AnimMCPSourceHash')==provenance.source_hash,'Owned source mismatch')
+    else sequence=IO.buildSequence(data);sequence.Name=identity;sequence.Parent=owned end
+    local id=nil
+    if registerTemporary then id=game:GetService('KeyframeSequenceProvider'):RegisterKeyframeSequence(sequence) end
+    return {status='imported',sequence_path=sequence:GetFullName(),temporary_id=id,
+        source_hash=provenance.source_hash,revision=provenance.revision,
+        runtime_review='not_reviewed',temporary_id_scope='this Studio session only'}
+end
+
+-- Native runtime preview on an owned clone. Telemetry is separate from rendered
+-- playback; this method makes no video/audio or actual gameplay-trigger claim.
+local function reportSummary(report)
+    local summary={}
+    for k,v in pairs(report) do
+        if k~='samples' and k~='markers' and k~='frame_dt' then summary[k]=v end
+    end
+    summary.sample_count=report.sample_count or #(report.samples or {})
+    summary.marker_count=report.marker_count or #(report.markers or {})
+    return summary
+end
+
+local function persistReport(record,report)
+    local encoded=Http:JSONEncode(report)
+    if #encoded&lt;12000 then
+        record.Value=encoded
+        return
+    end
+    -- StringValue rejects &gt;=200000 bytes. Small UTF-8-safe chunks also keep
+    -- each Studio MCP reply comfortably below its separate output limit.
+    local index,first=0,1
+    while first&lt;=#encoded do
+        local last=math.min(first+11999,#encoded)
+        while last&lt;#encoded do
+            local nextByte=string.byte(encoded,last+1)
+            if nextByte&lt;128 or nextByte&gt;=192 then break end
+            last-=1
+        end
+        index+=1
+        local name=string.format('ReportChunk_%05d',index)
+        local chunk=record:FindFirstChild(name)
+        if not chunk then chunk=Instance.new('StringValue');chunk.Name=name;chunk.Parent=record end
+        chunk.Value=string.sub(encoded,first,last)
+        first=last+1
+    end
+    local summary=reportSummary(report)
+    summary.report_chunks=index;summary.report_bytes=#encoded
+    record.Value=Http:JSONEncode(summary) -- Commit the header after every chunk.
+end
+
+function IO.preview(data, model, jobId, assetId)
+    local RunService=game:GetService('RunService')
+    assert(RunService:IsRunning(),'Native playback preview requires Play mode / Server datamodel')
+    assert(model:IsA('Model') and model.Archivable,'Target model must be cloneable')
+    local observed=IO.inspectRig(model,'preview_probe')
+    for name,expected in pairs(data.profile.joints) do
+        local actual=observed.joints[name]
+        assert(actual and actual.parent==expected.parent,'Rig hierarchy changed: '..name)
+        for i,v in ipairs(expected.parent_attachment or {}) do
+            assert(math.abs(v-actual.parent_attachment[i])&lt;.001,'Attachment basis changed: '..name)
+        end
+        for i,v in ipairs(expected.child_attachment or {}) do
+            assert(math.abs(v-actual.child_attachment[i])&lt;.001,'Attachment basis changed: '..name)
+        end
+    end
+    local storage=game:GetService('ServerStorage')
+    local folder=storage:FindFirstChild('AnimMCPPreviews')
+    if not folder then folder=Instance.new('Folder');folder.Name='AnimMCPPreviews';folder.Parent=storage end
+    assert(not folder:FindFirstChild(jobId),'Preview id already exists')
+    local record=Instance.new('StringValue');record.Name=jobId;record.Parent=folder
+    local clone,track,animation,sequence,connection
+    local finished=false
+    local report={job_id=jobId,status='preparing',source_hash=data.animation.provenance.source_hash,
+        revision=data.animation.provenance.revision,evidence_kind='runtime_telemetry',
+        asset_id=assetId,source_binding=(assetId and assetId~='') and 'published_asset_association_unverified' or 'built_from_current_revision',
+        visual_review='not_reviewed',video=false,audio=false,markers={},samples={},frame_dt={},
+        timing_source='RunService.Heartbeat on Server',
+        position_space='clone initial model pivot (the measured character coordinate system)',
+        positions_kind='part centers; use joint_positions for solver comparison',
+        max_animation_time=0,native_ended=false}
+    local function save() persistReport(record,report) end
+    local function cleanup(status,reason)
+        if finished then return end;finished=true
+        if connection then connection:Disconnect() end
+        if track then pcall(function() track:Stop(0);track:Destroy() end) end
+        if clone then clone:Destroy() end
+        if animation then animation:Destroy() end
+        if sequence then sequence:Destroy() end
+        report.status=status;report.reason=reason;report.finished_at=os.clock()
+        local sum=0
+        for _,dt in ipairs(report.frame_dt) do sum+=dt end
+        report.measured_frames=#report.frame_dt
+        report.mean_frame_dt=#report.frame_dt&gt;0 and sum/#report.frame_dt or 0
+        table.sort(report.frame_dt)
+        report.p95_frame_dt=report.frame_dt[math.max(1,math.ceil(#report.frame_dt*.95))]
+        report.frame_dt=nil
+        local observedMarkers={}
+        for _,m in ipairs(report.markers) do
+            local key=m.name..'\0'..tostring(m.value);observedMarkers[key]=(observedMarkers[key] or 0)+1
+        end
+        report.missing_markers={}
+        for _,m in ipairs(data.animation.markers or {}) do
+            local key=m.name..'\0'..tostring(m.value or '')
+            if (observedMarkers[key] or 0)&gt;0 then observedMarkers[key]-=1
+            else table.insert(report.missing_markers,{name=m.name,value=m.value,time=m.t}) end
+        end
+        local saved,saveError=pcall(save)
+        if not saved then
+            record.Value=Http:JSONEncode({job_id=jobId,status='failed',source_hash=report.source_hash,
+                revision=report.revision,reason='Telemetry persistence failed: '..tostring(saveError),
+                finished_at=os.clock(),evidence_kind='runtime_telemetry',video=false,audio=false})
+        end
+    end
+    local ok,err=xpcall(function()
+        clone=model:Clone();clone.Name='AnimMCPPreview_'..jobId
+        for _,inst in ipairs(clone:GetDescendants()) do
+            if inst:IsA('BaseScript') then inst:Destroy()
+            elseif inst:IsA('BasePart') then inst.Anchored=false;inst.CanCollide=false;inst.CanTouch=false;inst.CanQuery=false end
+        end
+        local root=clone:FindFirstChild('HumanoidRootPart') or clone.PrimaryPart
+        assert(root,'Clone needs a root part');root.Anchored=true
+        clone:PivotTo(model:GetPivot()*CFrame.new(7,0,0));clone.Parent=workspace
+        local origin=clone:GetPivot()
+        local drivers={}
+        for _,inst in ipairs(clone:GetDescendants()) do
+            if inst:IsA('Motor6D') and inst.Part1 then drivers[inst.Part1.Name]=inst
+            elseif inst:IsA('AnimationConstraint') and inst.Attachment1 then drivers[inst.Attachment1.Parent.Name]=inst end
+        end
+        local controller=clone:FindFirstChildOfClass('Humanoid') or clone:FindFirstChildOfClass('AnimationController')
+        assert(controller,'Model needs a Humanoid or AnimationController')
+        local animator=controller:FindFirstChildOfClass('Animator')
+        if not animator then animator=Instance.new('Animator');animator.Parent=controller end
+        animation=Instance.new('Animation')
+        if assetId and assetId~='' then animation.AnimationId=assetId
+        else
+            sequence=IO.buildSequence(data.animation)
+            animation.AnimationId=game:GetService('KeyframeSequenceProvider'):RegisterKeyframeSequence(sequence)
+        end
+        track=animator:LoadAnimation(animation);track.Looped=false
+        local seen={}
+        for _,marker in ipairs(data.animation.markers or {}) do
+            if not seen[marker.name] then
+                seen[marker.name]=true
+                track:GetMarkerReachedSignal(marker.name):Connect(function(value)
+                    table.insert(report.markers,{name=marker.name,value=value,clock=os.clock(),animation_time=track.TimePosition})
+                end)
+            end
+        end
+        local loadDeadline=os.clock()+8
+        while track.Length==0 and os.clock()&lt;loadDeadline do
+            if record:GetAttribute('Cancel') then cleanup('cancelled');return end
+            task.wait(.05)
+        end
+        assert(track.Length&gt;0,'Animation did not load within eight seconds')
+        report.loaded_length=track.Length
+        track.Ended:Connect(function()
+            if not finished then
+                report.native_ended=true
+                report.native_ended_elapsed=os.clock()-(report.started_at or os.clock())
+            end
+        end)
+        report.started_at=os.clock();report.status='playing';report.clone_path=clone:GetFullName();save()
+        track:Play(0,1,1)
+        local elapsed,lastSample,lastSave=0,-1,0
+        connection=RunService.Heartbeat:Connect(function(dt)
+            local success,failure=xpcall(function()
+                elapsed+=dt;table.insert(report.frame_dt,dt)
+                report.max_animation_time=math.max(report.max_animation_time,track.TimePosition)
+                if record:GetAttribute('Cancel') then cleanup('cancelled');return end
+                if elapsed-lastSample&gt;=math.max(.05,data.animation.length/180) then
+                    lastSample=elapsed
+                    local positions,jointPositions,landmarkPositions={},{},{}
+                    for _,name in ipairs(data.observed_joints or {}) do
+                        local inst=clone:FindFirstChild(name,true)
+                        if inst and inst:IsA('BasePart') then
+                            positions[name]=vec(origin:PointToObjectSpace(inst.Position))
+                            local driver=drivers[name]
+                            if driver and driver:IsA('Motor6D') then jointPositions[name]=vec(origin:PointToObjectSpace((inst.CFrame*driver.C1).Position))
+                            elseif driver and driver:IsA('AnimationConstraint') then jointPositions[name]=vec(origin:PointToObjectSpace(driver.Attachment1.WorldPosition))
+                            else jointPositions[name]=positions[name] end
+                        elseif inst and inst:IsA('Bone') then
+                            positions[name]=vec(origin:PointToObjectSpace(inst.TransformedWorldCFrame.Position));jointPositions[name]=positions[name]
+                        end
+                    end
+                    for name,point in pairs(data.observed_landmarks or {}) do
+                        local inst=clone:FindFirstChild(point.joint,true)
+                        assert(inst and (inst:IsA('BasePart') or inst:IsA('Bone')),'Missing observed landmark joint '..point.joint)
+                        local transform=inst:IsA('Bone') and inst.TransformedWorldCFrame or inst.CFrame
+                        local offset=Vector3.new(table.unpack(point.local_offset))
+                        landmarkPositions[name]=vec(origin:PointToObjectSpace(transform:PointToWorldSpace(offset)))
+                    end
+                    table.insert(report.samples,{clock=os.clock(),animation_time=track.TimePosition,positions=positions,
+                        joint_positions=jointPositions,landmark_positions=landmarkPositions})
+                end
+                if elapsed&gt;data.animation.length+.5 then
+                    local tolerance=math.max(.1,dt*3)
+                    local expected=data.animation.length
+                    local reached=report.max_animation_time&gt;=math.max(0,expected-tolerance)
+                    local endedOnTime=report.native_ended and report.native_ended_elapsed&gt;=math.max(0,expected-tolerance)
+                    if math.abs(report.loaded_length-expected)&gt;tolerance then
+                        cleanup('failed','Loaded clip duration differs from the exported revision')
+                    elseif not reached and not endedOnTime then
+                        cleanup('failed','Native playback did not reach the end of the clip')
+                    else cleanup('complete') end
+                elseif elapsed-lastSave&gt;=.5 then
+                    lastSave=elapsed;save()
+                end
+            end,debug.traceback)
+            if not success then cleanup('failed',failure) end
+        end)
+        task.delay(math.min(data.animation.length+10,3700),function()
+            if not finished then cleanup('failed','Preview watchdog expired') end
+        end)
+    end,debug.traceback)
+    if not ok then cleanup('failed',err) end
+    return report
+end
+
+function IO.previewStatus(jobId,cancel)
+    local folder=game:GetService('ServerStorage'):FindFirstChild('AnimMCPPreviews')
+    local record=folder and folder:FindFirstChild(jobId)
+    assert(record and record:IsA('StringValue'),'Preview not found in this running datamodel')
+    if cancel then record:SetAttribute('Cancel',true) end
+    local stored=Http:JSONDecode(record.Value)
+    if not stored.report_chunks and #record.Value&gt;=12000 then
+        persistReport(record,stored) -- Read older completed reports without oversized replies.
+        stored=Http:JSONDecode(record.Value)
+    end
+    local report=reportSummary(stored)
+    report.report_chunks=report.report_chunks or 1
+    report.report_bytes=report.report_bytes or #record.Value
+    if cancel and report.status=='playing' then report.status='cancelling' end
+    return report
+end
+
+function IO.previewReportChunks(jobId,indices)
+    local folder=game:GetService('ServerStorage'):FindFirstChild('AnimMCPPreviews')
+    local record=folder and folder:FindFirstChild(jobId)
+    assert(record and record:IsA('StringValue'),'Preview not found')
+    local header=Http:JSONDecode(record.Value)
+    assert(header.status=='complete' or header.status=='failed' or header.status=='cancelled',
+        'Full telemetry can only be read after completion; poll the compact status first')
+    assert(#indices&gt;=1 and #indices&lt;=2,'Read one or two report chunks at a time')
+    local chunks={}
+    for _,index in ipairs(indices) do
+        assert(type(index)=='number' and index%1==0 and index&gt;=1 and index&lt;=(header.report_chunks or 1),'Invalid chunk index')
+        local payload
+        if header.report_chunks then
+            local chunk=record:FindFirstChild(string.format('ReportChunk_%05d',index))
+            assert(chunk and chunk:IsA('StringValue'),'Report chunk missing')
+            payload=chunk.Value
+        else payload=record.Value end
+        table.insert(chunks,{index=index,payload=payload})
+    end
+    return {job_id=jobId,source_hash=header.source_hash,revision=header.revision,
+        finished_at=header.finished_at,chunks=chunks}
+end
+
+return IO
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="CuePlayer"><Properties><string name="Name">CuePlayer</string><ProtectedString name="Source">--!nocheck
+-- Animation MCP cosmetic cue runtime, v1. No damage or gameplay authority.
+-- Callbacks are synchronous. Register every temporary resource with context:Own.
+-- See cue_runtime.md for seeking, property ownership and AnimationTrack binding.
+local CuePlayer = {}
+CuePlayer.__index = CuePlayer
+
+-- Shared across players requiring this same ModuleScript (including crossfades).
+local propertyOwners = setmetatable({}, {__mode = "k"})
+local resourceOwners = setmetatable({}, {__mode = "k"})
+local Context = {}
+Context.__index = Context
+
+local function finite(value)
+    return type(value) == "number" and value == value and math.abs(value) &lt; math.huge
+end
+
+local function array(value, label)
+    assert(type(value) == "table", label .. " must be an array")
+    local count = 0
+    for key in pairs(value) do
+        assert(type(key) == "number" and key &gt;= 1 and key % 1 == 0, label .. " must be dense")
+        count += 1
+    end
+    for i = 1, count do assert(value[i] ~= nil, label .. " must be dense") end
+    return count
+end
+
+local function syncCall(callback, ...)
+    local thread = coroutine.create(callback)
+    local ok, result = coroutine.resume(thread, ...)
+    if coroutine.status(thread) ~= "dead" then
+        coroutine.close(thread)
+        return false, "Cue callbacks must not yield; use Update(age, context) for ongoing work"
+    end
+    return ok, result
+end
+
+local function cleanupResource(resource, reason)
+    local kind = typeof(resource)
+    if kind == "function" then resource(reason)
+    elseif kind == "Instance" then resource:Destroy()
+    elseif kind == "RBXScriptConnection" then resource:Disconnect()
+    else error("Own accepts an Instance, RBXScriptConnection or cleanup function") end
+end
+
+function CuePlayer:_error(phase, message, scope)
+    self._stats.error_count += 1
+    if #self._errors &lt; 32 then
+        table.insert(self._errors, {
+            phase = phase, message = tostring(message), time = self._time,
+            cycle = self._cycle, cue_index = scope and scope.entry.index or nil,
+        })
+    end
+end
+
+function Context:IsAlive()
+    return not self._scope.closed
+end
+
+function Context:Own(resource)
+    local scope = self._scope
+    local kind = typeof(resource)
+    assert(kind == "Instance" or kind == "RBXScriptConnection" or kind == "function",
+        "Own accepts an Instance, RBXScriptConnection or cleanup function")
+    if scope.owned[resource] then return resource end
+    local owner = resourceOwners[resource]
+    assert(kind == "function" or owner == nil or owner == scope,
+        "A resource is already owned by another active cue; clone it instead")
+    scope.owned[resource] = true
+    if scope.closed then
+        local ok, err = syncCall(cleanupResource, resource, "late_owner")
+        if not ok then scope.player:_error("cleanup", err, scope) end
+        return resource
+    end
+    if kind ~= "function" then resourceOwners[resource] = scope end
+    table.insert(scope.cleanup, function(reason)
+        if kind ~= "function" then resourceOwners[resource] = nil end
+        cleanupResource(resource, reason)
+    end)
+    return resource
+end
+
+function Context:Set(object, property, value)
+    local scope = self._scope
+    assert(not scope.closed, "Cannot change properties through an ended cue")
+    assert(typeof(object) == "Instance" or type(object) == "table", "Set needs an Instance or table")
+    assert(type(property) == "string" and property ~= "", "Set needs a property name")
+    local properties = propertyOwners[object]
+    if not properties then properties = {}; propertyOwners[object] = properties end
+    local leases = properties[property]
+    if not leases then
+        leases = {baseline = object[property], stack = {}}
+        properties[property] = leases
+    end
+    local lease
+    for _, candidate in ipairs(leases.stack) do
+        if candidate.scope == scope then lease = candidate; break end
+    end
+    if not lease then
+        lease = {scope = scope, value = value}
+        table.insert(leases.stack, lease)
+        table.insert(scope.cleanup, function()
+            local index = table.find(leases.stack, lease)
+            if not index then return end
+            local wasTop = index == #leases.stack
+            table.remove(leases.stack, index)
+            local top = leases.stack[#leases.stack]
+            if not top then
+                properties[property] = nil
+                if next(properties) == nil then propertyOwners[object] = nil end
+            end
+            if wasTop then
+                if top then object[property] = top.value else object[property] = leases.baseline end
+            end
+        end)
+    end
+    lease.value = value
+    if leases.stack[#leases.stack] == lease then object[property] = value end
+    return value
+end
+
+local function validate(timeline, bindings)
+    assert(type(timeline) == "table" and timeline.schema == "animmcp-cues/1", "Unsupported cue timeline")
+    assert(finite(timeline.duration) and timeline.duration &gt; 0, "Cue duration must be positive and finite")
+    assert(finite(timeline.fps) and timeline.fps &gt; 0, "Cue FPS must be positive and finite")
+    assert(timeline.authority == "cosmetic", "CuePlayer accepts cosmetic timelines only")
+    assert(type(bindings) == "table", "Bindings must map cue names and values to actions")
+    local mapped = {}
+    for name, values in pairs(bindings) do
+        assert(type(name) == "string" and type(values) == "table", "Bindings use name then value keys")
+        mapped[name] = {}
+        for value, spec in pairs(values) do
+            assert(type(value) == "string" and type(spec) == "table", "Binding values must be string keys")
+            assert(spec.action == "start" or spec.action == "stop" or spec.action == "pulse", "Unknown cue action")
+            assert(spec.channel == nil or type(spec.channel) == "string" and spec.channel ~= "", "Channel must be nonempty")
+            assert(spec.duration == nil or finite(spec.duration) and spec.duration &gt; 0, "Binding duration must be positive and finite")
+            if spec.action == "stop" then
+                assert(spec.channel and spec.create == nil and spec.duration == nil, "Stop needs only a channel")
+            else
+                assert(type(spec.create) == "function", "Start and pulse need a create(context) callback")
+                assert(spec.action ~= "pulse" or spec.channel == nil, "Pulses are independent; use start for channels")
+            end
+            mapped[name][value] = table.freeze({action = spec.action, channel = spec.channel,
+                duration = spec.duration, create = spec.create})
+        end
+    end
+    local entries, previous, unbound = {}, -1, 0
+    local count = array(timeline.cues, "Cues")
+    for index = 1, count do
+        local cue = timeline.cues[index]
+        assert(type(cue) == "table" and type(cue.name) == "string" and type(cue.value) == "string", "Cues need string name and value")
+        assert(finite(cue.time) and cue.time &gt;= 0 and cue.time &lt;= timeline.duration and cue.time &gt;= previous,
+            "Cue times must be ordered and inside the timeline")
+        assert(finite(cue.frame) and cue.frame &gt;= 0 and cue.frame % 1 == 0
+            and math.abs(cue.frame / timeline.fps - cue.time) &lt;= 1e-6, "Cue frame and time disagree")
+        previous = cue.time
+        local binding = mapped[cue.name] and mapped[cue.name][cue.value]
+        if not binding then unbound += 1 end
+        table.insert(entries, {index = index, cue = table.freeze({name = cue.name, value = cue.value,
+            time = cue.time, frame = cue.frame}), binding = binding,
+            key = binding and binding.channel or index})
+    end
+    local endMarker = timeline.end_marker
+    if endMarker then
+        assert(type(endMarker) == "table" and type(endMarker.name) == "string" and endMarker.name ~= ""
+            and type(endMarker.value) == "string", "Invalid native end marker")
+        for _, entry in ipairs(entries) do
+            assert(entry.cue.name ~= endMarker.name, "Native end marker must not share an authored cue name")
+        end
+        endMarker = table.freeze({name = endMarker.name, value = endMarker.value})
+    end
+    return entries, unbound, endMarker
+end
+
+function CuePlayer.new(timeline, bindings, userContext)
+    local entries, unbound, endMarker = validate(timeline, bindings)
+    return setmetatable({
+        _entries = entries, _duration = timeline.duration, _endMarker = endMarker,
+        _data = userContext, _active = {}, _channels = {}, _cursor = 1,
+        _time = 0, _cycle = 0, _speed = 1, _state = "idle", _initialized = false,
+        _closed = false, _busy = false, _errors = {},
+        _stats = {processed_cues = 0, pulses = 0, skipped_pulses = 0, rebuilds = 0,
+            skipped_cycles = 0, error_count = 0, unbound_cues = unbound},
+    }, CuePlayer)
+end
+
+function CuePlayer:_dispose(scope, reason)
+    if scope.closed then return end
+    scope.closed = true
+    local index = table.find(self._active, scope)
+    if index then table.remove(self._active, index) end
+    if self._channels[scope.entry.key] == scope then self._channels[scope.entry.key] = nil end
+    for i = #scope.cleanup, 1, -1 do
+        local ok, err = syncCall(scope.cleanup[i], reason)
+        if not ok then self:_error("cleanup", err, scope) end
+    end
+    table.clear(scope.cleanup)
+    scope.update = nil
+end
+
+function CuePlayer:_reset(reason)
+    local active = table.clone(self._active)
+    for i = #active, 1, -1 do self:_dispose(active[i], reason) end
+end
+
+function CuePlayer:_context(scope, time, reason)
+    local ctx = scope.context
+    ctx.time, ctx.age = time, math.max(0, time - scope.entry.cue.time)
+    ctx.cycle, ctx.reason = self._cycle, reason
+    ctx.speed, ctx.paused = self._speed, self._speed == 0
+    return ctx
+end
+
+function CuePlayer:_spawn(entry, time, reason)
+    if self._closed then return end
+    local previous = self._channels[entry.key]
+    if previous then self:_dispose(previous, "replaced") end
+    if self._closed then return end
+    local scope = {player = self, entry = entry, cleanup = {}, owned = {}, closed = false}
+    scope.context = setmetatable({cue = entry.cue, index = entry.index, data = self._data, _scope = scope}, Context)
+    scope.expires = entry.binding.duration and entry.cue.time + entry.binding.duration
+        or (entry.binding.action == "pulse" and entry.cue.time or math.huge)
+    table.insert(self._active, scope)
+    self._channels[entry.key] = scope
+    local ok, update = syncCall(entry.binding.create, self:_context(scope, time, reason))
+    if not ok or update ~= nil and type(update) ~= "function" then
+        self:_error("create", ok and "create must return nil or an Update(age, context) function" or update, scope)
+        self:_dispose(scope, "error")
+    elseif not scope.closed then scope.update = update end
+end
+
+function CuePlayer:_expire(time)
+    for _, scope in ipairs(table.clone(self._active)) do
+        if scope.expires &lt;= time then self:_dispose(scope, "expired") end
+    end
+end
+
+function CuePlayer:_updates(time, reason)
+    for _, scope in ipairs(table.clone(self._active)) do
+        if not scope.closed and scope.update then
+            local ctx = self:_context(scope, time, reason)
+            local ok, err = syncCall(scope.update, ctx.age, ctx)
+            if not ok then self:_error("update", err, scope); self:_dispose(scope, "error") end
+        end
+    end
+end
+
+function CuePlayer:_advance(time)
+    while not self._closed and self._cursor &lt;= #self._entries do
+        local entry = self._entries[self._cursor]
+        if entry.cue.time &gt; time then break end
+        self._cursor += 1 -- Commit before callbacks; cancellation cannot replay it.
+        self:_expire(entry.cue.time)
+        if self._closed then break end
+        self._stats.processed_cues += 1
+        local binding = entry.binding
+        if binding then
+            if binding.action == "stop" then
+                local scope = self._channels[entry.key]
+                if scope then self:_dispose(scope, "stopped") end
+            else
+                if binding.action == "pulse" then self._stats.pulses += 1 end
+                self:_spawn(entry, time, "play")
+            end
+        end
+    end
+    self:_expire(time)
+    self:_updates(time, "play")
+    if time == self._duration then self:_reset("ended") end
+end
+
+function CuePlayer:_seek(time, cycle, reason)
+    self:_reset(reason)
+    if self._closed then return end
+    self._time, self._cycle, self._cursor, self._initialized = time, cycle, 1, true
+    self._stats.rebuilds += 1
+    local active = {}
+    while self._cursor &lt;= #self._entries and self._entries[self._cursor].cue.time &lt;= time do
+        local entry = self._entries[self._cursor]
+        self._cursor += 1
+        local binding = entry.binding
+        if binding then
+            if binding.action == "pulse" then self._stats.skipped_pulses += 1
+            elseif binding.action == "stop" then active[entry.key] = nil
+            else active[entry.key] = entry end
+        end
+    end
+    -- Only destination states are instantiated. Expired/replaced factories never run.
+    if time &lt; self._duration then
+        for _, entry in ipairs(self._entries) do
+            if active[entry.key] == entry and (not entry.binding.duration
+                or entry.cue.time + entry.binding.duration &gt; time) then self:_spawn(entry, time, reason) end
+        end
+        self:_updates(time, reason)
+    end
+end
+
+function CuePlayer:_position(time, cycle, speed)
+    assert(finite(time), "Cue time must be finite")
+    cycle = cycle == nil and self._cycle or cycle
+    speed = speed == nil and self._speed or speed
+    assert(finite(cycle) and cycle &gt;= 0 and cycle % 1 == 0 and cycle &lt;= 2^52, "Cycle must be a nonnegative safe integer")
+    assert(finite(speed), "Playback speed must be finite")
+    return math.clamp(time, 0, self._duration), cycle, speed
+end
+
+function CuePlayer:_stateAtTime()
+    if not self._closed then
+        self._state = self._time == self._duration and "ended" or self._speed == 0 and "paused" or "playing"
+    end
+end
+
+function CuePlayer:Update(time, cycle, speed)
+    time, cycle, speed = self:_position(time, cycle, speed)
+    if self._closed then return false end
+    assert(not self._busy, "Reentrant cue updates are not allowed; Cancel is safe inside callbacks")
+    self._busy = true
+    self._speed = speed
+    if speed &lt; 0 or self._initialized and (cycle &lt; self._cycle or cycle == self._cycle and time &lt; self._time) then
+        self:_seek(time, cycle, "seek")
+    elseif cycle &gt; self._cycle + 1 then
+        self._stats.skipped_cycles += cycle - self._cycle - 1
+        self:_seek(time, cycle, "discontinuity")
+    else
+        if cycle == self._cycle + 1 then
+            self._time = self._duration
+            self:_advance(self._duration)
+            self:_reset("loop")
+            self._cursor = 1
+        end
+        self._time, self._cycle, self._initialized = time, cycle, true
+        if not self._closed then self:_advance(time) end
+    end
+    self:_stateAtTime()
+    self._busy = false
+    return not self._closed
+end
+
+function CuePlayer:Seek(time, cycle)
+    time, cycle = self:_position(time, cycle)
+    if self._closed then return false end
+    assert(not self._busy, "Reentrant seeking is not allowed; Cancel is safe inside callbacks")
+    if self._trackBinding then
+        local binding = self._trackBinding
+        assert(binding.track.IsPlaying, "Play the bound track before seeking")
+        binding.track.TimePosition = time
+        time = math.clamp(binding.track.TimePosition, 0, self._duration)
+        binding.cycle, binding.pendingEnd, binding.seekEnd = cycle, time == self._duration, time == self._duration
+    end
+    self._busy = true
+    self:_seek(time, cycle, "seek")
+    self:_stateAtTime()
+    self._busy = false
+    return not self._closed
+end
+
+function CuePlayer:Cancel(reason)
+    if self._closed then return false end
+    self._closed, self._state = true, "cancelled"
+    if self._trackBinding then
+        for _, connection in ipairs(self._trackBinding.connections) do connection:Disconnect() end
+        self._trackBinding = nil
+    end
+    self:_reset(reason or "cancelled")
+    return true
+end
+CuePlayer.Destroy = CuePlayer.Cancel
+
+function CuePlayer:GetStatus()
+    local status = table.clone(self._stats)
+    status.state, status.time, status.cycle = self._state, self._time, self._cycle
+    status.active_count, status.bound = #self._active, self._trackBinding ~= nil
+    status.errors = {}
+    for _, item in ipairs(self._errors) do table.insert(status.errors, table.clone(item)) end
+    return status
+end
+
+-- Bind before track:Play() to deliver frame-zero pulses. Binding an already playing
+-- track reconstructs its current state and skips prior pulses. Explicit jumps use
+-- player:Seek(), which changes both the track position and cosmetic state.
+function CuePlayer:BindTrack(track, heartbeat)
+    assert(not self._closed and not self._busy and not self._trackBinding, "Player cannot bind this track now")
+    assert(self._endMarker, "Re-export the timeline and animation to include native end-marker transport")
+    assert(not self._initialized, "Bind a new player; do not reuse a manually advanced player")
+    if track.Length &gt; 0 then
+        assert(math.abs(track.Length - self._duration) &lt;= .002, "AnimationTrack length does not match its cue timeline")
+    end
+    heartbeat = heartbeat or game:GetService("RunService").Heartbeat
+    local binding = {track = track, cycle = 0, pendingEnd = false, connections = {}}
+    self._trackBinding = binding
+    local function guarded(callback)
+        return function(...)
+            if self._closed then return end
+            local ok, err = pcall(callback, ...)
+            if not ok then self:_error("track", err); self:Cancel("track_error") end
+        end
+    end
+    local function connect(signal, callback)
+        table.insert(binding.connections, signal:Connect(guarded(callback)))
+    end
+    local ok, err = pcall(function()
+        -- A private final-frame marker disambiguates natural completion from Stop().
+        -- TimePosition can reset before a Heartbeat observes the last frame.
+        connect(track:GetMarkerReachedSignal(self._endMarker.name), function(value)
+            if value ~= self._endMarker.value or track.Speed &lt; 0 then return end
+            if binding.seekEnd then binding.seekEnd = false; return end
+            if binding.pendingEnd then
+                if not track.Looped then return end
+                binding.cycle += 1
+            end
+            self:Update(self._duration, binding.cycle, track.Speed)
+            binding.pendingEnd = true
+        end)
+        connect(track.Stopped, function() self:Cancel("track_stopped") end)
+        connect(track.Destroying, function() self:Cancel("track_destroyed") end)
+        connect(heartbeat, function()
+            if not track.IsPlaying then return end
+            if track.Length &gt; 0 and math.abs(track.Length - self._duration) &gt; .002 then
+                error("AnimationTrack length does not match its cue timeline")
+            end
+            local position = math.clamp(track.TimePosition, 0, self._duration)
+            if binding.pendingEnd then
+                if track.Looped and position &lt; self._duration - math.min(.00001, self._duration / 1000) then
+                    binding.cycle += 1; binding.pendingEnd = false; binding.seekEnd = false
+                elseif not track.Looped then return end
+            end
+            self:Update(position, binding.cycle, track.Speed)
+        end)
+        if track.IsPlaying then
+            self._speed = track.Speed
+            self._busy = true
+            self:_seek(math.clamp(track.TimePosition, 0, self._duration), 0, "attach")
+            self:_stateAtTime()
+            self._busy = false
+        end
+    end)
+    if not ok then self:Cancel("bind_error"); error(err, 2) end
+    return self
+end
+
+return CuePlayer
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="CueBindingsExample"><Properties><string name="Name">CueBindingsExample</string><ProtectedString name="Source">--!nocheck
+-- Editable binding example; requiring this module does not start playback.
+-- Supply your own existing Attachment and ParticleEmitter templates.
+return function(assets)
+    assert(assets.attachment:IsA("Attachment"), "Provide the effect attachment on the actual rig")
+    assert(assets.charge:IsA("ParticleEmitter") and assets.burst:IsA("ParticleEmitter"), "Provide existing emitter templates")
+    local function emitter(context, template)
+        local clone = context:Own(template:Clone())
+        clone.Enabled = false
+        clone.Parent = assets.attachment
+        return clone
+    end
+    return {
+        VFX = {
+            charge_start = {
+                action = "start", channel = "hand_charge",
+                create = function(context)
+                    local charge = emitter(context, assets.charge)
+                    charge.Enabled = true
+                    return function(_age, current)
+                        -- Roblox particles support TimeScale 0..1. Faster tracks
+                        -- need a separately authored effect, not a value above 1.
+                        charge.TimeScale = math.clamp(math.abs(current.speed), 0, 1)
+                    end
+                end,
+            },
+            charge_end = {action = "stop", channel = "hand_charge"},
+            burst = {
+                action = "pulse", duration = assets.burst.Lifetime.Max,
+                create = function(context)
+                    local burst = emitter(context, assets.burst)
+                    burst:Emit(assets.burst_count or 12)
+                    return function(_age, current)
+                        burst.TimeScale = math.clamp(math.abs(current.speed), 0, 1)
+                    end
+                end,
+            },
+        },
+    }
+end
+</ProtectedString></Properties></Item></Item></roblox>

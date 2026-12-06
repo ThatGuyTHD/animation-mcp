@@ -11,10 +11,11 @@ Conventions (identical to Roblox world space):
     Roblox Motor6D.Transform / KeyframeSequence Pose.CFrame exactly, so exported
     quaternions go to Roblox unconverted.
 """
+
 from __future__ import annotations
 
 import math
-from typing import Iterable, Sequence
+from typing import Sequence
 
 Vec3 = tuple[float, float, float]
 Quat = tuple[float, float, float, float]  # x, y, z, w
@@ -163,6 +164,8 @@ def q_angle_deg(a: Quat, b: Quat) -> float:
 def q_scale(q: Quat, s: float) -> Quat:
     """Scale a rotation (slerp from identity). s may exceed 1 for exaggeration."""
     q = qnorm(q)
+    if q[3] < 0:
+        q = tuple(-v for v in q)
     w = max(-1.0, min(1.0, q[3]))
     angle = 2.0 * math.acos(w)
     if angle < 1e-6:
@@ -184,35 +187,48 @@ def quat_from_mat(m: list[list[float]]) -> Quat:
     tr = m[0][0] + m[1][1] + m[2][2]
     if tr > 0:
         s = math.sqrt(tr + 1.0) * 2
-        return qnorm(((m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s, 0.25 * s))
+        return qnorm(
+            ((m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s, 0.25 * s)
+        )
     if m[0][0] > m[1][1] and m[0][0] > m[2][2]:
         s = math.sqrt(1.0 + m[0][0] - m[1][1] - m[2][2]) * 2
-        return qnorm((0.25 * s, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s, (m[2][1] - m[1][2]) / s))
+        return qnorm(
+            (0.25 * s, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s, (m[2][1] - m[1][2]) / s)
+        )
     if m[1][1] > m[2][2]:
         s = math.sqrt(1.0 + m[1][1] - m[0][0] - m[2][2]) * 2
-        return qnorm(((m[0][1] + m[1][0]) / s, 0.25 * s, (m[1][2] + m[2][1]) / s, (m[0][2] - m[2][0]) / s))
+        return qnorm(
+            ((m[0][1] + m[1][0]) / s, 0.25 * s, (m[1][2] + m[2][1]) / s, (m[0][2] - m[2][0]) / s)
+        )
     s = math.sqrt(1.0 + m[2][2] - m[0][0] - m[1][1]) * 2
-    return qnorm(((m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, 0.25 * s, (m[1][0] - m[0][1]) / s))
+    return qnorm(
+        ((m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, 0.25 * s, (m[1][0] - m[0][1]) / s)
+    )
 
 
 def q_from_to(a: Vec3, b: Vec3) -> Quat:
     """Shortest rotation taking direction a to direction b."""
     a, b = vnorm(a), vnorm(b)
-    d = vdot(a, b)
-    if d > 0.99999:
-        return IDENTITY
-    if d < -0.99999:
+    d = max(-1.0, min(1.0, vdot(a, b)))
+    axis = vcross(a, b)
+    sine = vlen(axis)
+    if sine > 1e-12:
+        # atan2 remains accurate near both parallel and opposite directions.
+        # A coarse dot-product cutoff used to discard small rotations, making
+        # slow rigid foot contacts stick and then pop at higher sample rates.
+        return q_axis_angle(vscale(axis, 1.0/sine), math.atan2(sine, d))
+    if d < 0:
         # pick any perpendicular axis
         axis = vcross((1, 0, 0), a)
         if vlen(axis) < 1e-6:
             axis = vcross((0, 1, 0), a)
         return q_axis_angle(axis, math.pi)
-    axis = vcross(a, b)
-    return qnorm((axis[0], axis[1], axis[2], 1.0 + d))
+    return IDENTITY
 
 
-def quat_from_dir_and_hint(primary_axis: Vec3, primary_dir: Vec3,
-                           secondary_axis: Vec3, secondary_hint: Vec3) -> Quat:
+def quat_from_dir_and_hint(
+    primary_axis: Vec3, primary_dir: Vec3, secondary_axis: Vec3, secondary_hint: Vec3
+) -> Quat:
     """Build a world rotation that maps local `primary_axis` onto `primary_dir`
     and orients local `secondary_axis` as close as possible to `secondary_hint`.
     Used to get stable segment orientations (e.g. elbow bend plane) out of IK."""
@@ -240,11 +256,18 @@ def quat_from_dir_and_hint(primary_axis: Vec3, primary_dir: Vec3,
 
 
 # ---------------------------------------------------------------- 2-bone IK
-def two_bone_ik(root: Vec3, target: Vec3, l1: float, l2: float,
-                pole_hint: Vec3, rest_dir: Vec3 = (0.0, -1.0, 0.0),
-                bend_axis_local: Vec3 = (1.0, 0.0, 0.0),
-                bend_hint_world: Vec3 = (1.0, 0.0, 0.0),
-                hinge_sign: float = 0.0) -> tuple[Quat, Quat, Vec3]:
+def two_bone_ik(
+    root: Vec3,
+    target: Vec3,
+    l1: float,
+    l2: float,
+    pole_hint: Vec3,
+    rest_dir: Vec3 = (0.0, -1.0, 0.0),
+    bend_axis_local: Vec3 = (1.0, 0.0, 0.0),
+    bend_hint_world: Vec3 = (1.0, 0.0, 0.0),
+    hinge_sign: float = 0.0,
+    orientation_hint_world: Vec3 | None = None,
+) -> tuple[Quat, Quat, Vec3]:
     """Analytic two-bone IK.
 
     root: world position of chain root joint (shoulder / hip)
@@ -258,13 +281,24 @@ def two_bone_ik(root: Vec3, target: Vec3, l1: float, l2: float,
     hinge_sign: +1 = joint may only flex positive about the hint axis (elbows),
         -1 = only negative (knees), 0 = unconstrained. When the pole-favored
         vertex would bend the hinge backward, the other side is used.
+    orientation_hint_world: previous solved bend axis, for temporal roll continuity.
+        This chooses segment twist only; the authored pole still chooses the elbow.
     Returns (world_rot_upper, world_rot_lower, mid_world_pos).
     """
     d = vsub(target, root)
     dist = vlen(d)
-    max_reach = (l1 + l2) * 0.9999
-    min_reach = abs(l1 - l2) * 1.0001 + 1e-6
+    max_reach = l1 + l2
+    min_reach = abs(l1 - l2)
     dist = max(min_reach, min(max_reach, dist))
+    if dist < 1e-12:
+        # Equal-length segments can fold exactly onto their root. The cosine
+        # formula divides by distance, so choose the elbow from the authored
+        # pole and use the retained twist gauge at this singular endpoint.
+        upper = vnorm(pole_hint) if vlen(pole_hint)>1e-12 else vnorm(rest_dir)
+        normal = orientation_hint_world or bend_hint_world
+        return (quat_from_dir_and_hint(rest_dir, upper, bend_axis_local, normal),
+                quat_from_dir_and_hint(rest_dir, vscale(upper,-1), bend_axis_local, normal),
+                vadd(root,vscale(upper,l1)))
     dhat = vnorm(d) if vlen(d) > 1e-9 else vnorm(pole_hint)
 
     # bend plane normal
@@ -302,17 +336,27 @@ def two_bone_ik(root: Vec3, target: Vec3, l1: float, l2: float,
     # signed to agree with the anatomical bend axis (no 180-degree rolls).
     bend_normal = vnorm(vcross(upper_dir, lower_dir))
     if vlen(bend_normal) < 1e-6:
-        bend_normal = vnorm(bend_hint_world)
-    elif vdot(bend_normal, bend_hint_world) < 0:
-        bend_normal = vscale(bend_normal, -1.0)
+        bend_normal = vnorm(orientation_hint_world or bend_hint_world)
+    else:
+        hint = orientation_hint_world or bend_hint_world
+        alignment = vdot(bend_normal, vnorm(hint))
+        if abs(alignment) <= 1e-5:
+            # A perpendicular hint has no sign information. Roundoff around zero
+            # must not select opposite 180-degree rolls on consecutive frames.
+            # Choose a deterministic first-frame gauge; callers retain it in time.
+            component = max(range(3), key=lambda i: abs(bend_normal[i]))
+            alignment = bend_normal[component]
+        if alignment < 0:
+            bend_normal = vscale(bend_normal, -1.0)
     q_upper = quat_from_dir_and_hint(rest_dir, upper_dir, bend_axis_local, bend_normal)
     q_lower = quat_from_dir_and_hint(rest_dir, lower_dir, bend_axis_local, bend_normal)
     return q_upper, q_lower, mid
 
 
 # -------------------------------------------------------------------- arcs
-def arc_point(start: Vec3, end: Vec3, shape: str, bow: float, t: float,
-              up: Vec3 = (0.0, 1.0, 0.0)) -> Vec3:
+def arc_point(
+    start: Vec3, end: Vec3, shape: str, bow: float, t: float, up: Vec3 = (0.0, 1.0, 0.0)
+) -> Vec3:
     """Sample a quadratic-bezier motion arc between two points.
 
     shape: straight | arc_up | arc_down | arc_left | arc_right | arc_out

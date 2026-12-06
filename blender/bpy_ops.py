@@ -12,6 +12,7 @@ with A = the joint's character-space local rotation converted to Blender axes,
 so basis = R_rel^-1 @ A. Sampling back reads evaluated pose matrices directly
 (constraints included), which avoids the inverse path entirely.
 """
+
 from __future__ import annotations
 
 import math
@@ -54,6 +55,33 @@ def ping() -> dict[str, Any]:
 def _add_material(name: str, color: tuple[float, float, float]) -> Any:
     m = bpy.data.materials.new(name)
     m.diffuse_color = (*color, 1.0)
+    return m
+
+
+def _dress_box(mesh, part: str, spec: dict[str, Any], atlas: str) -> None:
+    """UVs for a part box's six faces on its appearance atlas (appearance.face_uv)."""
+    from animation_mcp.appearance import face_uv
+
+    names = ("-X", "+X", "-Y", "+Y", "+Z", "-Z")  # the box faces in creation order
+    uv = mesh.uv_layers.new(name="avatar")
+    size = tuple(spec["size"])
+    for poly, name in zip(mesh.polygons, names):
+        for li in poly.loop_indices:
+            co = mesh.vertices[mesh.loops[li].vertex_index].co
+            uv.data[li].uv = face_uv(name, (co.x, co.z, -co.y), size)
+
+
+def _atlas_material(part: str, atlas: str):
+    m = bpy.data.materials.new("avatar_" + part)
+    m.use_nodes = True
+    nodes = m.node_tree.nodes
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(atlas)
+    tex.interpolation = "Closest"  # crisp pixel art, as Roblox shows classic clothing
+    bsdf = nodes.get("Principled BSDF")
+    if bsdf is not None:
+        m.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    nodes.active = tex
     return m
 
 
@@ -116,16 +144,16 @@ def new_scene(rig_profile: dict[str, Any], fps: int) -> dict[str, Any]:
     # bends elbows/knees anatomically (matches the analytic solver's hinge_sign)
     for cname, c in rig_profile.get("chains", {}).items():
         hinge = c.get("hinge", 0)
-        if not hinge:
+        if not hinge or len(c["joints"]) < 2:
             continue
         pb = arm.pose.bones[c["joints"][1]]
         pb.lock_ik_y = True
         pb.lock_ik_z = True
         pb.use_ik_limit_x = True
         if hinge > 0:
-            pb.ik_min_x, pb.ik_max_x = -0.05, 2.70   # elbow: 0..~155 deg
+            pb.ik_min_x, pb.ik_max_x = -0.05, 2.70  # elbow: 0..~155 deg
         else:
-            pb.ik_min_x, pb.ik_max_x = -2.70, 0.05   # knee: ~-155..0 deg
+            pb.ik_min_x, pb.ik_max_x = -2.70, 0.05  # knee: ~-155..0 deg
     bpy.ops.object.mode_set(mode="OBJECT")
 
     # rest rotation cache for key application
@@ -140,18 +168,24 @@ def new_scene(rig_profile: dict[str, Any], fps: int) -> dict[str, Any]:
     G["rest_rot"] = rest_rot
     G["rel_rot"] = rel_rot
 
+    # Reuse an externally sourced skin when the rig was measured from an asset.
+    # Primitive bodies remain compatibility fixtures for native Roblox part rigs.
+    if rig_profile.get("mesh_source"):
+        from motion_assets import attach_source_meshes
+        G["source_meshes"] = attach_source_meshes(rig_profile["mesh_source"], arm, joints)
     # body boxes for silhouette renders
     mat_c = _add_material("animmcp_center", (0.75, 0.75, 0.78))
     mat_l = _add_material("animmcp_left", (0.35, 0.55, 0.95))
     mat_r = _add_material("animmcp_right", (0.95, 0.45, 0.35))
-    for part, spec in rig_profile.get("parts", {}).items():
+    for part, spec in ({} if rig_profile.get("mesh_source") else rig_profile.get("parts", {})).items():
         if part not in joints:
             continue
         mesh = bpy.data.meshes.new(part + "_mesh")
         sx, sy, sz = spec["size"]
         bx, by, bz = sx, sz, sy  # rbx size -> blender (x, z, y)
-        verts = [(x * bx / 2, y * by / 2, z * bz / 2)
-                 for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+        verts = [
+            (x * bx / 2, y * by / 2, z * bz / 2) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)
+        ]
         faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6)]
         mesh.from_pydata(verts, [], faces)
         obj = bpy.data.objects.new(part + "_box", mesh)
@@ -159,13 +193,26 @@ def new_scene(rig_profile: dict[str, Any], fps: int) -> dict[str, Any]:
         obj.parent = arm
         obj.parent_type = "BONE"
         obj.parent_bone = part
-        obj.matrix_world = Matrix.Translation(to_bl_v(spec["center"]))
-        obj.data.materials.append(mat_r if "Right" in part else mat_l if "Left" in part else mat_c)
+        part_rest=spec.get('rest_cframe')
+        rest_q=K.quat_from_mat([part_rest[3:6],part_rest[6:9],part_rest[9:12]]) if part_rest else K.IDENTITY
+        obj.matrix_world = Matrix.Translation(to_bl_v(spec["center"])) @ to_bl_q(rest_q).to_matrix().to_4x4()
+        look = rig_profile.get("appearance") or {}
+        atlas = (look.get("atlases") or {}).get(part)
+        colour = (look.get("body_colors") or {}).get(part)
+        if atlas and os.path.isfile(atlas):
+            _dress_box(mesh, part, spec, atlas)
+            obj.data.materials.append(_atlas_material(part, atlas))
+        elif isinstance(colour, (list, tuple)) and len(colour) == 3:
+            scale = 255.0 if max(colour) > 1.0 else 1.0
+            obj.data.materials.append(_add_material("avatar_" + part, tuple(c / scale for c in colour)))
+        else:
+            obj.data.materials.append(mat_r if "Right" in part else mat_l if "Left" in part else mat_c)
 
     # floor, light, camera
     floor_mesh = bpy.data.meshes.new("floor")
-    s = 14
-    floor_mesh.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)])
+    s = 100
+    ground_y=rig_profile.get("ground_y",0)
+    floor_mesh.from_pydata([(-s, -s, ground_y), (s, -s, ground_y), (s, s, ground_y), (-s, s, ground_y)], [], [(0, 1, 2, 3)])
     floor = bpy.data.objects.new("Floor", floor_mesh)
     bpy.context.collection.objects.link(floor)
     floor.data.materials.append(_add_material("animmcp_floor", (0.18, 0.18, 0.2)))
@@ -185,7 +232,9 @@ def new_scene(rig_profile: dict[str, Any], fps: int) -> dict[str, Any]:
     scene.camera = cam
 
     scene.render.engine = "BLENDER_WORKBENCH"
-    scene.display.shading.color_type = "MATERIAL"
+    dressed = bool((rig_profile.get("appearance") or {}).get("atlases"))  # textures; body colours alone are materials
+    # The avatar's own look (body colours, shirt, pants, face) when it was given; else role colours.
+    scene.display.shading.color_type = "TEXTURE" if dressed else "MATERIAL"
     scene.display.shading.light = "STUDIO"
     scene.render.resolution_x = 600
     scene.render.resolution_y = 520
@@ -213,9 +262,22 @@ def _fcurves(obj) -> list:
 
 def solve(program: dict[str, Any]) -> dict[str, Any]:
     prog = Program.from_dict(program)
+    if prog.pose_layers or prog.constraints or prog.world_plants or prog.context:
+        # Direct job callers receive the same layer/contact order as the public
+        # engine. Generic object constraints (including aim) have no equivalent
+        # in the native legacy IK path below; never silently ignore them.
+        from animation_mcp.engine_fallback import FallbackEngine
+        from animation_mcp.schemas import FKKey
+        solver=FallbackEngine();solver.new_scene(G['rig'],prog.fps);solver.solve(prog)
+        solved=solver.bake();root=G['rig']['root_joint']
+        prog.fk_keys=[FKKey(joint=j,frame=f,quat=solved.local_quats[j][f],
+            pos=solved.root_pos[f] if j==root else None,ease='linear',overshoot=0)
+            for j in solved.joints for f in range(solved.frames)]
+        prog.pose_layers=[];prog.constraints=[];prog.ik_tasks=[];prog.locks=[]
+        prog.world_plants=[];prog.context={};prog.polish={}
     G["program"] = prog
     arm = G["arm"]
-    rel_rot, rest_rot = G["rel_rot"], G["rest_rot"]
+    rest_rot = G["rest_rot"]
     scene = bpy.context.scene
     scene.frame_start = 0
     scene.frame_end = prog.frames - 1
@@ -294,12 +356,13 @@ def solve(program: dict[str, Any]) -> dict[str, Any]:
         pb = arm.evaluated_get(dg).pose.bones[joint]
         return from_bl_v(pb.matrix.translation)
 
-    def step_influence(con, pb_owner, start: int, hold_until: int,
-                       ramp_out_to: Optional[int] = None) -> None:
+    def step_influence(
+        con, pb_owner, start: int, hold_until: int, ramp_out_to: Optional[int] = None
+    ) -> None:
         path = pb_owner.path_from_id() + f'.constraints["{con.name}"].influence'
         keys = [(start - 1, 0.0), (start, 1.0), (hold_until, 1.0)]
         if ramp_out_to is not None and ramp_out_to > hold_until:
-            keys.append((ramp_out_to, 0.0))   # smooth IK->FK handoff
+            keys.append((ramp_out_to, 0.0))  # smooth IK->FK handoff
         else:
             keys.append((hold_until + 1, 0.0))
         for fr, val in keys:
@@ -309,8 +372,9 @@ def solve(program: dict[str, Any]) -> dict[str, Any]:
         if fc:
             pts = sorted(fc.keyframe_points, key=lambda p: p.co.x)
             for p in pts:
-                p.interpolation = ("LINEAR" if (ramp_out_to and int(p.co.x) == hold_until)
-                                   else "CONSTANT")
+                p.interpolation = (
+                    "LINEAR" if (ramp_out_to and int(p.co.x) == hold_until) else "CONSTANT"
+                )
 
     # rotation-key map per joint for "hold until pose changes" logic
     rot_keys: dict[str, list] = {}
@@ -373,15 +437,25 @@ def solve(program: dict[str, Any]) -> dict[str, Any]:
             pb_eff = arm.pose.bones[effector]
             con_r = pb_eff.constraints.new("COPY_ROTATION")
             con_r.target = emp_r
-            step_influence(con_r, pb_eff, task.start, min(blend_start, prog.frames - 1),
-                           ramp_out_to=min(e_end, prog.frames - 1))
+            step_influence(
+                con_r,
+                pb_eff,
+                task.start,
+                min(blend_start, prog.frames - 1),
+                ramp_out_to=min(e_end, prog.frames - 1),
+            )
         pb_lower = arm.pose.bones[lower]
         con = pb_lower.constraints.new("IK")
         con.target = emp
         con.chain_count = 2
         con.use_tail = True
-        step_influence(con, pb_lower, task.start, min(blend_start, prog.frames - 1),
-                       ramp_out_to=min(e_end, prog.frames - 1))
+        step_influence(
+            con,
+            pb_lower,
+            task.start,
+            min(blend_start, prog.frames - 1),
+            ramp_out_to=min(e_end, prog.frames - 1),
+        )
 
     # ---- foot locks: static target + yaw-flattened foot
     for lock in prog.locks:
@@ -430,8 +504,13 @@ def solve(program: dict[str, Any]) -> dict[str, Any]:
         con_r.target = emp_r
         step_influence(con_r, pb_foot, lock.start, end)
 
-    return {"engine": "blender", "frames": prog.frames, "fk_keys": len(prog.fk_keys),
-            "ik_tasks": len(prog.ik_tasks), "locks": len(prog.locks)}
+    return {
+        "engine": "blender",
+        "frames": prog.frames,
+        "fk_keys": len(prog.fk_keys),
+        "ik_tasks": len(prog.ik_tasks),
+        "locks": len(prog.locks),
+    }
 
 
 # ----------------------------------------------------------- bake (sample)
@@ -444,13 +523,13 @@ def bake() -> dict[str, Any]:
     joints_info = rig["joints"]
     root_j = rig["root_joint"]
     rest_head = {j: to_bl_v(joints_info[j]["pivot"]) for j in order}
-    tips = {"LeftHand": "LeftHandTip", "RightHand": "RightHandTip",
-            "LeftFoot": "LeftFootTip", "RightFoot": "RightFootTip", "Head": "HeadTip"}
+    from animation_mcp.library import RigProfile
+    landmarks = RigProfile.load(rig).landmarks()
 
     local_quats: dict[str, list] = {j: [] for j in order}
     root_pos: list = []
     world_pos: dict[str, list] = {j: [] for j in order}
-    for t in tips.values():
+    for t in landmarks:
         world_pos[t] = []
 
     rest_rot = G["rest_rot"]
@@ -476,17 +555,70 @@ def bake() -> dict[str, Any]:
             world_pos[j].append([round(c, 5) for c in from_bl_v(M.translation)])
             if j == root_j:
                 root_pos.append([round(c, 5) for c in from_bl_v(M.translation - rest_head[j])])
-        for j, tname in tips.items():
+        for tname, point in landmarks.items():
+            j = point["joint"]
             pb = pose.bones[j]
-            tail = pb.matrix @ Vector((0, pb.bone.length, 0))
+            deformation = pb.matrix.to_quaternion() @ rest_rot[j].inverted()
+            tail = pb.matrix.translation + deformation @ to_bl_v(point["offset"])
             world_pos[tname].append([round(c, 5) for c in from_bl_v(tail)])
 
-    return {"fps": G["fps"], "frames": F, "joints": order, "local_quats": local_quats,
-            "root_pos": root_pos, "world_pos": world_pos, "engine": "blender"}
+    return {
+        "fps": G["fps"],
+        "frames": F,
+        "joints": order,
+        "local_quats": local_quats,
+        "root_pos": root_pos,
+        "world_pos": world_pos,
+        "engine": "blender",
+    }
 
 
 # ----------------------------------------------------------- preview / export
-def preview(out_dir: str, mode: str = "frames", every_n: int = 0, size: int = 600) -> dict[str, Any]:
+def measure_surface_ground(subsamples: int = 2) -> dict[str, Any]:
+    """Measure actual evaluated skin vertices, including inter-frame samples."""
+    if type(subsamples) is not int or not 1 <= subsamples <= 8:
+        raise ValueError('subsamples must be 1..8')
+    prog = G['program']
+    scene = bpy.context.scene
+    names = G.get('source_meshes') or []
+    if not names:
+        raise ValueError('Surface measurement needs a sourced skin; use part bounds for native fixtures')
+    meshes = [bpy.data.objects[n] for n in names]
+    if ((prog.frames-1)*subsamples+1) * sum(len(obj.data.vertices) for obj in meshes) > 40000000:
+        raise ValueError('Ground measurement exceeds 40000000 evaluated vertex timestamps; split into shots or reduce subsamples')
+    previous_frame, previous_subframe = scene.frame_current, scene.frame_subframe
+    samples = []
+    try:
+        for k in range((prog.frames-1)*subsamples+1):
+            frame = k/subsamples
+            scene.frame_set(math.floor(frame), subframe=frame%1)
+            deps = bpy.context.evaluated_depsgraph_get()
+            minimum, point, vertex_count = float('inf'), None, 0
+            for mesh in meshes:
+                evaluated = mesh.evaluated_get(deps)
+                data = evaluated.to_mesh()
+                try:
+                    vertex_count += len(data.vertices)
+                    for v in data.vertices:
+                        p = evaluated.matrix_world @ v.co
+                        if p.z < minimum:
+                            minimum, point = p.z, dict(mesh=mesh.name, vertex=v.index,
+                                                      position=list(from_bl_v(p)))
+                finally:
+                    evaluated.to_mesh_clear()
+            if not math.isfinite(minimum):
+                raise ValueError('The source skin has no evaluated vertices')
+            samples.append(dict(frame=frame, minimum_y=minimum, lowest_point=point))
+        return dict(frames=prog.frames, fps=prog.fps, subsamples=subsamples,
+                    samples=samples, vertex_count=vertex_count, meshes=names,
+                    ground_y=G['rig'].get('ground_y', 0.))
+    finally:
+        scene.frame_set(previous_frame, subframe=previous_subframe)
+
+
+def preview(
+    out_dir: str, mode: str = "frames", every_n: int = 0, size: int = 600
+) -> dict[str, Any]:
     prog: Program = G["program"]
     scene = bpy.context.scene
     os.makedirs(out_dir, exist_ok=True)
@@ -494,6 +626,25 @@ def preview(out_dir: str, mode: str = "frames", every_n: int = 0, size: int = 60
     files: dict[str, Any] = {}
     scene.render.resolution_x = size
     scene.render.resolution_y = int(size * 0.85)
+    # Fit one stable camera to the whole animated body; fixed R15 coordinates
+    # cropped prone, flying, large boss and translated/custom-origin rigs.
+    subjects=[o for o in scene.objects if o.type=="MESH" and o.name!="Floor"]
+    bounds=[]
+    for f in range(F):
+        scene.frame_set(f)
+        dg=bpy.context.evaluated_depsgraph_get()
+        for obj in subjects:
+            evaluated=obj.evaluated_get(dg)
+            bounds.extend(evaluated.matrix_world @ Vector(p) for p in evaluated.bound_box)
+    if bounds:
+        low=Vector([min(p[i] for p in bounds) for i in range(3)])
+        high=Vector([max(p[i] for p in bounds) for i in range(3)])
+        center=(low+high)/2
+        extent=max((high-low).length,1)
+        scene.camera.data.type="ORTHO"
+        scene.camera.data.ortho_scale=extent*1.35
+        bpy.data.objects["CamAim"].location=center
+        scene.camera.location=center+Vector((1,1,.20)).normalized()*extent*2
 
     if mode in ("frames", "both"):
         step = every_n or max(1, F // 12)
@@ -510,15 +661,21 @@ def preview(out_dir: str, mode: str = "frames", every_n: int = 0, size: int = 60
         files["frames"] = rendered
 
     if mode in ("mp4", "both"):
-        scene.render.image_settings.file_format = "FFMPEG"
-        scene.render.ffmpeg.format = "MPEG4"
-        scene.render.ffmpeg.codec = "H264"
-        scene.render.filepath = os.path.join(out_dir, f"{prog.name}.mp4")
-        scene.frame_start = 0
-        scene.frame_end = F - 1
-        bpy.ops.render.render(animation=True)
-        files["mp4"] = scene.render.filepath
-        scene.render.image_settings.file_format = "PNG"
+        from scene_workbench import render_views
+
+        rendered = render_views(
+            os.path.join(out_dir, "playback"),
+            subjects=[o.name for o in scene.objects if o.type == "MESH" and o.name != "Floor"],
+            frames=list(range(F)),
+            views=["three_quarter"],
+            size=size,
+            video=True,
+            fps=prog.fps,
+            forward_axis="positive_y",
+            environment_subjects=["Floor"],
+            camera_elevation=.20,
+        )
+        files["mp4"] = rendered["videos"][0]
     return files
 
 
@@ -528,9 +685,15 @@ def export_fbx(path: str) -> dict[str, Any]:
         o.select_set(o.type in ("ARMATURE", "MESH") and not o.name.startswith("Floor"))
     bpy.context.view_layer.objects.active = G["arm"]
     bpy.ops.export_scene.fbx(
-        filepath=path, use_selection=True, object_types={"ARMATURE", "MESH"},
-        add_leaf_bones=False, bake_anim=True, bake_anim_use_nla_strips=False,
-        bake_anim_use_all_actions=False, bake_anim_simplify_factor=0.0)
+        filepath=path,
+        use_selection=True,
+        object_types={"ARMATURE", "MESH"},
+        add_leaf_bones=False,
+        bake_anim=True,
+        bake_anim_use_nla_strips=False,
+        bake_anim_use_all_actions=False,
+        bake_anim_simplify_factor=0.0,
+    )
     return {"fbx": path}
 
 

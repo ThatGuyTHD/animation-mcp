@@ -1,0 +1,1283 @@
+{
+  "ground_y": 0,
+  "effector_chain": {
+    "right_foot": "leg_r",
+    "left_foot": "leg_l",
+    "right_hand": "arm_r",
+    "left_hand": "arm_l"
+  },
+  "measurement": "Rest reconstructed from both attachment bases; current animation Transform excluded",
+  "anchors": {},
+  "rig_type": "R15",
+  "pose_container": "HumanoidRootPart",
+  "units": "studs",
+  "source": {
+    "place_id": 126793210818305,
+    "origin": [
+      5,
+      3.192427635192871,
+      0,
+      1,
+      2.384187780535285e-07,
+      -9.536705078971863e-07,
+      -2.3841855067985307e-07,
+      1,
+      2.384176411851513e-07,
+      9.536705647406052e-07,
+      -2.3841741381147585e-07,
+      1
+    ],
+    "model_path": "Workspace.AnimMCPQualityLab.R15",
+    "factory": "Players:CreateHumanoidModelFromDescription(HumanoidDescription.new(), Enum.HumanoidRigType.R15)",
+    "canonical_y_shift": 3.192427635192871
+  },
+  "unsupported": [],
+  "name": "r15_native",
+  "root_joint": "LowerTorso",
+  "chains": {
+    "arm_r": {
+      "pole": [
+        0,
+        0,
+        -1
+      ],
+      "effector": "RightHand",
+      "joints": [
+        "RightUpperArm",
+        "RightLowerArm"
+      ],
+      "lengths": [
+        0.921686010441737,
+        0.8068835139274597
+      ]
+    },
+    "arm_l": {
+      "pole": [
+        0,
+        0,
+        -1
+      ],
+      "effector": "LeftHand",
+      "joints": [
+        "LeftUpperArm",
+        "LeftLowerArm"
+      ],
+      "lengths": [
+        0.9213286679583877,
+        0.8069989681243896
+      ]
+    },
+    "leg_r": {
+      "pole": [
+        0,
+        0,
+        -1
+      ],
+      "effector": "RightFoot",
+      "joints": [
+        "RightUpperLeg",
+        "RightLowerLeg"
+      ],
+      "lengths": [
+        0.9205656061976463,
+        1.0098452580105715
+      ]
+    },
+    "leg_l": {
+      "pole": [
+        0,
+        0,
+        -1
+      ],
+      "effector": "LeftFoot",
+      "joints": [
+        "LeftUpperLeg",
+        "LeftLowerLeg"
+      ],
+      "lengths": [
+        0.9207400083542236,
+        1.0096753835697965
+      ]
+    }
+  },
+  "joints": {
+    "LeftLowerArm": {
+      "part1": "LeftLowerArm",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "LeftUpperArm",
+      "leaf_tail": [
+        -0.00047910213470458984,
+        -0.8335804343223572,
+        -7.6588956646666e-20
+      ],
+      "motor": "LeftElbow",
+      "joint_type": "AnimationConstraint",
+      "part0": "LeftUpperArm",
+      "parent_attachment": [
+        0.0004797325236722827,
+        -0.3548935651779175,
+        8.957385944086127e-08,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.LeftLowerArm.LeftElbow",
+      "pivot": [
+        -1.4716577529907227,
+        3.265673816204071,
+        0
+      ],
+      "child_attachment": [
+        0.00047913583694025874,
+        0.27482420206069946,
+        7.6588956646666e-20,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "RightUpperArm": {
+      "part1": "RightUpperArm",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "UpperTorso",
+      "leaf_tail": [
+        0.5005340576171875,
+        -1.0397224426269531,
+        -8.957385944086127e-08
+      ],
+      "motor": "RightShoulder",
+      "joint_type": "AnimationConstraint",
+      "part0": "UpperTorso",
+      "parent_attachment": [
+        0.9716038107872009,
+        0.5975129008293152,
+        1.1968612056989514e-07,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.RightUpperArm.RightShoulder",
+      "pivot": [
+        0.9716038703918457,
+        4.039490699768066,
+        0
+      ],
+      "child_attachment": [
+        -0.5005340576171875,
+        0.4189233183860779,
+        8.957385944086127e-08,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Head": {
+      "part1": "Head",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "UpperTorso",
+      "leaf_tail": [
+        2.340356996347307e-18,
+        1.1668097972869873,
+        0
+      ],
+      "motor": "Neck",
+      "joint_type": "AnimationConstraint",
+      "part0": "UpperTorso",
+      "parent_attachment": [
+        -5.7912103557100636e-08,
+        0.849033772945404,
+        1.1968612056989514e-07,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.Head.Neck",
+      "pivot": [
+        0,
+        4.291011571884155,
+        0
+      ],
+      "child_attachment": [
+        0,
+        -0.5758036375045776,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "RightUpperLeg": {
+      "part1": "RightUpperLeg",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "LowerTorso",
+      "leaf_tail": [
+        0,
+        -1.1528596878051758,
+        6.491500971606001e-05
+      ],
+      "motor": "RightHip",
+      "joint_type": "AnimationConstraint",
+      "part0": "LowerTorso",
+      "parent_attachment": [
+        0.4978529214859009,
+        -0.20024849474430084,
+        -1.9197339497623034e-05,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.RightUpperLeg.RightHip",
+      "pivot": [
+        0.49785304069519043,
+        2.192427635192871,
+        -1.9197339497623034e-05
+      ],
+      "child_attachment": [
+        0,
+        0.47139355540275574,
+        -6.491500971606001e-05,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "RightHand": {
+      "part1": "RightHand",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "RightLowerArm",
+      "leaf_tail": [
+        -3.5762786865234375e-07,
+        -0.2894555330276489,
+        -6.128946949957026e-08
+      ],
+      "motor": "RightWrist",
+      "joint_type": "AnimationConstraint",
+      "part0": "RightLowerArm",
+      "parent_attachment": [
+        1.1933644827877288e-07,
+        -0.5321747660636902,
+        -6.875257658612605e-18,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.RightHand.RightWrist",
+      "pivot": [
+        1.4721373319625854,
+        2.4586747884750366,
+        -6.951846725119196e-18
+      ],
+      "child_attachment": [
+        3.520011659929878e-07,
+        0.13157276809215546,
+        6.128946949957026e-08,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "LowerTorso": {
+      "part1": "LowerTorso",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor": "Root",
+      "joint_type": "AnimationConstraint",
+      "part0": "HumanoidRootPart",
+      "parent_attachment": [
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.LowerTorso.Root",
+      "pivot": [
+        -2.0057740190981832e-18,
+        2.192427635192871,
+        0
+      ],
+      "child_attachment": [
+        -1.1869741456393967e-07,
+        -0.20024849474430084,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "UpperTorso": {
+      "part1": "UpperTorso",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "LowerTorso",
+      "motor": "Waist",
+      "joint_type": "AnimationConstraint",
+      "part0": "LowerTorso",
+      "parent_attachment": [
+        -1.1869741456393967e-07,
+        0.20030122995376587,
+        7.675203401196113e-20,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.UpperTorso.Waist",
+      "pivot": [
+        0,
+        2.5929773449897766,
+        7.675203401196113e-20
+      ],
+      "child_attachment": [
+        -5.7912103557100636e-08,
+        -0.8490004539489746,
+        1.1968612056989514e-07,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "LeftUpperArm": {
+      "part1": "LeftUpperArm",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "UpperTorso",
+      "leaf_tail": [
+        -0.5005336403846741,
+        -1.0397224426269531,
+        -8.957385944086127e-08
+      ],
+      "motor": "LeftShoulder",
+      "joint_type": "AnimationConstraint",
+      "part0": "UpperTorso",
+      "parent_attachment": [
+        -0.9716038703918457,
+        0.5975129008293152,
+        1.1968612056989514e-07,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.LeftUpperArm.LeftShoulder",
+      "pivot": [
+        -0.9716038107872009,
+        4.039490699768066,
+        0
+      ],
+      "child_attachment": [
+        0.5005336999893188,
+        0.4189233183860779,
+        8.957385944086127e-08,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "RightLowerArm": {
+      "part1": "RightLowerArm",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "RightUpperArm",
+      "leaf_tail": [
+        -1.1920928955078125e-07,
+        -0.8334649205207825,
+        -7.6588956646666e-20
+      ],
+      "motor": "RightElbow",
+      "joint_type": "AnimationConstraint",
+      "part0": "RightUpperArm",
+      "parent_attachment": [
+        -5.966822413938644e-07,
+        -0.3550090789794922,
+        8.957385944086127e-08,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.RightLowerArm.RightElbow",
+      "pivot": [
+        1.4721373319625854,
+        3.2655583024024963,
+        0
+      ],
+      "child_attachment": [
+        1.1933644827877288e-07,
+        0.27470871806144714,
+        7.6588956646666e-20,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "LeftHand": {
+      "part1": "LeftHand",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "LeftLowerArm",
+      "leaf_tail": [
+        -0.00047147274017333984,
+        -0.2894555926322937,
+        -6.128946949957026e-08
+      ],
+      "motor": "LeftWrist",
+      "joint_type": "AnimationConstraint",
+      "part0": "LeftLowerArm",
+      "parent_attachment": [
+        0.00047913583694025874,
+        -0.5321747660636902,
+        7.6588956646666e-20,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.LeftHand.LeftWrist",
+      "pivot": [
+        -1.4716577529907227,
+        2.4586748480796814,
+        0
+      ],
+      "child_attachment": [
+        0.0004714469250757247,
+        0.13157276809215546,
+        6.128946949957026e-08,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "RightFoot": {
+      "part1": "RightFoot",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "RightLowerLeg",
+      "leaf_tail": [
+        0,
+        -0.2620120048522949,
+        -0.5006098747253418
+      ],
+      "motor": "RightAnkle",
+      "joint_type": "AnimationConstraint",
+      "part0": "RightLowerLeg",
+      "parent_attachment": [
+        0,
+        -0.5964863896369934,
+        7.419446774292737e-05,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.RightFoot.RightAnkle",
+      "pivot": [
+        0.49785304069519043,
+        0.26201677322387695,
+        7.377185102086514e-05
+      ],
+      "child_attachment": [
+        0,
+        0.10601531714200974,
+        7.652934436919168e-05,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "LeftFoot": {
+      "part1": "LeftFoot",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "LeftLowerLeg",
+      "leaf_tail": [
+        1.7881393432617188e-07,
+        -0.262012243270874,
+        -0.5005316138267517
+      ],
+      "motor": "LeftAnkle",
+      "joint_type": "AnimationConstraint",
+      "part0": "LeftLowerLeg",
+      "parent_attachment": [
+        -1.1835616930966353e-07,
+        -0.5964863896369934,
+        -2.153794639525586e-06,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.LeftFoot.LeftAnkle",
+      "pivot": [
+        -0.49785315990448,
+        0.262012243270874,
+        -2.2552655991603388e-06
+      ],
+      "child_attachment": [
+        -1.8040074678538076e-07,
+        0.10601543635129929,
+        -1.7241147816093871e-06,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "RightLowerLeg": {
+      "part1": "RightLowerLeg",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "RightUpperLeg",
+      "leaf_tail": [
+        0,
+        -1.0636911392211914,
+        -2.4858549295458943e-05
+      ],
+      "motor": "RightKnee",
+      "joint_type": "AnimationConstraint",
+      "part0": "RightUpperLeg",
+      "parent_attachment": [
+        0,
+        -0.4491719603538513,
+        -2.1281741283019073e-05,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.RightLowerLeg.RightKnee",
+      "pivot": [
+        0.49785304069519043,
+        1.2718620300292969,
+        2.443593075440731e-05
+      ],
+      "child_attachment": [
+        0,
+        0.4133589267730713,
+        2.4858549295458943e-05,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "LeftUpperLeg": {
+      "part1": "LeftUpperLeg",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "LowerTorso",
+      "leaf_tail": [
+        -5.960464477539063e-08,
+        -1.1528594493865967,
+        1.5945434483910503e-07
+      ],
+      "motor": "LeftHip",
+      "joint_type": "AnimationConstraint",
+      "part0": "LowerTorso",
+      "parent_attachment": [
+        -0.49785315990448,
+        -0.20024849474430084,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.LeftUpperLeg.LeftHip",
+      "pivot": [
+        -0.49785304069519043,
+        2.192427635192871,
+        0
+      ],
+      "child_attachment": [
+        5.9178084654831764e-08,
+        0.4713934361934662,
+        -1.5945434483910503e-07,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "LeftLowerLeg": {
+      "part1": "LeftLowerLeg",
+      "basis_quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent": "LeftUpperLeg",
+      "leaf_tail": [
+        -2.9802322387695312e-08,
+        -1.0635212659835815,
+        1.564851856983296e-07
+      ],
+      "motor": "LeftKnee",
+      "joint_type": "AnimationConstraint",
+      "part0": "LeftUpperLeg",
+      "parent_attachment": [
+        8.876712342953397e-08,
+        -0.4493465721607208,
+        -4.1741049017218756e-07,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "source_path": "Workspace.AnimMCPQualityLab.R15.LeftLowerLeg.LeftKnee",
+      "pivot": [
+        -0.49785301089286804,
+        1.271687626838684,
+        -2.5795614533308253e-07
+      ],
+      "child_attachment": [
+        2.9589042327415882e-08,
+        0.41318902373313904,
+        -1.564851856983296e-07,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "schema": "animmcp-rig/2",
+  "parts": {
+    "LeftLowerArm": {
+      "can_collide": true,
+      "rest_cframe": [
+        -1.4721368551254272,
+        2.9908496141433716,
+        -7.6588956646666e-20,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        -1.4721368551254272,
+        2.9908496141433716,
+        -7.6588956646666e-20
+      ],
+      "size": [
+        1.0010666847229004,
+        1.1175124645233154,
+        1.0018666982650757
+      ]
+    },
+    "RightUpperArm": {
+      "can_collide": true,
+      "rest_cframe": [
+        1.4721379280090332,
+        3.6205673813819885,
+        -8.957385944086127e-08,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        1.4721379280090332,
+        3.6205673813819885,
+        -8.957385944086127e-08
+      ],
+      "size": [
+        1.0010666847229004,
+        1.24159836769104,
+        1.0018666982650757
+      ]
+    },
+    "Head": {
+      "can_collide": false,
+      "rest_cframe": [
+        1.1549320085206527e-18,
+        4.866815209388733,
+        0,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        1.1549320085206527e-18,
+        4.866815209388733,
+        0
+      ],
+      "size": [
+        1.1589776277542114,
+        1.1820125579833984,
+        1.1606383323669434
+      ]
+    },
+    "RightUpperLeg": {
+      "can_collide": true,
+      "rest_cframe": [
+        0.49785304069519043,
+        1.721034049987793,
+        4.571767203742638e-05,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        0.49785304069519043,
+        1.721034049987793,
+        4.571767203742638e-05
+      ],
+      "size": [
+        0.992843508720398,
+        1.3629319667816162,
+        0.9727016687393188
+      ]
+    },
+    "RightHand": {
+      "can_collide": true,
+      "rest_cframe": [
+        1.4721369743347168,
+        2.32710200548172,
+        -6.128946949957026e-08,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        1.4721369743347168,
+        2.32710200548172,
+        -6.128946949957026e-08
+      ],
+      "size": [
+        0.9842666387557983,
+        0.3157655596733093,
+        1.0282666683197021
+      ]
+    },
+    "LowerTorso": {
+      "can_collide": true,
+      "rest_cframe": [
+        1.1869741456393967e-07,
+        2.3926761150360107,
+        0,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        1.1869741456393967e-07,
+        2.3926761150360107,
+        0
+      ],
+      "size": [
+        1.9914121627807617,
+        0.4006533920764923,
+        1.003999948501587
+      ]
+    },
+    "UpperTorso": {
+      "can_collide": true,
+      "rest_cframe": [
+        5.7912103557100636e-08,
+        3.441977798938751,
+        -1.1968612056989514e-07,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        5.7912103557100636e-08,
+        3.441977798938751,
+        -1.1968612056989514e-07
+      ],
+      "size": [
+        1.9432077407836914,
+        1.6980316638946533,
+        1.003999948501587
+      ]
+    },
+    "LeftUpperArm": {
+      "can_collide": true,
+      "rest_cframe": [
+        -1.472137451171875,
+        3.6205673813819885,
+        -8.957385944086127e-08,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        -1.472137451171875,
+        3.6205673813819885,
+        -8.957385944086127e-08
+      ],
+      "size": [
+        1.0010666847229004,
+        1.24159836769104,
+        1.0018666982650757
+      ]
+    },
+    "RightLowerArm": {
+      "can_collide": true,
+      "rest_cframe": [
+        1.472137212753296,
+        2.990849584341049,
+        -7.6588956646666e-20,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        1.472137212753296,
+        2.990849584341049,
+        -7.6588956646666e-20
+      ],
+      "size": [
+        1.0010666847229004,
+        1.1175124645233154,
+        1.0018666982650757
+      ]
+    },
+    "LeftHand": {
+      "can_collide": true,
+      "rest_cframe": [
+        -1.472129225730896,
+        2.3271020650863647,
+        -6.128946949957026e-08,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        -1.472129225730896,
+        2.3271020650863647,
+        -6.128946949957026e-08
+      ],
+      "size": [
+        0.9842666387557983,
+        0.3157655596733093,
+        1.0282666683197021
+      ]
+    },
+    "RightFoot": {
+      "can_collide": true,
+      "rest_cframe": [
+        0.49785304069519043,
+        0.15600156784057617,
+        -2.757493348326534e-06,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        0.49785304069519043,
+        0.15600156784057617,
+        -2.757493348326534e-06
+      ],
+      "size": [
+        1.0088740587234497,
+        0.3119938373565674,
+        1.0010666847229004
+      ]
+    },
+    "LeftFoot": {
+      "can_collide": true,
+      "rest_cframe": [
+        -0.49785298109054565,
+        0.15599679946899414,
+        -5.311508175509516e-07,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        -0.49785298109054565,
+        0.15599679946899414,
+        -5.311508175509516e-07
+      ],
+      "size": [
+        1.0088740587234497,
+        0.3119938373565674,
+        1.0010666847229004
+      ]
+    },
+    "RightLowerLeg": {
+      "can_collide": true,
+      "rest_cframe": [
+        0.49785304069519043,
+        0.8585031032562256,
+        -4.2261854105163366e-07,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        0.49785304069519043,
+        0.8585031032562256,
+        -4.2261854105163366e-07
+      ],
+      "size": [
+        0.992843508720398,
+        1.3006644248962402,
+        0.9728000164031982
+      ]
+    },
+    "LeftUpperLeg": {
+      "can_collide": true,
+      "rest_cframe": [
+        -0.4978531002998352,
+        1.7210341691970825,
+        1.5945434483910503e-07,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        -0.4978531002998352,
+        1.7210341691970825,
+        1.5945434483910503e-07
+      ],
+      "size": [
+        0.992843508720398,
+        1.3629319667816162,
+        0.9727016687393188
+      ]
+    },
+    "LeftLowerLeg": {
+      "can_collide": true,
+      "rest_cframe": [
+        -0.49785304069519043,
+        0.8584985733032227,
+        -1.0147095963475294e-07,
+        1,
+        2.0057740190981832e-18,
+        0,
+        2.0057740190981832e-18,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "center": [
+        -0.49785304069519043,
+        0.8584985733032227,
+        -1.0147095963475294e-07
+      ],
+      "size": [
+        0.992843508720398,
+        1.3006644248962402,
+        0.9728000164031982
+      ]
+    }
+  },
+  "description": "Measured native Roblox R15 factory rig after play-mode avatar scaling; canonical floor y=0. This stored fixture demonstrates real attachment bases and proportions. Measure the intended live avatar again before runtime use."
+}

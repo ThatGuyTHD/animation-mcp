@@ -1,0 +1,556 @@
+{
+ "source_session": "96a0c99e6af04042aeb2f9c85a2fa060",
+ "source_revision": 14,
+ "plan": {
+  "name": "bench_base_T4",
+  "fps": 60,
+  "rig": "r6_classic",
+  "priority": "Action",
+  "loop": false,
+  "timing_profile": null,
+  "style": {
+   "base": null,
+   "overrides": {}
+  },
+  "beats": [
+   {
+    "id": "relaxed",
+    "role": "custom",
+    "pose": "r6_idle",
+    "fragments": [],
+    "t": 0,
+    "dur": 0,
+    "hold": 0,
+    "ease": "spline",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0,
+       0
+      ],
+      "turn": 0,
+      "lean": 0,
+      "tilt": 0
+     },
+     "head": {
+      "turn": 0,
+      "nod": 0,
+      "tilt": 0
+     },
+     "left_foot": {
+      "at": [
+       -0.5,
+       0,
+       0
+      ]
+     },
+     "right_foot": {
+      "at": [
+       0.5,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "id": "shift_back",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.35,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.22,
+       0,
+       0.12
+      ],
+      "turn": 8,
+      "lean": -9,
+      "tilt": 3
+     },
+     "head": {
+      "turn": -8,
+      "nod": -15,
+      "tilt": -3
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.35,
+       -0.8,
+       -0.65
+      ]
+     },
+     "right_foot": {
+      "at": [
+       0.55,
+       0,
+       0.05
+      ],
+      "turn": 8
+     },
+     "left_foot": {
+      "at": [
+       -0.6,
+       0,
+       -0.35
+      ],
+      "turn": -12
+     }
+    }
+   },
+   {
+    "id": "reach",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.6,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": 0,
+      "lean": -6,
+      "tilt": 3
+     },
+     "head": {
+      "turn": 3,
+      "nod": -12,
+      "tilt": -3
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.15,
+       0.05,
+       -1
+      ],
+      "from": "ground"
+     }
+    }
+   },
+   {
+    "id": "beckon1",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.8,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": 1,
+      "lean": -9,
+      "tilt": 3
+     },
+     "head": {
+      "turn": 3,
+      "nod": -18,
+      "tilt": -3
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.15,
+       0.55,
+       -0.85
+      ],
+      "from": "ground"
+     }
+    }
+   },
+   {
+    "id": "return1",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.97,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": -1,
+      "lean": -4,
+      "tilt": 3
+     },
+     "head": {
+      "turn": 3,
+      "nod": -9,
+      "tilt": -3
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.15,
+       -0.22,
+       -1
+      ],
+      "from": "ground"
+     }
+    }
+   },
+   {
+    "id": "beckon2",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1.15,
+    "dur": 0,
+    "hold": 0.04,
+    "ease": "cubic_in",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": 2,
+      "lean": -14,
+      "tilt": 3
+     },
+     "head": {
+      "turn": 5,
+      "nod": -24,
+      "tilt": -4
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.3,
+       0.95,
+       -0.55
+      ],
+      "from": "ground"
+     }
+    }
+   },
+   {
+    "id": "return2",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1.32,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": 0,
+      "lean": -5,
+      "tilt": 3
+     },
+     "head": {
+      "turn": 3,
+      "nod": -8,
+      "tilt": -3
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.15,
+       0.05,
+       -1
+      ],
+      "from": "ground"
+     }
+    }
+   },
+   {
+    "id": "drop_settle",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1.6,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": 8,
+      "lean": -11,
+      "tilt": 4
+     },
+     "head": {
+      "turn": -7,
+      "nod": -13,
+      "tilt": 15
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.25,
+       -1,
+       0.08
+      ]
+     }
+    }
+   },
+   {
+    "id": "hold_breathe",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 2,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": 10,
+      "lean": -5,
+      "tilt": 2
+     },
+     "head": {
+      "turn": -12,
+      "nod": -17,
+      "tilt": 9
+     },
+     "left_hand": {
+      "direction": [
+       -0.44,
+       -1,
+       0.28
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.2,
+       -1,
+       -0.04
+      ]
+     }
+    }
+   },
+   {
+    "id": "end_hold",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 2.4,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0.09,
+       0.075,
+       0.15
+      ],
+      "turn": 7,
+      "lean": -8,
+      "tilt": 4
+     },
+     "head": {
+      "turn": -5,
+      "nod": -12,
+      "tilt": 14
+     },
+     "left_hand": {
+      "direction": [
+       -0.42,
+       -1,
+       0.3
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.26,
+       -1,
+       0.07
+      ]
+     }
+    }
+   }
+  ],
+  "ik": [],
+  "foot_locks": [],
+  "root_motion": [],
+  "hit_pauses": [],
+  "markers": [
+   {
+    "at_beat": "shift_back",
+    "name": "SFX",
+    "value": "cloth_shift",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "beckon1",
+    "name": "Beckon",
+    "value": "1",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "beckon2",
+    "name": "Beckon",
+    "value": "2",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "beckon2",
+    "name": "SFX",
+    "value": "taunt_voice",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "drop_settle",
+    "name": "TauntEnd",
+    "value": "1",
+    "offset": 0.0
+   }
+  ],
+  "overlays": [],
+  "time_scale": 1.0,
+  "smooth_root": false,
+  "notes": "",
+  "intent": "acting",
+  "export_target": "roblox_game",
+  "objects": {},
+  "constraints": [],
+  "metadata": {},
+  "gameplay_root_keys": [],
+  "baked_hit_pauses": [],
+  "pose_layers": [],
+  "polish": {
+   "overlap": 0.65,
+   "breathing": 0.45,
+   "regions": {
+    "head": 1.5,
+    "arms": 1,
+    "spine": 1
+   }
+  }
+ }
+}

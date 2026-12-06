@@ -1,0 +1,6 @@
+local CuePlayer = require("../roblox/CuePlayer")
+local cases = require("./cue_runtime_cases")
+local serde = require("@lune/serde")
+local report = cases(CuePlayer)
+print(serde.encode("json", report, true))
+assert(report.failed == 0, "Cue runtime regression failures")

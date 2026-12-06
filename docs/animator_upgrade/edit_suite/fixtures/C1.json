@@ -1,0 +1,554 @@
+{
+ "source_session": "e7e61e37fe6e422f99db6e06bfff205e",
+ "source_revision": 24,
+ "plan": {
+  "name": "bench_base_C1",
+  "fps": 60,
+  "rig": "r6_classic",
+  "priority": "Action",
+  "loop": false,
+  "timing_profile": null,
+  "style": {
+   "base": null,
+   "overrides": {}
+  },
+  "beats": [
+   {
+    "id": "stand",
+    "role": "custom",
+    "pose": "r6_idle",
+    "fragments": [],
+    "t": 0,
+    "dur": 0,
+    "hold": 0,
+    "ease": "spline",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0,
+       0
+      ],
+      "turn": 0,
+      "lean": 0,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.5,
+       -6
+      ]
+     },
+     "left_foot": {
+      "at": [
+       -0.5,
+       0,
+       0
+      ]
+     },
+     "right_foot": {
+      "at": [
+       0.5,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "id": "weight",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.1,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "weight onto the left leg, right foot peels forward off the floor, hands start to tense",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       -0.05,
+       0,
+       0
+      ],
+      "turn": -3,
+      "lean": -2,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.5,
+       -6
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.3,
+       -1,
+       -0.25
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.25,
+       -1,
+       -0.15
+      ]
+     },
+     "left_foot": {
+      "planted": true
+     },
+     "right_foot": {
+      "at": [
+       0.9,
+       0.75,
+       -1.5
+      ]
+     }
+    }
+   },
+   {
+    "id": "load",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.26,
+    "dur": 0,
+    "hold": 0.21,
+    "ease": "cubic_out",
+    "tags": [],
+    "note": "claws tense at hips, right leg raised forward-out, weight on left; held still",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       -0.25,
+       0,
+       0
+      ],
+      "turn": -7,
+      "lean": -5,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.5,
+       -6
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.5,
+       -1,
+       -0.4
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.4,
+       -1,
+       -0.12
+      ]
+     },
+     "left_foot": {
+      "planted": true
+     },
+     "right_foot": {
+      "at": [
+       1.65,
+       1,
+       -1.25
+      ]
+     }
+    }
+   },
+   {
+    "id": "stomp",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.55,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_in",
+    "tags": [
+     "effector:right_foot"
+    ],
+    "note": "foot drives down out to the side, legs splay into the wide square stance",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0.25,
+       0
+      ],
+      "turn": 0,
+      "lean": 12,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       3.7,
+       -6
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.6,
+       -1,
+       -0.2
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.55,
+       -1,
+       -0.1
+      ]
+     },
+     "right_foot": {
+      "at": [
+       1.5,
+       0,
+       0
+      ],
+      "turn": 25,
+      "lift": 0
+     },
+     "left_foot": {
+      "at": [
+       -1.5,
+       0,
+       0
+      ],
+      "turn": -25,
+      "lift": 0
+     }
+    }
+   },
+   {
+    "id": "impact_hold",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.84,
+    "dur": 0,
+    "hold": 0,
+    "ease": "spline",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0.25,
+       0
+      ],
+      "turn": 0,
+      "lean": 10,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       3.7,
+       -6
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.6,
+       -1,
+       -0.2
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.55,
+       -1,
+       -0.1
+      ]
+     }
+    }
+   },
+   {
+    "id": "chamber",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 0.9,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_in_out",
+    "tags": [],
+    "note": "right fist pulls back to the hip before rising (anticipation for the guard)",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0.25,
+       0
+      ],
+      "turn": 0,
+      "lean": 6,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4,
+       -6
+      ]
+     },
+     "right_hand": {
+      "direction": [
+       0.3,
+       -1,
+       0.35
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.4,
+       -1,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "id": "guard",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1,
+    "dur": 0,
+    "hold": 0,
+    "ease": "cubic_out",
+    "tags": [],
+    "note": "right fist up in front of the chin; chest square, head still coming level",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0.25,
+       0
+      ],
+      "turn": 0,
+      "lean": 0,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.3,
+       -6
+      ]
+     },
+     "right_hand": {
+      "at": [
+       0.4,
+       4.1,
+       -1.45
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.33,
+       -1,
+       0.08
+      ]
+     }
+    }
+   },
+   {
+    "id": "set",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1.1,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_out",
+    "tags": [],
+    "note": "head settles level, left fist seats at the hip (follow-through after the guard lands)",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0.25,
+       0
+      ],
+      "turn": 0,
+      "lean": 0,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.5,
+       -6
+      ]
+     },
+     "right_hand": {
+      "at": [
+       0.4,
+       4.12,
+       -1.45
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.25,
+       -1,
+       0.15
+      ]
+     }
+    }
+   },
+   {
+    "id": "settle",
+    "role": "custom",
+    "pose": null,
+    "fragments": [],
+    "t": 1.6,
+    "dur": 0,
+    "hold": 0,
+    "ease": "sine_in_out",
+    "tags": [],
+    "note": "",
+    "joints": {},
+    "joint_quaternions": {},
+    "root_offset": null,
+    "body": {
+     "pelvis": {
+      "offset": [
+       0,
+       0.25,
+       0
+      ],
+      "turn": 0,
+      "lean": 1,
+      "tilt": 0
+     },
+     "head": {
+      "look_at": [
+       0,
+       4.45,
+       -6
+      ]
+     },
+     "right_hand": {
+      "at": [
+       0.43,
+       4.05,
+       -1.45
+      ]
+     },
+     "left_hand": {
+      "direction": [
+       -0.27,
+       -1,
+       0.17
+      ]
+     }
+    }
+   }
+  ],
+  "ik": [],
+  "foot_locks": [],
+  "root_motion": [],
+  "hit_pauses": [
+   {
+    "at_beat": "stomp",
+    "frames": 4,
+    "decay": 0.5
+   }
+  ],
+  "markers": [
+   {
+    "at_beat": "stomp",
+    "name": "Hit",
+    "value": "stomp",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "stomp",
+    "name": "VFX",
+    "value": "dust_ring",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "stomp",
+    "name": "SFX",
+    "value": "stomp_impact",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "load",
+    "name": "SFX",
+    "value": "claw_tense",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "guard",
+    "name": "VFX",
+    "value": "compass_needle_sigil",
+    "offset": 0.0
+   },
+   {
+    "at_beat": "stomp",
+    "name": "CameraShake",
+    "value": "0.8",
+    "offset": 0.0
+   }
+  ],
+  "overlays": [],
+  "time_scale": 1.0,
+  "smooth_root": false,
+  "notes": "",
+  "intent": "combat",
+  "export_target": "roblox_game",
+  "objects": {},
+  "constraints": [],
+  "metadata": {},
+  "gameplay_root_keys": [],
+  "baked_hit_pauses": [],
+  "pose_layers": [],
+  "polish": {
+   "overlap": 0.4,
+   "breathing": 0.35
+  }
+ }
+}

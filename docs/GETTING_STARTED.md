@@ -103,17 +103,18 @@ If tools do not show up, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 Paste this into your AI app:
 
 ```text
-Use animation-mcp to create a fast anime 4-hit Roblox M1 combo for an R15 blocky
-rig. Read animmcp://docs/style-bible and animmcp://docs/quality-gates first.
-Solve it, render a contact sheet, critique it, repair mechanical issues if
-needed, and export Roblox files.
+Use animation-mcp to create a fast anime 4-hit Roblox M1 combo for the r15_native
+rig. Read animmcp://docs/quickstart first and author it with body controls.
+Solve it, look at both render_preview images, read the craft notes from
+critique_motion, fix what they point out, and export Roblox files.
 ```
 
-Generated files appear under `exports/<move_name>/`.
+Generated files appear under `exports/<session_id>/r<revision>/<move_name>/`.
 
 ## Step 6: Import into Roblox Studio
 
-1. Install `roblox/AnimMCPImporter.luau` as a local plugin.
+1. Insert `roblox/AnimMCPImporter.rbxmx`, select its Script and save it as a local
+   plugin. Keep the packaged child `AnimationIO` ModuleScript with it.
 2. In Studio, enable Game Settings > Security > Allow HTTP Requests.
 3. Ask the AI to call `export_for_roblox(serve=true)`.
 4. In the plugin, use **Import Animation**.

@@ -2,7 +2,7 @@
 
 How combat animation should *feel* in this system, and which knobs produce which feeling.
 You (the AI) control feel through: strike selection, timing profile, style sliders, fragments,
-arcs, holds, and hit pauses. You never control it through bone angles.
+arcs, holds, and hit pauses. These combat style suggestions are optional. Direct joint pose authoring is available for any performance.
 
 ## The one rule
 

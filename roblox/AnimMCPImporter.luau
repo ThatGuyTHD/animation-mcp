@@ -1,8 +1,8 @@
 --!strict
 -- AnimMCP Importer - Roblox Studio companion plugin for animation-mcp.
 --
--- Install: save this file as a local plugin (Plugins folder or right-click in
--- Studio: Save as Local Plugin). Requires "Allow HTTP Requests" in Game
+-- Install: run python scripts/build_studio_plugin.py and install its .rbxmx
+-- local plugin package (includes native IO and cosmetic cue runtime). Requires HTTP in Game
 -- Settings > Security while the animation-mcp export server is running
 -- (export_for_roblox starts it on http://127.0.0.1:8973).
 --
@@ -18,6 +18,7 @@
 --                        animmcp rig-profile JSON (paste into assets/rigs/) so
 --                        exports match scaled/custom avatars exactly.
 
+local IO = require(script:WaitForChild("AnimationIO"))
 local HttpService = game:GetService("HttpService")
 local ServerStorage = game:GetService("ServerStorage")
 local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
@@ -27,7 +28,7 @@ local toolbar = plugin:CreateToolbar("AnimMCP")
 local toggleButton = toolbar:CreateButton("AnimMCP Importer",
 	"Import animation-mcp exports as KeyframeSequences with markers", "rbxassetid://413367266")
 
-local widgetInfo = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, false, 330, 250, 300, 220)
+local widgetInfo = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, false, 360, 340, 300, 300)
 local widget = plugin:CreateDockWidgetPluginGui("AnimMCPImporter", widgetInfo)
 widget.Title = "AnimMCP Importer"
 
@@ -123,113 +124,17 @@ local function importAnimation()
 		error("unexpected format: " .. tostring(data.format))
 	end
 
-	local kfs = Instance.new("KeyframeSequence")
-	kfs.Name = data.name
-	kfs.Loop = data.loop == true
-	kfs.Priority = (Enum.AnimationPriority :: any)[data.priority] or Enum.AnimationPriority.Action
-
-	local hierarchy: { [string]: string? } = data.hierarchy
-	local joints: { string } = data.joints
-
-	-- collect every keyed time (plus marker times that need their own keyframe)
-	local timesSet: { [number]: boolean } = {}
-	for _, joint in ipairs(joints) do
-		for _, k in ipairs(data.keys[joint] or {}) do
-			timesSet[k.t] = true
-		end
-	end
-	for _, m in ipairs(data.markers or {}) do
-		timesSet[m.t] = true
-	end
-	local times: { number } = {}
-	for t in pairs(timesSet) do
-		table.insert(times, t)
-	end
-	table.sort(times)
-
-	-- per-joint key lookup by time
-	local keyAt: { [string]: { [number]: any } } = {}
-	for _, joint in ipairs(joints) do
-		keyAt[joint] = {}
-		for _, k in ipairs(data.keys[joint] or {}) do
-			keyAt[joint][k.t] = k
-		end
-	end
-
-	local totalPoses = 0
-	for _, t in ipairs(times) do
-		local kf = Instance.new("Keyframe")
-		kf.Time = t
-		kf.Parent = kfs
-
-		-- nested Pose tree; ancestors materialize with Weight 0 when not keyed
-		local poseCache: { [string]: Pose } = {}
-		local function getPose(partName: string): Pose
-			local cached = poseCache[partName]
-			if cached then
-				return cached
-			end
-			local pose = Instance.new("Pose")
-			pose.Name = partName
-			pose.Weight = 0
-			pose.EasingStyle = Enum.PoseEasingStyle.Linear
-			local parentName = hierarchy[partName]
-			if parentName then
-				pose.Parent = getPose(parentName)
-			else
-				-- root joint's Pose nests under HumanoidRootPart
-				local hrp = poseCache["HumanoidRootPart"]
-				if not hrp then
-					hrp = Instance.new("Pose")
-					hrp.Name = "HumanoidRootPart"
-					hrp.Weight = 0
-					hrp.Parent = kf
-					poseCache["HumanoidRootPart"] = hrp
-				end
-				pose.Parent = hrp
-			end
-			poseCache[partName] = pose
-			return pose
-		end
-
-		for _, joint in ipairs(joints) do
-			local k = keyAt[joint][t]
-			if k then
-				local pose = getPose(joint)
-				local p = k.p or { 0, 0, 0 }
-				pose.CFrame = CFrame.new(p[1], p[2], p[3], k.q[1], k.q[2], k.q[3], k.q[4])
-				pose.Weight = 1
-				totalPoses += 1
-			end
-		end
-	end
-
-	-- markers ride the keyframe at their time (created above if needed)
-	local kfByTime: { [number]: Keyframe } = {}
-	for _, kf in ipairs(kfs:GetChildren()) do
-		if kf:IsA("Keyframe") then
-			kfByTime[kf.Time] = kf
-		end
-	end
-	local markerCount = 0
-	for _, m in ipairs(data.markers or {}) do
-		local kf = kfByTime[m.t]
-		if kf then
-			local marker = Instance.new("KeyframeMarker")
-			marker.Name = m.name
-			marker.Value = tostring(m.value or "")
-			marker.Parent = kf
-			markerCount += 1
-			if m.name == "End" then
-				kf.Name = "End"
-			end
-		end
+	local kfs = IO.buildSequence(data)
+	local times = kfs:GetKeyframes()
+	local totalPoses, markerCount = 0, 0
+	for _, instance in ipairs(kfs:GetDescendants()) do
+		if instance:IsA("Pose") then totalPoses += 1 end
+		if instance:IsA("KeyframeMarker") then markerCount += 1 end
 	end
 
 	local folder = storageFolder()
-	local old = folder:FindFirstChild(kfs.Name)
-	if old then
-		old:Destroy()
+	if folder:FindFirstChild(kfs.Name) then
+		kfs.Name ..= "_" .. HttpService:GenerateGUID(false):sub(1,8)
 	end
 	kfs.Parent = folder
 	lastSequence = kfs
@@ -271,77 +176,44 @@ local function buildCombatConfig()
 	local cfg = fetchJson(url)
 	local module = Instance.new("ModuleScript")
 	module.Name = (cfg.move or "Move") .. "_CombatConfig"
-	module.Source = "-- Generated by AnimMCP from " .. url ..
-		"\n-- Times are seconds from animation start. See markers for event sync.\nreturn game:GetService(\"HttpService\"):JSONDecode([===[\n"
-		.. HttpService:JSONEncode(cfg) .. "\n]===])\n"
+	module.Source = IO.jsonModuleSource(cfg)
 	module.Parent = storageFolder()
 	Selection:Set({ module })
 	say("CombatConfig module built: ServerStorage/AnimMCP/" .. module.Name ..
 		". For a static-table version use the exported CombatConfig.luau file.")
 end
 
--- ------------------------------------------------------------------ rig profile export
-local function round3(x: number): number
-	return math.floor(x * 1000 + 0.5) / 1000
+local function buildCueRuntime()
+	local timeline = fetchJson(urlBox.Text:gsub("anim%.json$", "cues.json"))
+	assert(timeline.schema == "animmcp-cues/1", "Unsupported cue timeline")
+	local folder = Instance.new("Folder")
+	folder.Name = (lastSequence and lastSequence.Name or "Animation") .. "_CueRuntime"
+	local ok, err = pcall(function()
+		for _, name in ipairs({"CuePlayer", "CueBindingsExample"}) do
+			local source = script:FindFirstChild(name)
+			assert(source and source:IsA("ModuleScript"), "Reinstall the packaged plugin with cue modules")
+			source:Clone().Parent = folder
+		end
+		local module = Instance.new("ModuleScript")
+		module.Name = "CueTimeline"
+		module.Source = IO.jsonModuleSource(timeline)
+		module.Parent = folder
+		if storageFolder():FindFirstChild(folder.Name) then folder.Name ..= "_" .. HttpService:GenerateGUID(false):sub(1,8) end
+		folder.Parent = storageFolder()
+	end)
+	if not ok then folder:Destroy(); error(err) end
+	Selection:Set({folder})
+	say("Cue modules created in ServerStorage/AnimMCP/" .. folder.Name ..
+		". Supply effect assets and bindings; use one shared CuePlayer for the experience. No playback has started.")
 end
 
+-- ------------------------------------------------------------------ rig profile export
 local function exportRigProfile()
 	local model = Selection:Get()[1]
 	if not model or not model:IsA("Model") then
-		error("select an R15 rig Model in the Explorer first")
+		error("select an R6, R15 or custom rig Model in the Explorer first")
 	end
-	local hrp = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not hrp then
-		error("selected model has no HumanoidRootPart")
-	end
-	local hrpCF = hrp.CFrame
-
-	-- ground = bottom of the lowest foot
-	local groundY = math.huge
-	for _, name in ipairs({ "LeftFoot", "RightFoot" }) do
-		local foot = model:FindFirstChild(name) :: BasePart?
-		if foot then
-			groundY = math.min(groundY, (hrpCF:PointToObjectSpace(foot.Position)).Y - foot.Size.Y / 2)
-		end
-	end
-	if groundY == math.huge then
-		groundY = 0
-	end
-
-	local joints: { [string]: any } = {}
-	local parts: { [string]: any } = {}
-	for _, desc in ipairs(model:GetDescendants()) do
-		if desc:IsA("Motor6D") and desc.Part1 then
-			local pivotWorld = (desc.Part0.CFrame * desc.C0).Position
-			local localPivot = hrpCF:PointToObjectSpace(pivotWorld)
-			local parentName: string? = desc.Part0.Name
-			if parentName == "HumanoidRootPart" then
-				parentName = nil
-			end
-			joints[desc.Part1.Name] = {
-				parent = parentName,
-				pivot = { round3(localPivot.X), round3(localPivot.Y - groundY), round3(localPivot.Z) },
-				motor = desc.Name,
-			}
-			local center = hrpCF:PointToObjectSpace(desc.Part1.Position)
-			parts[desc.Part1.Name] = {
-				size = { round3(desc.Part1.Size.X), round3(desc.Part1.Size.Y), round3(desc.Part1.Size.Z) },
-				center = { round3(center.X), round3(center.Y - groundY), round3(center.Z) },
-			}
-		end
-	end
-
-	local profile = {
-		name = model.Name:lower():gsub("%W", "_") .. "_measured",
-		description = "Measured by AnimMCP plugin from rig '" .. model.Name ..
-			"'. Merge chains/anchors/limits from r15_blocky.json, then save under assets/rigs/.",
-		units = "studs",
-		ground_y = 0,
-		facing = { 0, 0, -1 },
-		root_joint = "LowerTorso",
-		joints = joints,
-		parts = parts,
-	}
+	local profile = IO.inspectRig(model, model.Name:lower():gsub("%W", "_") .. "_measured")
 	local json = HttpService:JSONEncode(profile)
 	local holder = Instance.new("StringValue")
 	holder.Name = profile.name .. "_profile_json"
@@ -351,13 +223,14 @@ local function exportRigProfile()
 	print("[AnimMCP] rig profile JSON (also stored in ServerStorage/AnimMCP/" .. holder.Name .. "):")
 	print(json)
 	say("Rig profile measured -> Output window + StringValue. Paste into assets/rigs/<name>.json " ..
-		"and merge the chains/anchors/limits sections from r15_blocky.json.")
+		"or pass it as rig_profile to create_rig_session. Measured chains and joint bases are included.")
 end
 
 makeButton("Import Animation", 2, importAnimation)
 makeButton("Register Temp Id (playtest)", 3, registerTempId)
 makeButton("Build CombatConfig Module", 4, buildCombatConfig)
-makeButton("Export Rig Profile (select rig)", 5, exportRigProfile)
+makeButton("Build Cosmetic Cue Modules", 5, buildCueRuntime)
+makeButton("Export Rig Profile (select rig)", 6, exportRigProfile)
 
 toggleButton.Click:Connect(function()
 	widget.Enabled = not widget.Enabled

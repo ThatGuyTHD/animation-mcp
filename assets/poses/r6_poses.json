@@ -1,0 +1,1131 @@
+{
+  "format": "animmcp-poses/1",
+  "description": "R6 key poses written as body controls for straight (rigid) limbs, the way R6 animators fake bends: a punch brings the straight arm to shoulder height and turns the torso 30-45 degrees into it; a guard angles both arms forward and down; a fist chambered at the hip points the arm down and back beside it (it reads the same from every angle); a low stance spreads the legs front to back (one forward, one back, the body lowered) instead of bending knees. Strike arms aim in ground axes (straight at the target whatever the torso turn); guards and chambers use chest axes so they turn with the body. Stance poses place the feet; strike poses leave them planted where they stand. Names ending _l/_r mirror automatically. 'replaces' lists the R15 library poses each one stands in for on R6.",
+  "poses": {
+    "r6_idle": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "idle",
+        "stance",
+        "neutral"
+      ],
+      "desc": "R6 relaxed stand: feet under the hips, arms hanging as at rest with a hair forward, head level. The ready/settle pose of non-combat clips. (An R6 arm's pivot-to-tip line is 18 degrees off its block, so 'straight down' would flare the arm out; this is the rest hang.)",
+      "replaces": [
+        "idle_neutral",
+        "idle_weight_shift"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 0,
+          "lean": 2,
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        "right_foot": {
+          "at": [
+            0.5,
+            0,
+            0.02
+          ]
+        },
+        "left_foot": {
+          "at": [
+            -0.5,
+            0,
+            -0.02
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            0.3,
+            -0.95,
+            -0.06
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.3,
+            -0.95,
+            -0.04
+          ]
+        },
+        "head": {
+          "turn": 0,
+          "nod": 2
+        }
+      }
+    },
+    "r6_fight_stance": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "combat",
+        "stance",
+        "idle",
+        "guard"
+      ],
+      "desc": "R6 orthodox fighting stance: left foot forward, torso bladed 20 degrees right, both straight arms angled forward and down into a guard (lead hand higher and further out), eyes on the target. Straight legs in a staggered stance stand on their blocks' corners, so the body sits 0.12 studs above the square stance.",
+      "replaces": [
+        "idle_combat"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 20,
+          "lean": 3,
+          "offset": [
+            0,
+            0.12,
+            0
+          ]
+        },
+        "left_foot": {
+          "at": [
+            -0.6,
+            0,
+            -0.65
+          ]
+        },
+        "right_foot": {
+          "at": [
+            0.65,
+            0,
+            0.5
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.18,
+            -0.35,
+            -0.92
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            -0.22,
+            -0.55,
+            -0.8
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.3,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_guard": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "combat",
+        "guard",
+        "recover"
+      ],
+      "desc": "R6 guard after a strike: both arms angled forward and down toward the centre line, the lead (left) fist higher and further out than the rear one (two arms placed as mirror images read stiff), torso back to a 15 degree blade, head down a little behind the hands.",
+      "replaces": [
+        "recover_guard"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 15,
+          "lean": 8
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.25,
+            -0.95
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            -0.3,
+            -0.55,
+            -0.78
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.0,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_block_high": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "combat",
+        "block",
+        "guard",
+        "defense"
+      ],
+      "desc": "R6 high block: both straight arms raised forward and crossed in front of the face (an X), torso square and leaning back 8 degrees, chin tucked.",
+      "replaces": [
+        "block_high"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 0,
+          "lean": -8
+        },
+        "right_hand": {
+          "direction": [
+            -0.5,
+            0.42,
+            -0.76
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.46,
+            0.36,
+            -0.81
+          ]
+        },
+        "head": {
+          "nod": 12
+        }
+      }
+    },
+    "r6_hip_chamber_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "combat",
+        "windup",
+        "chamber",
+        "punch"
+      ],
+      "desc": "R6 fist chambered at the right hip: the straight arm points down and back beside the hip, torso turned 30 degrees right to load. Reads the same from every camera angle. Strikes from here swing over the top (the hand never drops past the hip).",
+      "body": {
+        "pelvis": {
+          "turn": 30,
+          "lean": 4
+        },
+        "right_hand": {
+          "direction": [
+            0.15,
+            -0.82,
+            0.55
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.4,
+            -0.9
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.2,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_jab_windup_l": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "windup",
+        "jab"
+      ],
+      "desc": "R6 jab load: the lead (left) arm dips forward and down, torso coils 8 degrees further right, body sinks a hair. A small tell for a fast strike.",
+      "replaces": [
+        "jab_windup_l"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 28,
+          "lean": 8
+        },
+        "left_hand": {
+          "direction": [
+            0.1,
+            -0.62,
+            -0.78
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            -0.25,
+            -0.5,
+            -0.83
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.2,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_jab_extend_l": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "extend",
+        "jab"
+      ],
+      "desc": "R6 jab: the lead arm straight out at shoulder height aimed at the target, torso turned 35 degrees right so the left shoulder drives forward, rear arm guarding forward and down.",
+      "replaces": [
+        "jab_extend_l"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 35,
+          "lean": 10
+        },
+        "left_hand": {
+          "direction": [
+            0.12,
+            -0.05,
+            -1
+          ],
+          "from": "ground"
+        },
+        "right_hand": {
+          "direction": [
+            -0.3,
+            -0.45,
+            -0.84
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.2,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_cross_windup_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "windup",
+        "cross",
+        "power"
+      ],
+      "desc": "R6 cross load: torso turned 35 degrees right, the rear (right) arm drawn back low and a little out beside the ribs (a straight arm pulled level behind reads as a T-pose from the side), lead arm forward and down guarding. The strike sweeps around the outside, never under.",
+      "replaces": [
+        "cross_windup_r"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 35,
+          "lean": 4
+        },
+        "right_hand": {
+          "direction": [
+            0.4,
+            -0.55,
+            0.73
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.22,
+            -0.4,
+            -0.89
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.2,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_cross_extend_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "extend",
+        "cross",
+        "power"
+      ],
+      "desc": "R6 cross: the rear arm straight at shoulder height aimed at the target, torso turned 40 degrees left so the right shoulder drives through, leaning 12 degrees in; lead arm pulled in forward and down.",
+      "replaces": [
+        "cross_extend_r"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": -40,
+          "lean": 12
+        },
+        "right_hand": {
+          "direction": [
+            -0.08,
+            -0.04,
+            -1
+          ],
+          "from": "ground"
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.6,
+            -0.78
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.2,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_hook_windup_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "windup",
+        "hook"
+      ],
+      "desc": "R6 hook load: torso turned 32 degrees right, the right arm out to the side and a little back at shoulder height (the straight arm stands in for the bent hook), lead arm guarding.",
+      "replaces": [
+        "hook_windup_r"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 32,
+          "lean": 6
+        },
+        "right_hand": {
+          "direction": [
+            0.92,
+            -0.12,
+            0.38
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.22,
+            -0.4,
+            -0.89
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.2,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_hook_extend_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "extend",
+        "hook"
+      ],
+      "desc": "R6 hook: a horizontal sweep that ends with the straight right arm across the front at head height, torso whipped 45 degrees left.",
+      "replaces": [
+        "hook_extend_r"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": -45,
+          "lean": 8
+        },
+        "right_hand": {
+          "direction": [
+            -0.42,
+            0.05,
+            -0.91
+          ],
+          "from": "ground"
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.6,
+            -0.78
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.3,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_uppercut_windup_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "windup",
+        "uppercut",
+        "low"
+      ],
+      "desc": "R6 uppercut load: body dropped into a front-to-back split (straight legs get low by spreading), torso turned 25 degrees right and bowed 14 degrees, right arm low and back beside the hip.",
+      "replaces": [
+        "uppercut_windup_r"
+      ],
+      "body": {
+        "pelvis": {
+          "offset": [
+            0,
+            -0.12,
+            -0.22
+          ],
+          "turn": 25,
+          "lean": 14
+        },
+        "right_hand": {
+          "direction": [
+            0.2,
+            -0.85,
+            0.48
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.45,
+            -0.87
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.0,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_uppercut_extend_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "punch",
+        "extend",
+        "uppercut",
+        "rising"
+      ],
+      "desc": "R6 uppercut: the body rises out of the split, torso turns 30 degrees left and leans back, the straight right arm scoops up in front (path under) to point up and forward through the target's chin, the fist ahead of the face rather than beside it (straight up beside the head reads as a salute).",
+      "replaces": [
+        "uppercut_extend_r"
+      ],
+      "body": {
+        "pelvis": {
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "turn": -30,
+          "lean": -10
+        },
+        "right_hand": {
+          "direction": [
+            -0.1,
+            0.75,
+            -0.65
+          ],
+          "from": "ground",
+          "path": "under"
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.6,
+            -0.78
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            6,
+            -6
+          ]
+        }
+      }
+    },
+    "r6_front_kick_chamber_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "kick",
+        "windup",
+        "chamber"
+      ],
+      "desc": "R6 front-kick chamber: the straight right leg swings forward and up off the floor (the foot leads, there is no knee to fold), torso leaning back 12 degrees, arms out for balance.",
+      "replaces": [
+        "front_kick_chamber_r"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 0,
+          "lean": -12
+        },
+        "right_foot": {
+          "direction": [
+            0.05,
+            -0.75,
+            -0.66
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.55,
+            -0.45,
+            -0.7
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            0.6,
+            -0.5,
+            0.62
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            4.0,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_front_kick_extend_r": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "kick",
+        "extend"
+      ],
+      "desc": "R6 front kick: the straight right leg out at gut height, torso leaning back 22 degrees as the counterweight, arms thrown back for balance.",
+      "replaces": [
+        "front_kick_extend_r"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 0,
+          "lean": -22
+        },
+        "right_foot": {
+          "direction": [
+            0.05,
+            -0.2,
+            -0.98
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.6,
+            -0.4,
+            -0.7
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            0.55,
+            -0.55,
+            0.63
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            3.2,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_overhead_smash_windup": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "smash",
+        "windup",
+        "two_hand",
+        "heavy"
+      ],
+      "desc": "R6 two-hand smash load: both straight arms raised forward and up, a little outward (an R6 arm raised straight overhead turns its block in over the head), torso arched back 14 degrees, weight sitting back.",
+      "replaces": [
+        "overhead_smash_windup"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 0,
+          "lean": -14
+        },
+        "right_hand": {
+          "direction": [
+            0.6,
+            0.77,
+            -0.64
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.66,
+            0.68,
+            -0.72
+          ]
+        },
+        "head": {
+          "nod": -12
+        }
+      }
+    },
+    "r6_overhead_smash_end": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "smash",
+        "extend",
+        "two_hand",
+        "heavy"
+      ],
+      "desc": "R6 two-hand smash: both arms driven forward and down to below chest height, torso bowed 28 degrees, body dropped into a front-to-back split.",
+      "replaces": [
+        "overhead_smash_end"
+      ],
+      "body": {
+        "pelvis": {
+          "offset": [
+            0,
+            -0.24,
+            -0.38
+          ],
+          "turn": 0,
+          "lean": 28
+        },
+        "right_hand": {
+          "direction": [
+            -0.12,
+            -0.45,
+            -0.88
+          ],
+          "from": "ground"
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.36,
+            -0.91
+          ],
+          "from": "ground"
+        },
+        "head": {
+          "look_at": [
+            0,
+            1.5,
+            -6
+          ]
+        }
+      }
+    },
+    "r6_lunge_l": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "stance",
+        "lunge",
+        "low"
+      ],
+      "desc": "R6 deep lunge, left leg forward: the legs split front to back with the body lowered between them, torso leaning in 15 degrees. Straight legs get low by spreading, never by bending.",
+      "replaces": [
+        "crouch_idle"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": 10,
+          "lean": 15,
+          "offset": [
+            0.08,
+            -0.14,
+            -0.25
+          ]
+        },
+        "left_foot": {
+          "at": [
+            -0.55,
+            0,
+            -1.45
+          ]
+        },
+        "right_foot": {
+          "at": [
+            0.55,
+            0,
+            1.35
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.15,
+            -0.5,
+            -0.85
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            0.1,
+            -0.85,
+            0.5
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            3.5,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_dash_lean": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "movement",
+        "dash",
+        "lean"
+      ],
+      "desc": "R6 dash: torso pitched 30 degrees forward, both straight arms swept back and out, legs split front to back mid-stride.",
+      "replaces": [
+        "dash_lean"
+      ],
+      "body": {
+        "pelvis": {
+          "lean": 30,
+          "offset": [
+            0.15,
+            -0.22,
+            -0.44
+          ]
+        },
+        "left_foot": {
+          "at": [
+            -0.5,
+            0,
+            -1.2
+          ]
+        },
+        "right_foot": {
+          "at": [
+            0.5,
+            0,
+            1.1
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            0.45,
+            -0.4,
+            0.8
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.5,
+            -0.22,
+            0.84
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            3.5,
+            -10
+          ]
+        }
+      }
+    },
+    "r6_jump_tuck": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "air",
+        "jump",
+        "tuck"
+      ],
+      "desc": "R6 airborne tuck: both straight legs swung forward (no knees to fold), arms up and forward, torso bowed 10 degrees. Lift the body with root motion or pelvis.offset.",
+      "replaces": [
+        "jump_tuck"
+      ],
+      "body": {
+        "pelvis": {
+          "lean": 10
+        },
+        "feet": "free",
+        "right_foot": {
+          "direction": [
+            0.05,
+            -0.45,
+            -0.89
+          ]
+        },
+        "left_foot": {
+          "direction": [
+            -0.05,
+            -0.62,
+            -0.78
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            0.3,
+            0.42,
+            -0.86
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.42,
+            0.2,
+            -0.88
+          ]
+        }
+      }
+    },
+    "r6_land_crouch": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "land",
+        "impact",
+        "low"
+      ],
+      "desc": "R6 landing: feet split front to back and the body dropped between them, torso bowed 20 degrees, arms forward and down absorbing the fall.",
+      "replaces": [
+        "land_crouch"
+      ],
+      "body": {
+        "pelvis": {
+          "lean": 20,
+          "offset": [
+            0.1,
+            -0.17,
+            -0.35
+          ]
+        },
+        "left_foot": {
+          "at": [
+            -0.6,
+            0,
+            -1.35
+          ]
+        },
+        "right_foot": {
+          "at": [
+            0.6,
+            0,
+            1.25
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            0.35,
+            -0.75,
+            -0.56
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.45,
+            -0.58,
+            -0.68
+          ]
+        },
+        "head": {
+          "look_at": [
+            0,
+            2.5,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_flinch": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "hurt",
+        "flinch",
+        "reaction"
+      ],
+      "desc": "R6 light flinch: torso snapped back 14 degrees and twisted 12 degrees, head thrown up, both straight arms flung forward and out.",
+      "replaces": [
+        "flinch_light"
+      ],
+      "body": {
+        "pelvis": {
+          "turn": -12,
+          "lean": -14,
+          "tilt": 4
+        },
+        "right_hand": {
+          "direction": [
+            0.55,
+            -0.35,
+            -0.76
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            -0.5,
+            -0.5,
+            -0.71
+          ]
+        },
+        "head": {
+          "nod": -18,
+          "turn": 10
+        }
+      }
+    },
+    "r6_dodge_l": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "evade",
+        "dodge",
+        "movement"
+      ],
+      "desc": "R6 side dodge to the left: the body slips 0.7 studs left over a planted left foot, the right leg angled out behind the shift, arms up guarding the face side, eyes back on the attacker. (A big torso tilt puts the R6 hips at different heights and lifts a foot, so the shift does the work.)",
+      "replaces": [
+        "dodge_left"
+      ],
+      "body": {
+        "pelvis": {
+          "offset": [
+            -0.7,
+            0,
+            0
+          ],
+          "tilt": -3,
+          "turn": -10
+        },
+        "left_foot": {
+          "at": [
+            -0.9,
+            0,
+            0.1
+          ]
+        },
+        "right_foot": {
+          "at": [
+            0.3,
+            0,
+            0.15
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            -0.3,
+            -0.3,
+            -0.9
+          ]
+        },
+        "left_hand": {
+          "direction": [
+            0.25,
+            -0.2,
+            -0.95
+          ]
+        },
+        "head": {
+          "look_at": [
+            2,
+            4,
+            -8
+          ]
+        }
+      }
+    },
+    "r6_aerial_spike_end": {
+      "rig": "R6",
+      "tags": [
+        "r6",
+        "air",
+        "spike",
+        "extend",
+        "two_hand"
+      ],
+      "desc": "R6 aerial spike: both straight arms driven down and forward, torso bowed 35 degrees, legs swung back for counterweight. Pair with root motion for the drop.",
+      "replaces": [
+        "aerial_spike_end"
+      ],
+      "body": {
+        "pelvis": {
+          "lean": 35
+        },
+        "feet": "free",
+        "right_foot": {
+          "direction": [
+            0.05,
+            -0.7,
+            0.71
+          ]
+        },
+        "left_foot": {
+          "direction": [
+            -0.05,
+            -0.85,
+            0.52
+          ]
+        },
+        "right_hand": {
+          "direction": [
+            -0.12,
+            -0.6,
+            -0.79
+          ],
+          "from": "ground"
+        },
+        "left_hand": {
+          "direction": [
+            0.2,
+            -0.45,
+            -0.87
+          ],
+          "from": "ground"
+        },
+        "head": {
+          "look_at": [
+            0,
+            0,
+            -6
+          ]
+        }
+      }
+    }
+  }
+}

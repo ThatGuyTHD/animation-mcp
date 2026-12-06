@@ -30,6 +30,7 @@ def main() -> None:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
     import bpy_ops  # noqa: E402  (lives next to this file)
+    from surface_regions import measure_surface_regions
 
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -43,6 +44,8 @@ def main() -> None:
         "solve": bpy_ops.solve,
         "bake": bpy_ops.bake,
         "preview": bpy_ops.preview,
+        "measure_surface_ground": bpy_ops.measure_surface_ground,
+        "measure_surface_regions": measure_surface_regions,
         "export_fbx": bpy_ops.export_fbx,
         "save_blend": bpy_ops.save_blend,
     }

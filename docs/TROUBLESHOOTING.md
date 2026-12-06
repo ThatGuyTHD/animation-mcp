@@ -114,7 +114,8 @@ Check:
 - The AI called `export_for_roblox(serve=true)`.
 - The returned URL starts with `http://127.0.0.1:`.
 - You can open the returned `latest` URL in a browser.
-- The Studio plugin is installed from `roblox/AnimMCPImporter.luau`.
+- The Studio plugin is installed from `roblox/AnimMCPImporter.rbxmx`, including
+  its child `AnimationIO` ModuleScript. A lone copied UI script is incomplete.
 
 ## Full pipeline check
 

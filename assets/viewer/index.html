@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header class="bar">
+  <div class="title">
+    <h1 id="scene-name">Scene</h1>
+    <span id="scene-source" class="muted"></span>
+  </div>
+  <div class="camera-pick">
+    <label for="camera">Camera</label>
+    <select id="camera"></select>
+    <button id="orbit-reset" class="ghost" title="Free orbit, framing both actors (F)">Frame actors</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage" aria-label="Scene">
+    <div class="frame" id="frame">
+      <canvas id="view" aria-label="The scene through the selected camera"></canvas>
+      <div class="hud hud-top" id="hud-top"></div>
+      <div class="hud hud-bottom" id="hud-bottom"></div>
+      <div class="hud hud-hint" id="hud-hint" hidden>Drag to orbit · right-drag or Shift-drag to pan · wheel to zoom</div>
+    </div>
+  </section>
+
+  <section class="transport" aria-label="Playback">
+    <div class="buttons">
+      <button id="to-start" title="To the start (Home)" aria-label="To the start">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button id="step-back" title="Back one frame (Left; Shift: one story frame)" aria-label="Back one frame">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 2v12L4 8z"/></svg></button>
+      <button id="play" class="primary" title="Play at the game's speed (Space)" aria-label="Play">
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-play"><path d="M4 2l10 6-10 6z"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-pause"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+      <button id="step-fwd" title="Forward one frame (Right; Shift: one story frame)" aria-label="Forward one frame">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l8-6z"/></svg></button>
+      <button id="to-end" title="To the end (End)" aria-label="To the end">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+    </div>
+    <div class="clocks" aria-live="off">
+      <span class="clock"><span class="unit">frame</span><span id="clock-frame">0</span></span>
+      <span class="clock"><span class="unit">real</span><span id="clock-r">0.000</span></span>
+      <span class="clock"><span class="unit">story</span><span id="clock-s">0.0000</span></span>
+      <span class="clock speed"><span id="clock-speed">1.00×</span></span>
+      <span class="phase" id="clock-phase"></span>
+    </div>
+    <div class="options">
+      <div class="seg" role="group" aria-label="Playback rate">
+        <button data-rate="1" class="on" title="The game's own speed (1)">1×</button>
+        <button data-rate="0.5" title="Half speed (2)">½×</button>
+        <button data-rate="0.25" title="Quarter speed (3)">¼×</button>
+      </div>
+      <div class="seg" role="group" aria-label="Timeline axis">
+        <button data-axis="real" class="on" title="Timeline in real time: what the audience sees (A)">Real</button>
+        <button data-axis="story" title="Timeline in story time: where bodies and clips live (A)">Story</button>
+      </div>
+      <label class="check" title="Loop the slow-motion window at the playhead, else the whole scene (L)"><input type="checkbox" id="loop"> Loop</label>
+    </div>
+  </section>
+
+  <section class="timeline" aria-label="Timeline">
+    <canvas id="timeline" aria-label="Timeline: drag to scrub, wheel to zoom, double-click to show everything"></canvas>
+    <div id="tip" class="tip" role="tooltip" hidden></div>
+  </section>
+
+  <section class="details" id="details" aria-label="At the playhead"></section>
+
+  <details class="keys">
+    <summary>Keys</summary>
+    <p><kbd>Space</kbd> play · <kbd>←</kbd>/<kbd>→</kbd> one frame · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> one story frame ·
+      <kbd>[</kbd>/<kbd>]</kbd> previous/next beat or marker · <kbd>Home</kbd>/<kbd>End</kbd> ·
+      <kbd>A</kbd> real/story axis · <kbd>C</kbd> next camera · <kbd>O</kbd> orbit · <kbd>F</kbd> frame actors ·
+      <kbd>L</kbd> loop · <kbd>H</kbd> hide the overlay · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> 1×, ½×, ¼×</p>
+    <p>Flags and notes are measured through a camera: the game camera, a shot's camera inside its shot (where it is
+      the game camera), and each saved camera. The free orbit has none of its own.</p>
+    <p>Frames are the game camera's samples: playing at 1× runs them at the game's rate, so the slow motion
+      plays as the game plays it; ½× and ¼× show each frame longer. Scrubbing lands on the nearest frame.</p>
+  </details>
+</main>
+<p class="error" id="error" hidden></p>
+<script src="data.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

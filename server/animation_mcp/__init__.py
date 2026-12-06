@@ -1,4 +1,4 @@
-"""animation-mcp: high-level Roblox combat animation authoring for AI agents.
+"""animation-mcp: original rig and Blender scene animation authoring for AI agents.
 
 Layers:
   schemas      - the semantic Animation Plan (what the AI edits)
@@ -10,4 +10,4 @@ Layers:
   server       - the MCP surface (tools + resources)
 """
 
-__version__ = "0.1.0"
+__version__ = "0.4.0"

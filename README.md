@@ -1,3 +1,101 @@
+# Animation MCP v0.4 — pose by intent, polish and animator review
+
+An AI animates by describing the body, not by guessing joint angles, then
+judges the result from readable renders and an animation lead's notes.
+
+- **Body controls.** `author_poses` and `edit_pose` take per-pose controls:
+  - `pelvis {offset, turn, lean, tilt}`, `spine {turn, lean, tilt}`, `head {look_at}`;
+  - hands `{at, from, elbow}` or `{direction, reach}`;
+  - feet `{at, turn, heel_up, lift}` or `{planted}`; moving a placed foot steps it.
+
+  The server solves the measured rig: hinge-only R15 elbows and knees, aimed R6
+  rigid limbs, and custom humanoid chains. Placed feet stay planted and are
+  auto-locked between beats; a foot moved to a new spot steps there on a lifted
+  arc, heel first off the floor. If the requested pelvis height leaves a planted
+  foot short of the floor, the body lowers just enough and the result says so.
+  Unreachable targets are reported, never stretched. On R6, planted feet place
+  the body.
+- **R6 done the R6 way.** R6 has its own pose library (`r6_*`: stances, jab,
+  cross, hook, uppercut, chambers, kicks, smash, air, dodge) written for straight
+  limbs, and `compose_move` builds R6 moves from it; an R15 pose on R6 fails and
+  names its R6 version. A lower body spreads the straight legs front to back, the
+  hips turn against the torso so planted feet stay put (big turns pivot the
+  stance and back), and results say what R6 cannot show (`r6_translations`).
+- **Paths and patterns.** A hand or foot can take `path` (`over`, `under`,
+  `outside`, `inside`) or `via` a point between poses; a straight R6 arm punching
+  from low goes over the top on its own instead of scooping like a pendulum.
+  `add_barrage` lays out a whole rush of alternating punches (shrinking gaps,
+  varied heights, counter-turning torso, Hit markers, finisher) in one call.
+  Re-authoring a clip keeps its markers and hit-stops on the poses that remain.
+- **Polish.** `set_polish(overlap, breathing, ...)` simulates follow-through:
+  the head, spine, arms and hands drag behind fast body moves, overshoot and
+  settle. Breathing keeps holds alive. Strikes still land where they were posed,
+  elbows only swing about their hinge, and feet stay planted.
+- **Review renders.** `render_preview` returns two images by default, on either
+  engine, in under a second:
+  - labelled side and front key poses (beats, Hit markers, hit-stops, floor scale);
+  - an onion-skin summary with per-frame spacing trails and a speed graph.
+- **Craft critique.** `critique_motion` adds animator's notes for anticipation,
+  spacing pops, soft impacts, dead holds, everything stopping at once, arcs,
+  twinning, balance, stilts (legs that never move while the body fights), foot
+  skating, the hips-to-hand power chain, limbs passing through the body, and how
+  each held pose reads from eight angles (and the game's shot camera): T-pose,
+  salute, mirror-image arms. Combat checks (weightless strikes, muddy silhouettes,
+  robotic cadence, underhand punch paths) run on R6 too and on any clip with Hit
+  markers. Each note has frames, why it matters and the edit to make.
+- **Your avatar in renders.** `set_appearance` dresses Blender renders in the
+  avatar's body colours and classic shirt, pants and face images.
+- **Leaner client contract.** Concise server instructions, a tested
+  [quickstart](assets/docs/quickstart.md), and compact tool results with no
+  duplicated payloads. Use `include_plan` or `detail` when you want everything.
+
+Start with [the quickstart](assets/docs/quickstart.md). Both review images below
+come from the quickstart's R15 jab-cross recipe, run through the tools:
+
+![Labelled key poses](docs/images/r15_native_jab_cross_review.png)
+![Onion skin, spacing trails and speed graph](docs/images/r15_native_jab_cross_motion.png)
+
+## v0.3 capabilities
+
+The local server supports native R6, measured R15/custom rigs, original pose
+authoring, imported authored motion and arbitrary Blender scene animation.
+The AI supplies creative direction; no additional hosted AI key is needed.
+This is an animation workbench, not a trained text-to-motion generator or an
+automatic guarantee of AAA quality.
+
+- Six real R6 joints, measured native attachment bases and rigid limb contacts.
+- GLB/glTF/FBX/BVH motion import, original skin/material reuse and measured retargeting.
+- Verified joint-data imports from external generators, with an optional NVIDIA Kimodo converter.
+- Ground fitting against the actual animated skin, including subframe measurements.
+- Smooth pose curves, loop conditioning, editable acting layers before contact solving, and gradual grip/contact transitions.
+- Long sequence assembly with quaternion crossfades, editable sources, markers and root travel.
+
+- Original joint poses, custom rigs, moving/attached prop tracks, full grip constraints
+  and explicit contact/clearance residuals.
+- Isolated asynchronous Blender jobs with arbitrary bpy access, editable .blend
+  outputs, source/code hashes, cancellation, timeouts and actual render artifacts.
+- Native scene inspection and channel animation for objects, bones, shape keys,
+  cameras and constraint properties; assembly views and offline MP4 playback.
+- Live Motor6D/AnimationConstraint/Bone rig inspection and native Studio sequence
+  import/temporary registration, without manual profile pasting.
+- Durable sessions, optimistic revision checks, rollback, exact-revision exports,
+  separate mechanical/visual/runtime evidence and a shared cue timeline.
+- Reference-first modeling guidance integrated with the local Blender MCP's image
+  search, gathering, contact sheets and observation tools.
+
+Start with [R6, sourced motion and choreography](assets/docs/motion_authoring.md),
+[current workflows](docs/AI_WORKFLOWS.md) and the
+[scene workbench](assets/docs/scene_workbench.md). Server registration is unchanged;
+reconnect the MCP client after updating to discover the new tools.
+
+Checks: `python -m unittest discover -s scripts -p 'test_*.py'`,
+`python scripts/smoke_test.py --blender` and `python scripts/verify_live_workbench.py`.
+These are capability tests, not broad acceptance of a generated performance.
+See the [improvement report](docs/QUALITY_UPGRADE_REPORT.md) for exercised behavior,
+the independent review results and remaining limitations.
+
+## Original setup and optional combat examples
+
 # animation-mcp
 
 Animation MCP lets an AI coding assistant create Roblox combat animations by
@@ -44,7 +142,7 @@ More installer options are in [docs/INSTALLER.md](docs/INSTALLER.md).
 
 ## Manual 5-minute setup
 
-1. Install Python 3.10+ and [uv](https://docs.astral.sh/uv/).
+1. Install Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 2. Open a terminal in this folder.
 3. Install the Python environment:
 
@@ -152,36 +250,39 @@ and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 Paste this into your AI app after the MCP is connected:
 
 ```text
-Use animation-mcp to create a fast anime 4-hit Roblox M1 combo for an R15 blocky
-rig. Read the style bible and quality gates first. Solve it, render a contact
-sheet, critique it, repair mechanical issues if needed, and export Roblox files.
+Use animation-mcp to create a fast anime 4-hit Roblox M1 combo for the r15_native
+rig. Read animmcp://docs/quickstart first and author it with body controls. Solve
+it, look at both review images, read the craft notes, fix what they point out,
+and export Roblox files.
 ```
 
 The usual AI workflow is:
 
 ```text
-create_rig_session
-read animmcp://docs/style-bible and animmcp://docs/quality-gates
-search_motion_reference / list_pose_library
-compose_move
-refine with IK, root motion, hit pause, markers, and style modifiers
+create_rig_session (read body_reference)
+read animmcp://docs/quickstart
+author_poses with body controls: guard, load, strike, contact, recover
+add_markers (Hit, SFX, VFX) and add_hit_pause on impacts
+set_polish (overlap 0.3-0.6, breathing for idles)
 solve_animation
-render_preview
-critique_motion
-repair_animation if needed
-export_for_roblox
+render_preview -> look at key poses, trails and the speed graph
+critique_motion -> mechanical status + craft notes
+edit_pose to fix one thing at a time, then repeat
+export_for_roblox or import_animation_to_studio
 ```
+
+`compose_move` presets and the pose library remain available as starting points.
 
 Copy/paste workflow prompts are in [docs/AI_WORKFLOWS.md](docs/AI_WORKFLOWS.md).
 
 ## Requirements
 
-- Python 3.10+ and `uv` recommended
+- Python 3.11+ and `uv` recommended
 - Optional: Blender 4.x/5.x for rendered previews, MP4, FBX, and `.blend`
   exports. Without Blender, the built-in pure-Python solver still creates
   animation data and stick-figure contact sheets/GIFs.
 - Optional: Roblox Studio plus the companion plugin in
-  [roblox/AnimMCPImporter.luau](roblox/AnimMCPImporter.luau)
+  [roblox/AnimMCPImporter.rbxmx](roblox/AnimMCPImporter.rbxmx)
 
 Optional environment variables:
 
@@ -194,8 +295,10 @@ Optional environment variables:
 
 ## Roblox Studio import
 
-1. Save [roblox/AnimMCPImporter.luau](roblox/AnimMCPImporter.luau) as a local
-   Studio plugin.
+1. Insert [roblox/AnimMCPImporter.rbxmx](roblox/AnimMCPImporter.rbxmx) into Studio,
+   select its `AnimMCPImporter` Script and use **Save as Local Plugin**. The packaged
+   child `AnimationIO` ModuleScript is required. Rebuild the package after adapter
+   edits with `python scripts/build_studio_plugin.py`.
 2. Enable **Allow HTTP Requests** in Game Settings > Security.
 3. Ask your AI to run `export_for_roblox(serve=true)`.
 4. In Studio, use **Import Animation** to pull `anim.json` from the local server.
@@ -203,7 +306,7 @@ Optional environment variables:
    Module** for hit windows, damage, knockback, cancel windows, SFX, VFX, and
    camera shake data.
 
-Outputs land in `exports/<move_name>/`. When serving is enabled, the Studio
+Outputs land in `exports/<session_id>/r<revision>/<move_name>/`. When serving is enabled, the Studio
 plugin reads from `http://127.0.0.1:8973/latest/anim.json`.
 
 ## Verify the full pipeline
