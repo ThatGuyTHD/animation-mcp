@@ -100,11 +100,13 @@ startup_timeout_sec = 30
 Paste this instruction into the conversation:
 
 ```text
-For animation-mcp, follow this order: create_rig_session, read the style bible
-and quality gates, search references, compose_move, solve_animation,
-render_preview, critique_motion, repair or refine, then export_for_roblox.
-Do not manually author raw bone rotations.
+For animation-mcp: read guide("animate"), ask ideas for a way to stage it, make it with
+animate, look hard at the picture that comes back, change one thing at a time with edit, and
+look again. Then import_animation_to_studio.
 ```
+
+If it still reaches for tools like `create_rig_session` or `compose_move`, the app is running an
+older copy of the server: quit it completely (on Windows, from the tray too) and start it again.
 
 ## Roblox Studio cannot import
 

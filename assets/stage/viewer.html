@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   everyday: an animator's flip test
+   IDEA    a pencil test on the animation desk: white paper, the desk's two pencils (red for right, blue for left)
+   PICTURE the figure itself, solid and moving, filling the screen
+   COLOUR  paper, ink, vermilion, pencil blue
+   TYPE    Barlow Condensed + Barlow, the lettering of exposure sheets
+   LAYOUT  one screen: name and moves on top, the stage, then the exposure strip and the transport */
+:root{color-scheme:light dark;--paper:light-dark(#fff,#131417);--ink:light-dark(#16171b,#f3f4f6);--soft:light-dark(#5f646f,#a4aab6);--line:light-dark(#d9dde5,#31353f);--wash:light-dark(#f2f4f8,#1d2026);--grid:light-dark(#bcd0f5,#2c3c63);--red:light-dark(#f0482a,#ff6c4f);--blue:light-dark(#2563e6,#5f90ff);--torso:light-dark(#eceef2,#c6cad3);--skin:light-dark(#f5c99d,#e8b889);--steel:light-dark(#8d97a8,#e4e9f2);--mate:light-dark(#9aa1ae,#7d8491);--out:light-dark(#16171b,#050506)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.4 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0 14px;height:44px;cursor:pointer;white-space:nowrap}
+button:focus-visible,#strip:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+header{padding:12px 16px 0}
+h1{font:700 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0;letter-spacing:-.01em}
+#say{margin:2px 0 0;color:var(--soft);min-height:1.4em}
+#moves{display:flex;overflow-x:auto;margin:8px -16px 0;padding:0 8px;border-bottom:1px solid var(--line);scrollbar-width:none}
+#moves::-webkit-scrollbar{display:none}
+#moves button{font:600 18px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--soft);padding:0 10px;border-bottom:3px solid transparent;flex:none}
+#moves button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+#stage{position:relative;flex:1;min-height:200px}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#takes{position:absolute;left:12px;top:12px}
+#now{position:absolute;right:16px;bottom:10px;text-align:right;font:600 20px/1.1 "Barlow Condensed",Barlow,sans-serif;pointer-events:none}
+#now small{display:block;font:500 14px/1.3 Barlow,system-ui,sans-serif;color:var(--soft)}
+#now.hit{color:var(--red)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--paper)}
+.seg button{height:40px;padding:0 13px}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+footer{padding:8px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#strip{position:relative;height:38px;touch-action:none;cursor:ew-resize}
+#strip i,#strip b,#strip u{position:absolute;top:14px;height:12px;display:block}
+#strip i{background:var(--line)}
+#strip i.move{background:repeating-linear-gradient(100deg,var(--soft) 0 1.5px,transparent 1.5px 5px);opacity:.75}
+#strip i.fast{background:var(--ink);opacity:1}
+#strip i.stop{background:var(--red)}
+#strip b{width:2px;background:var(--ink);top:9px;height:22px}
+#strip b.hit{background:var(--red);width:4px;margin-left:-1px;top:5px;height:30px}
+#strip u{width:3px;background:var(--blue);top:0;height:38px;margin-left:-1px;border-radius:2px;pointer-events:none}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#play{width:52px;height:44px;padding:0;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center}
+#play svg{width:20px;height:20px;fill:#fff}
+#hint{position:absolute;left:16px;bottom:10px;color:var(--soft);pointer-events:none}
+#no{display:none;position:absolute;inset:0;place-items:center;padding:24px;text-align:center}
+@media(min-width:760px){header{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:baseline}#moves{grid-column:1/-1}#bar{justify-content:flex-start}}
+@media(max-width:400px){.seg button{padding:0 10px}}
+</style>
+</head>
+<body>
+<header><h1 id="name"></h1><p id="say"></p><nav id="moves" aria-label="Moves"></nav></header>
+<main id="stage"><canvas id="cv" aria-label="3D view of the animation; drag to turn it"></canvas><div id="takes" class="seg" role="group" aria-label="Take" hidden></div><div id="now"></div><div id="hint">Drag to turn it</div><p id="no">This browser cannot show 3D (WebGL 2).</p></main>
+<footer>
+<div id="strip" tabindex="0" role="slider" aria-label="Frame"></div>
+<div id="bar"><button id="play" aria-label="Pause"></button><div class="seg" id="speed" role="group" aria-label="Speed"></div><div class="seg" id="views" role="group" aria-label="Camera"></div></div>
+</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const $=id=>document.getElementById(id);
+function main(D){
+const cv=$('cv'),gl=cv.getContext('webgl2',{antialias:true,alpha:false});
+const raw=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Int16Array(u.buffer)};
+for(const m of D.moves)for(const t of m.takes){t.d=raw(t.data);t.n=t.boxes.length;path(t)}
+function path(t){ // where the camera looks: the body's middle, smoothed both ways
+ const P=[];for(let f=0;f<t.frames;f++){const s=t.scale,who=[0,...(t.mates||[])],c=[0,0,0];for(const b of who){const o=(f*t.n+b)*7;for(let a=0;a<3;a++)c[a]+=t.d[o+a]*s/who.length}P.push(c)}
+ const k=1-Math.exp(-1/(.1*t.fps));for(let pass=0;pass<2;pass++){for(let i=1;i<P.length;i++)for(let a=0;a<3;a++)P[i][a]=P[i-1][a]+(P[i][a]-P[i-1][a])*k;for(let i=P.length-2;i>=0;i--)for(let a=0;a<3;a++)P[i][a]=P[i+1][a]+(P[i][a]-P[i+1][a])*k}
+ t.path=P}
+let mi=0,ti=0,f=0,playing=true,speed=1,rest=0,dirty=true,yaw=-28,pitch=13,dist=15;
+const VIEWS={Front:[-28,13],Side:[90,4],Behind:[160,16],Top:[178,70]};
+let view='Front',colours={};
+const both=()=>ti>=D.moves[mi].takes.length;
+const take=()=>{const T=D.moves[mi].takes;return both()?T[1]:T[ti]};
+function theme(){const e=document.createElement('i');document.body.append(e);for(const k of['paper','ink','grid','red','blue','torso','skin','steel','mate','out','soft']){e.style.color=`var(--${k})`;colours[k]=(getComputedStyle(e).color.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(v=>v/255)}e.remove();dirty=true}
+// ---------------------------------------------------------------- words and buttons
+function seg(el,items,on,pick){el.replaceChildren(...items.map(([label,value])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',value===on);b.onclick=()=>pick(value);return b}))}
+function words(){const m=D.moves[mi],T=m.takes;
+ $('name').textContent=m.name;$('say').textContent=(both()?'':take().say)||m.say||'';
+ seg($('moves'),D.moves.map((x,i)=>[x.name,i]),mi,i=>{mi=i;choose(D.moves[i].start??D.moves[i].takes.length-1)});$('moves').hidden=D.moves.length<2;
+ const on=$('moves').children[mi];if(on)$('moves').scrollTo({left:on.offsetLeft-$('moves').clientWidth/2+on.clientWidth/2,behavior:'smooth'});
+ $('takes').hidden=T.length<2;if(T.length>1)seg($('takes'),[...T.map((x,i)=>[x.label,i]),...(m.both?[['Both',T.length]]:[])],ti,choose);
+ seg($('speed'),[['1x',1],['½x',.5],['¼x',.25]],speed,v=>{speed=v;words()});
+ seg($('views'),Object.keys(VIEWS).map(v=>[v,v]),view,v=>{view=v;[yaw,pitch]=VIEWS[v];dirty=true;words()});
+ $('play').innerHTML=playing?'<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M4 1l14 9-14 9z"/></svg>';$('play').setAttribute('aria-label',playing?'Pause':'Play');
+ strip();dirty=true}
+function choose(i){ti=Math.min(i,D.moves[mi].takes.length);f=0;rest=0;const v=take().view;if(v&&VIEWS[v]&&!both()){view=v;[yaw,pitch]=VIEWS[v]}words()}
+function strip(){const t=take(),n=Math.max(1,t.frames-1),pc=x=>(100*x/n).toFixed(2)+'%';let h='',prev=0;
+ for(const[,a,l,stop,move,hit]of t.poses){if(a>prev)h+=`<i class="${move&&a-prev<=6?'fast':'move'}" style="left:${pc(prev)};width:${pc(a-prev)}"></i>`;if(stop)h+=`<i class="stop" style="left:${pc(a)};width:${pc(stop)}"></i>`;if(l>a+stop)h+=`<i style="left:${pc(a+stop)};width:${pc(l-a-stop)}"></i>`;h+=`<b class="${hit?'hit':''}" style="left:${pc(a)}"></b>`;prev=Math.max(prev,l)}
+ if(prev<n)h+=`<i class="move" style="left:${pc(prev)};width:${pc(n-prev)}"></i>`;
+ $('strip').innerHTML=h+'<u></u>';$('strip').setAttribute('aria-valuemax',n)}
+function tick(){const t=take(),n=Math.max(1,t.frames-1),u=$('strip').querySelector('u');if(u)u.style.left=(100*Math.min(1,f/n))+'%';
+ let name='',hit=false;for(const p of t.poses){if(f>=p[1]-.5){name=p[0];hit=p[5]&&f<=p[1]+Math.max(2,p[3])+.5}}
+ const g=Math.round(f),el=$('now');el.className=hit?'hit':'';const s=`${g} / ${n}`;if(el.dataset.s!==name+s+hit){el.dataset.s=name+s+hit;el.replaceChildren(document.createTextNode(name));const sm=document.createElement('small');sm.textContent='frame '+s;el.append(sm);$('strip').setAttribute('aria-valuenow',g)}}
+$('play').onclick=()=>{playing=!playing;if(playing&&f>=take().frames-1)f=0;rest=0;words()};
+const seek=x=>{const r=$('strip').getBoundingClientRect();f=Math.max(0,Math.min(1,(x-r.left)/r.width))*(take().frames-1);playing=false;rest=0;dirty=true};
+$('strip').onpointerdown=e=>{$('strip').setPointerCapture(e.pointerId);seek(e.clientX);words()};
+$('strip').onpointermove=e=>{if(e.buttons)seek(e.clientX)};
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&e.key===' ')return;const n=take().frames-1;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){playing=false;f=Math.max(0,Math.min(n,Math.round(f)+(e.key==='ArrowRight'?1:-1)));words();e.preventDefault()}else if(e.key===' '){$('play').click();e.preventDefault()}});
+const ptr=new Map();let gap=0;
+cv.onpointerdown=e=>{$('hint').hidden=true;ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);gap=0};
+cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);gap=0};
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;if(ptr.size===1){yaw-=(e.clientX-p[0])*.4;pitch=Math.max(1.5,Math.min(86,pitch+(e.clientY-p[1])*.3));if(view){view='';for(const b of $('views').children)b.setAttribute('aria-pressed',false)}}
+ ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const[a,b]=[...ptr.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)dist=Math.max(5,Math.min(40,dist*gap/g));gap=g}dirty=true};
+cv.addEventListener('wheel',e=>{dist=Math.max(5,Math.min(40,dist*Math.exp(e.deltaY*.001)));dirty=true;e.preventDefault()},{passive:false});
+// ---------------------------------------------------------------- drawing
+if(!gl){$('no').style.display='grid';words()}else{
+const prog=(v,s)=>{const p=gl.createProgram();for(const[k,src]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,s]]){const h=gl.createShader(k);gl.shaderSource(h,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}};
+const box=prog(`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 V;uniform vec3 P,S;uniform vec4 Q;uniform float G,F;out vec3 n,l,a;
+vec3 rot(vec3 v){return v+2.*cross(Q.xyz,cross(Q.xyz,v)+Q.w*v);}
+void main(){vec3 w=P+rot(aP*(S+2.*G));if(F>.5){w.x+=.2*w.y;w.z+=.12*w.y;w.y=.014;}n=rot(aN);l=aP*S;a=aN;gl_Position=V*vec4(w,1.);}`,
+`in vec3 n,l,a;out vec4 o;uniform vec3 C,I,K,S;uniform float M,A,H;
+void main(){if(M>.5){o=vec4(C,A);return;}vec3 m=normalize(n);float k=smoothstep(-.5,.6,dot(m,K));vec3 c=C*mix(.62,1.03,k)*mix(.9,1.,.5+.5*m.y);
+vec3 e=.5*S-abs(l),q=abs(a);float d=min(min(q.x>.5?9.:e.x,q.y>.5?9.:e.y),q.z>.5?9.:e.z);c=mix(mix(I,c,.45),c,smoothstep(.02,.02+1.6*fwidth(d),d));
+if(H>.5&&a.z<-.5){vec2 p=l.xy/S.xy;float b=min(length(max(abs(vec2(abs(p.x)-.2,p.y-.1))-vec2(.035,.1),0.))-.02,length(max(abs(vec2(p.x,p.y+.24))-vec2(.15,.008),0.))-.018);c=mix(I,c,smoothstep(-.004,.012,b));}
+o=vec4(c,A);}`);
+const floor=prog(`layout(location=0) in vec2 aP;uniform mat4 V;uniform vec2 T;out vec2 x;void main(){x=T+aP*70.;gl_Position=V*vec4(x.x,0.,x.y,1.);}`,
+`in vec2 x;out vec4 o;uniform vec2 T;uniform vec3 C,R;void main(){vec2 g=abs(fract(x-.5)-.5)/fwidth(x),h=abs(fract(x*.25-.5)-.5)/fwidth(x*.25);float l=1.-min(min(g.x,g.y),1.),m=1.-min(min(h.x,h.y),1.);float f=smoothstep(19.,3.,length(x-T));o=vec4(mix(C,R,clamp(l*.4+m*.7,0.,1.)*f),1.);}`);
+const trail=prog(`layout(location=0) in vec4 aP;uniform mat4 V;out float q;void main(){q=aP.w;gl_Position=V*vec4(aP.xyz,1.);}`,`in float q;out vec4 o;uniform vec3 C;void main(){o=vec4(C,q);}`);
+const faces=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],v=[],ix=[];
+faces.forEach((n,i)=>{const u=n[0]?[0,1,0]:n[1]?[0,0,1]:[1,0,0],w=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];for(const[s,t]of[[-1,-1],[1,-1],[1,1],[-1,1]])v.push(...[0,1,2].map(k=>.5*(n[k]+s*u[k]+t*w[k])),...n);const b=i*4;ix.push(b,b+1,b+2,b,b+2,b+3)});
+const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+const fvao=gl.createVertexArray();gl.bindVertexArray(fvao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const tvao=gl.createVertexArray(),tbuf=gl.createBuffer();gl.bindVertexArray(tvao);gl.bindBuffer(gl.ARRAY_BUFFER,tbuf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
+const norm=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const qrot=(q,p)=>{const[x,y,z,w]=q,c=cross([x,y,z],p),d=[c[0]+w*p[0],c[1]+w*p[1],c[2]+w*p[2]],e=cross([x,y,z],d);return[p[0]+2*e[0],p[1]+2*e[1],p[2]+2*e[2]]};
+function at(t,g,b){const n=t.frames-1;g=Math.max(0,Math.min(n,g));const i=Math.floor(g),j=Math.min(n,i+1),u=g-i,A=(i*t.n+b)*7,B=(j*t.n+b)*7,d=t.d,s=t.scale,P=[],Q=[];let k=0;for(let a=3;a<7;a++)k+=d[A+a]*d[B+a];const m=k<0?-1:1;for(let a=0;a<3;a++)P.push((d[A+a]+(d[B+a]-d[A+a])*u)*s);for(let a=3;a<7;a++)Q.push(d[A+a]*(1-u)+m*d[B+a]*u);return[P,norm(Q)]}
+const kinds=['torso','red','blue','skin','steel','mate'];
+function figure(t,g,shift,V,eye){const ink=colours.out,all=[];for(let b=0;b<t.n;b++){const[p,q]=at(t,g,b);all.push([[p[0]+shift[0],p[1],p[2]+shift[2]],q,t.boxes[b]])}
+ const u=box.u;gl.useProgram(box.p);gl.bindVertexArray(vao);gl.uniformMatrix4fv(u.V,false,V);gl.uniform3fv(u.I,ink);
+ const key=norm([eye[0]*.4-.35,1.1,eye[2]*.4-.25]);gl.uniform3fv(u.K,key);
+ const put=([p,q,[x,y,z]])=>{gl.uniform3fv(u.P,p);gl.uniform4fv(u.Q,q);gl.uniform3f(u.S,x,y,z);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)};
+ gl.uniform1f(u.M,1);gl.uniform1f(u.A,1);gl.uniform1f(u.G,0);gl.uniform1f(u.F,1);gl.uniform1f(u.H,0);gl.uniform3fv(u.C,colours.paper.map((c,i)=>c*.8+colours.out[i]*.2));for(const x of all)put(x);
+ gl.uniform1f(u.F,0);gl.uniform1f(u.G,.042);gl.uniform3fv(u.C,ink);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);for(const x of all)put(x);
+ gl.cullFace(gl.BACK);gl.uniform1f(u.G,0);gl.uniform1f(u.M,0);for(const x of all){gl.uniform1f(u.H,x[2][3]===3?1:0);gl.uniform3fv(u.C,colours[kinds[x[2][3]]]);put(x)}gl.disable(gl.CULL_FACE)}
+function trails(t,g,shift,V){gl.useProgram(trail.p);gl.uniformMatrix4fv(trail.u.V,false,V);gl.bindVertexArray(tvao);gl.bindBuffer(gl.ARRAY_BUFFER,tbuf);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+ for(const[b,kind,e,r]of t.tips){const N=20,pts=[];let last=null;for(let i=0;i<=N;i++){const h=g-i*.45;if(h<0)break;const[p,q]=at(t,h,b),x=qrot(q,e),y=qrot(q,r),a=[p[0]+x[0]+shift[0],p[1]+x[1],p[2]+x[2]+shift[2]],c=[p[0]+y[0]+shift[0],p[1]+y[1],p[2]+y[2]+shift[2]];const sp=last?Math.hypot(a[0]-last[0],a[1]-last[1],a[2]-last[2])*t.fps/.45:0;last=a;pts.push([a,c,sp,i])}
+  if(pts.length>1)pts[0][2]=pts[1][2];const out=[];for(const[a,c,sp,i]of pts){const k=Math.max(0,Math.min(1,(sp-26)/70))*(1-i/N);out.push(...a,k*.5,...c,k*.06)}
+  if(out.length>8){gl.uniform3fv(trail.u.C,colours[kinds[kind]]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_STRIP,0,out.length/4)}}
+ gl.depthMask(true);gl.disable(gl.BLEND)}
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const t=take(),T=D.moves[mi].takes,pair=both(),i=Math.min(t.frames-1,Math.max(0,f)),c=t.path[Math.floor(i)];
+ const a=yaw*Math.PI/180,e=pitch*Math.PI/180,away=[Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)],wide=w/h,rr=dist*(pair?Math.max(1.2,1.65/Math.max(.6,wide)):Math.max(1,.82/Math.max(.5,wide))*(t.mates&&t.mates.length?1.5:1));
+ const right=norm(cross(away.map(x=>-x),[0,1,0])),gapx=2.6;
+ const target=pair?[0,2.5,0]:[c[0],Math.max(2.35,c[1]*.75+.55),c[2]];
+ const eye=target.map((x,k)=>x+away[k]*rr),z=norm(away),up=cross(z,right).map(x=>x);
+ const view4=new Float32Array([right[0],up[0],z[0],0,right[1],up[1],z[1],0,right[2],up[2],z[2],0,-dot(right,eye),-dot(up,eye),-dot(z,eye),1]);
+ const fv=1/Math.tan(17*Math.PI/180),near=.5,far=160,proj=new Float32Array([fv/wide,0,0,0,0,fv,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]),V=mul(proj,view4);
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...colours.paper,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ gl.useProgram(floor.p);gl.bindVertexArray(fvao);gl.uniformMatrix4fv(floor.u.V,false,V);gl.uniform2f(floor.u.T,target[0],target[2]);gl.uniform3fv(floor.u.C,colours.paper);gl.uniform3fv(floor.u.R,colours.grid);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ const cast=[];if(pair)T.slice(0,2).forEach((x,k)=>{const g=Math.min(x.frames-1,f),o=x.path[Math.floor(g)],s=k?gapx:-gapx;cast.push([x,g,[right[0]*s-o[0],0,right[2]*s-o[2]]])});else{cast.push([t,f,[0,0,0]]);}
+ for(const[x,g,s]of cast){figure(x,g,s,V,away);trails(x,g,s,V)}}
+let before=0;const end=()=>Math.max(...(both()?D.moves[mi].takes.slice(0,2):[take()]).map(t=>t.frames-1));
+function step(now){const dt=Math.min(.1,(now-before)/1000);before=now;const t=take(),n=both()?end():t.frames-1;
+ if(playing){if(rest>0){rest-=dt;if(rest<=0)f=0}else{f+=dt*t.fps*speed;if(f>=n){if(t.loop&&!both())f=f%n;else{f=n;rest=.7}}}dirty=true}
+ if(dirty){dirty=false;draw();tick()}requestAnimationFrame(step)}
+theme();const media=matchMedia('(prefers-color-scheme:dark)');media.addEventListener('change',theme);const seen=new MutationObserver(theme);seen.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const size=new ResizeObserver(()=>{dirty=true});size.observe(cv);
+mi=D.first||0;choose(D.moves[mi].start??D.moves[mi].takes.length-1);requestAnimationFrame(t=>{before=t;step(t)})}
+}
+// the clips are in the page, or in a file beside it
+const given=JSON.parse($('data').textContent),fail=()=>{$('no').textContent='The animations did not load. Reload the page to try again.';$('no').style.display='grid'};
+if(given.src)fetch(given.src).then(r=>r.json()).then(moves=>main({...given,moves})).catch(fail);else main(given);
+}</script>
+</body>
+</html>

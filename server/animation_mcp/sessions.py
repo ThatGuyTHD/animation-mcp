@@ -28,7 +28,7 @@ def digest(value):
 def _implementation_hash():
     from .paths import resource_dir
 
-    sources = list(Path(__file__).resolve().parent.glob("*.py"))
+    sources = list(Path(__file__).resolve().parent.rglob("*.py"))
     sources += list(resource_dir("blender").glob("*.py"))
     sources += [resource_dir("roblox") / name for name in
                 ("AnimationIO.luau", "CuePlayer.luau", "CueBindingsExample.luau")]
@@ -137,6 +137,8 @@ REVIEWABLE = {
     "add_motion_layer", "condition_loop", "trim_animation", "make_loop", "ground_legs", "set_span_tags",
     "set_object_constraints", "set_scene_context", "assemble_sequence", "repair_animation", "restore_revision",
 }
+# Of those, the ones that replace the whole clip, so it does not matter how the one before was made.
+ANY_CLIP = {"author_poses", "set_plan", "compose_move", "restore_revision", "assemble_sequence"}
 REVIEW_PARAMS = [  # said briefly: these two descriptions are repeated in every editing tool's schema
     ("review", Annotated[bool, Field(description="also solve and return this revision's review (new or worse "
                                                  "findings, a line each)")], False),
@@ -246,7 +248,10 @@ class Registry:
     review_hook = None  # the server sets it: (review, look) -> (lines, images) for the session in context
 
     def wrap(self, fn, create=False):
+        """fn as a tool on a session. create: True always starts a new one, "auto" starts one when the
+        call names none."""
         sig = inspect.signature(fn, eval_str=True)
+        starts = create
         reviewable = fn.__name__ in REVIEWABLE
         extra = [
             inspect.Parameter(name, inspect.Parameter.KEYWORD_ONLY, default=default, annotation=annotation)
@@ -268,6 +273,7 @@ class Registry:
             # review and look belong to the editing tools; any other tool's own arguments pass through
             review = kwargs.pop("review", False) if reviewable else False
             look = kwargs.pop("look", "") if reviewable else ""
+            create = starts is True or starts == "auto" and not session_id
             if create:
                 if session_id:
                     raise ValueError(
@@ -302,6 +308,9 @@ class Registry:
                 before = session.record()
                 token = current.set(session)
                 try:
+                    if reviewable and session.plan is not None and session.plan.sheet and fn.__name__ not in ANY_CLIP:
+                        raise ValueError(f"this clip was made with animate, so {fn.__name__} cannot change it: use edit "
+                                         "(set, add, insert, remove, speed, mirror)")
                     result = fn(*args, **kwargs)
                     if session.plan:
                         errors = session.plan.validate()

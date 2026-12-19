@@ -4,14 +4,22 @@
 --   local Pack = require(ReplicatedStorage.M1Pack.AnimPack)
 --   local anims = Pack.load(character)                 -- loads every clip on the character's Animator
 --   local track = anims:play("M1_1_Jab")               -- { fade = 0.05, speed = 1, weight = 1 } optional
+--   anims:onHit("M1_1_Jab", function(hit)              -- where to put the hitbox and the effects, in the world:
+--       spark(hit.cframe)                              --   where it lands, looking the way the blow goes
+--       if hit.slash then crescent(hit.slash) end      --   a cut: a flat crescent in its XZ plane lies in the swing
+--   end)
 --   anims:onMarker("M1_1_Jab", "Hit", function() ... end)
 --   task.wait(Pack.info.M1_1_Jab.hit)                  -- seconds from the start to the first Hit marker
 --   anims:stop("M1_1_Jab", 0.1)   anims:stopAll(0.1, { keep = track })
 --   anims:locomotion({ idle = "Idle", walk = "Walk", run = "Run" })   -- replaces the default Animate script
 --
 -- Pack.info[name] comes from the Manifest module beside this one: length, loop, priority, markers
--- (name -> list of seconds), hit (first Hit), strike (which arm, where and which way at the hit, in
--- HumanoidRootPart space), travelSpeed (studs per second a loop's feet treadmill at).
+-- (name -> list of seconds), hit (first Hit), hits (every Hit: time, part, and in HumanoidRootPart space
+-- at, direction, and for a cut slash, radius and sweep), strike (the first one's arm, point and
+-- direction), travelSpeed (studs per second a loop's feet treadmill at), travel (the path
+-- of a dash, lunge or turn that the game makes: play moves the character along it, walls still stop it,
+-- and the character ends where the animation does instead of snapping back. Play such a clip on the side
+-- that owns the character: its player's client, or the server for an NPC. { travel = false } leaves it out).
 --
 -- Asset ids. A published game plays uploaded animations: put their ids in Manifest.assetIds (or call
 -- Pack.setAssetIds). Without an id a clip is registered from the KeyframeSequence in Sequences, which
@@ -23,15 +31,49 @@ local RunService = game:GetService("RunService")
 local root = script.Parent :: Instance
 local manifest = require(root:WaitForChild("Manifest")) :: any
 
+export type Hit = {
+	index: number,
+	time: number, -- seconds from the clip's start
+	part: string, -- the body part that lands it
+	at: CFrame, -- where, looking the way the blow goes
+	direction: Vector3,
+	slash: CFrame?, -- the plane a cut swings in: -Z is the middle of it, +Y out of it
+	radius: number?, -- how far out it reaches
+	sweep: { number }?, -- from and to, degrees to the right of its middle
+}
 export type ClipInfo = {
 	length: number,
 	loop: boolean,
 	priority: string,
 	markers: { [string]: { number } },
 	hit: number?,
+	hits: { Hit },
 	strike: { part: string, point: Vector3, direction: Vector3 }?,
 	travelSpeed: number?,
+	travel: { { number } }?, -- { seconds, right, forward, degrees turned right }
 }
+
+local function vector(v: { number }): Vector3
+	return Vector3.new(v[1], v[2], v[3])
+end
+
+local function hitsOf(list: { any }?): { Hit }
+	local hits: { Hit } = {}
+	for index, hit in list or {} do
+		local slash = hit.slash
+		hits[index] = {
+			index = index,
+			time = hit.time,
+			part = hit.part,
+			at = CFrame.lookAlong(vector(hit.point), vector(hit.direction)),
+			direction = vector(hit.direction),
+			slash = if slash then CFrame.lookAlong(vector(slash.center), vector(slash.look), vector(slash.up)) else nil,
+			radius = if slash then slash.radius else nil,
+			sweep = if slash then slash.sweep else nil,
+		}
+	end
+	return hits
+end
 
 local AnimPack = {}
 AnimPack.name = manifest.name :: string
@@ -47,12 +89,14 @@ for name, clip in manifest.clips do
 		priority = clip.priority,
 		markers = clip.markers or {},
 		hit = clip.hit,
+		hits = hitsOf(clip.hits),
 		strike = if strike then {
 			part = strike.part,
-			point = Vector3.new(strike.point[1], strike.point[2], strike.point[3]),
-			direction = Vector3.new(strike.direction[1], strike.direction[2], strike.direction[3]),
+			point = vector(strike.point),
+			direction = vector(strike.direction),
 		} else nil,
 		travelSpeed = clip.travelSpeed,
+		travel = clip.travel,
 	}
 end
 
@@ -112,7 +156,7 @@ function AnimPack.time(name: string, marker: string): number?
 	return times and times[1]
 end
 
-export type PlayOptions = { fade: number?, speed: number?, weight: number?, keep: AnimationTrack? }
+export type PlayOptions = { fade: number?, speed: number?, weight: number?, keep: AnimationTrack?, travel: boolean? }
 
 local Player = {}
 Player.__index = Player
@@ -139,6 +183,7 @@ function AnimPack.load(target: Instance, names: { string }?)
 	self.animator = animatorOf(target)
 	self.tracks = {} :: { [string]: AnimationTrack }
 	self._locomotion = nil :: any
+	self._stopCarry = nil :: (() -> ())?
 	local list = names
 	if not list then
 		list = {}
@@ -179,7 +224,100 @@ function Player.play(self: any, name: string, options: PlayOptions?): AnimationT
 	end
 	local o: PlayOptions = options or {}
 	track:Play(o.fade or 0.1, o.weight or 1, o.speed or 1)
+	if o.travel ~= false and AnimPack.info[name].travel then
+		self:_carry(track, AnimPack.info[name].travel)
+	end
 	return track
+end
+
+-- Where a travel path is at a time: right, forward, degrees.
+local function along(path: { { number } }, t: number): (number, number, number)
+	local last = path[#path]
+	if t >= last[1] then
+		return last[2], last[3], last[4]
+	end
+	local a = path[1]
+	for _, b in path do
+		if t <= b[1] then
+			local u = if b[1] > a[1] then (t - a[1]) / (b[1] - a[1]) else 1
+			return a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u, a[4] + (b[4] - a[4]) * u
+		end
+		a = b
+	end
+	return last[2], last[3], last[4]
+end
+
+-- Move the character along a clip's path while it plays: by velocity, so it collides like anything else.
+function Player._carry(self: any, track: AnimationTrack, path: { { number } })
+	if self._stopCarry then
+		self._stopCarry()
+	end
+	local humanoid = self.animator.Parent
+	local body: BasePart? = humanoid and humanoid:IsA("Humanoid") and humanoid.RootPart or nil
+	if not body then
+		return
+	end
+	local look = body.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local start = CFrame.lookAlong(Vector3.zero, if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1))
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "AnimPackTravel"
+	attachment.Parent = body
+	local push = Instance.new("LinearVelocity")
+	push.Attachment0 = attachment
+	push.RelativeTo = Enum.ActuatorRelativeTo.World
+	push.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+	push.ForceLimitMode = Enum.ForceLimitMode.PerAxis
+	push.MaxAxesForce = Vector3.new(1e7, 0, 1e7) -- gravity keeps the third axis
+	push.VectorVelocity = Vector3.zero
+	push.Parent = body
+	local turns = false
+	for _, point in path do
+		turns = turns or math.abs(point[4] - path[1][4]) > 1
+	end
+	local aim: AlignOrientation? = nil
+	local rotated = humanoid.AutoRotate
+	if turns then
+		local align = Instance.new("AlignOrientation")
+		align.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		align.Attachment0 = attachment
+		align.RigidityEnabled = true
+		align.CFrame = start
+		align.Parent = body
+		aim = align
+	end
+	humanoid.AutoRotate = false
+
+	local connections: { RBXScriptConnection } = {}
+	local function stop()
+		if self._stopCarry ~= stop then
+			return
+		end
+		self._stopCarry = nil
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+		push:Destroy()
+		if aim then
+			aim:Destroy()
+		end
+		attachment:Destroy()
+		humanoid.AutoRotate = rotated
+	end
+	self._stopCarry = stop
+	table.insert(connections, RunService.PreSimulation:Connect(function(dt: number)
+		if not track.IsPlaying or not body.Parent then
+			stop()
+			return
+		end
+		local t = track.TimePosition
+		local x0, z0 = along(path, t)
+		local x1, z1, degrees = along(path, t + dt * track.Speed)
+		push.VectorVelocity = start:VectorToWorldSpace(Vector3.new(x1 - x0, 0, z0 - z1)) / math.max(dt, 1 / 240)
+		if aim then
+			aim.CFrame = start * CFrame.Angles(0, -math.rad(degrees), 0)
+		end
+	end))
+	table.insert(connections, track.Stopped:Connect(stop))
 end
 
 function Player.stop(self: any, name: string, fade: number?)
@@ -211,6 +349,39 @@ function Player.onMarker(self: any, name: string, marker: string, callback: (val
 		return nil
 	end
 	return track:GetMarkerReachedSignal(marker):Connect(callback)
+end
+
+export type WorldHit = { index: number, part: string, cframe: CFrame, direction: Vector3, slash: CFrame?, radius: number?, sweep: { number }? }
+
+-- Call back on every hit of a clip with where it is in the world at that moment, so that hitboxes, effects and
+-- knockback go the way the animation does.
+function Player.onHit(self: any, name: string, callback: (hit: WorldHit) -> ()): RBXScriptConnection?
+	local track = self:track(name)
+	if not track then
+		return nil
+	end
+	return track:GetMarkerReachedSignal("Hit"):Connect(function()
+		local hit: Hit? = nil
+		for _, one in AnimPack.info[name].hits do -- the one it has just reached
+			if not hit or math.abs(one.time - track.TimePosition) < math.abs(hit.time - track.TimePosition) then
+				hit = one
+			end
+		end
+		local humanoid = self.animator.Parent
+		local body: BasePart? = humanoid and humanoid:IsA("Humanoid") and humanoid.RootPart or nil
+		if hit and body then
+			local here = body.CFrame
+			callback({
+				index = hit.index,
+				part = hit.part,
+				cframe = here * hit.at,
+				direction = here:VectorToWorldSpace(hit.direction),
+				slash = if hit.slash then here * hit.slash else nil,
+				radius = hit.radius,
+				sweep = hit.sweep,
+			})
+		end
+	end)
 end
 
 export type Locomotion = {
@@ -320,6 +491,9 @@ end
 function Player.destroy(self: any)
 	if self._locomotion then
 		self._locomotion()
+	end
+	if self._stopCarry then
+		self._stopCarry()
 	end
 	for _, track in self.tracks do
 		track:Stop(0)

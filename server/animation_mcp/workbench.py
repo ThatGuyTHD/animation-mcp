@@ -102,7 +102,9 @@ def register(mcp, registry, S, session_tool, export_root):
             raise ValueError("Session does not exist; list_sessions shows the saved ones")
         data = json.loads(path.read_text(encoding="utf-8"))
         copy_id = uuid.uuid4().hex
-        data["session_id"], data["storage_generation"] = copy_id, 0
+        # This is a persisted session, including when only the rig has been
+        # measured so far. Generation zero is reserved for an unsaved session.
+        data["session_id"], data["storage_generation"] = copy_id, 1
         if name:
             if not data.get("plan"):
                 raise ValueError("that session has no clip to rename yet")
@@ -1406,7 +1408,7 @@ def register(mcp, registry, S, session_tool, export_root):
                 isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in target):
             raise ValueError("target is [x, y, z] studs")
         rig = S.lib.rig(S.require_plan().rig)
-        pose = {j: bake.local_quats[j][f] for j in bake.joints}
+        pose = bake.pose(f)
         out = reach(rig, hand, pose, bake.root_pos[f], tuple(float(v) for v in target))
         out.update(frame=f, time=round(f / bake.fps, 4))
         return json.dumps(out)

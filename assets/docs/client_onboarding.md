@@ -1,5 +1,8 @@
 # Animation MCP: original AI authoring
 
+A character animation is `ideas`, `animate`, `edit`, `look`: read `animmcp://docs/animate` (`guide("animate")`) and stop
+there. What follows is for everything else, and those tools are reached through `more_tools`.
+
 You create the performance; these tools expose animation controls, Blender,
 measured rigs, iteration and evidence. Presets are optional conveniences.
 

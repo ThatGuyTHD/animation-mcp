@@ -41,7 +41,7 @@ class Features:
         frame = max(0., min(self.bake.frames - 1, frame))
         if frame not in self.samples:
             a = int(frame); b = min(a + 1, self.bake.frames - 1); u = frame - a
-            pose = {j: K.qslerp(q[a], q[b], u) for j, q in self.bake.local_quats.items()}
+            pose = self.bake.between(a, b, u)
             root = K.vlerp(self.bake.root_pos[a], self.bake.root_pos[b], u)
             positions, rotations = world_transforms(self.rig, pose, root)
             points = {name: K.vadd(positions[p['joint']], K.qrot(rotations[p['joint']], p['offset']))

@@ -212,7 +212,7 @@ def register(mcp, registry, S, new_session_tool, export_base):
 
         def leg_at_key(program, bake, row, limb):
             f = program.beat_frames[row["id"]]
-            _, rot = world_transforms(rig, {j: bake.local_quats[j][f] for j in bake.joints}, bake.root_pos[f])
+            _, rot = world_transforms(rig, bake.pose(f), bake.root_pos[f])
             return K.qrot(rot[ref.parts[limb]], ref.axes[limb])
 
         # A planted foot whose rigid leg leans more than PLANT_TILT from the video's at a key steps there
@@ -257,7 +257,7 @@ def register(mcp, registry, S, new_session_tool, export_base):
         report, sheet_rows = [], []
         for row, k in zip(kept, local):
             f = program.beat_frames[row["id"]]
-            joints = {j: bake.local_quats[j][f] for j in bake.joints}
+            joints = bake.pose(f)
             _, rot = world_transforms(rig, joints, bake.root_pos[f])
             # against the key frame's own raw landmarks (or what stood in for a limb it does not show)
             errors = {limb: _angle(K.qrot(rot[ref.parts[limb]], ref.axes[limb]), row["raw"].get(limb, row["measured"][limb]))

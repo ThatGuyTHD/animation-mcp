@@ -5,6 +5,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,7 +45,8 @@ def child(installed, report):
     from animation_mcp.geometry import measure_part_ground
     from animation_mcp.server import mcp, Session
     assert Path(animation_mcp.__file__).is_relative_to(installed)
-    assert animation_mcp.__version__ == "0.3.0"
+    project = tomllib.loads((Path(__file__).resolve().parents[1]/"pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert animation_mcp.__version__ == project["version"], (animation_mcp.__version__, project["version"])
     library = Library()
     assert Path(library.assets_dir) == installed/"animation_mcp"/"bundled"/"assets"
     assert len(library.rig("r6_classic").joints) == 6
@@ -90,9 +93,33 @@ def child(installed, report):
     expected = [(resource_dir("roblox")/filename).read_text(encoding="utf-8")
                 for filename in ("AnimMCPImporter.luau", "AnimationIO.luau", "CuePlayer.luau", "CueBindingsExample.luau")]
     assert [s.text for s in scripts] == expected
+    # every tool still answers by name; a client is shown the short list (tool_surface)
+    from mcp import types
+    from animation_mcp.tool_surface import CORE, GROUPS
     tools = asyncio.run(mcp.list_tools())
-    assert len(tools) == 80
     tool_map={t.name:t for t in tools}
+    named = set(CORE) | {name for _, names in GROUPS for name in names}
+    assert named <= set(tool_map), f"tool_surface names tools that are not registered: {sorted(named - set(tool_map))}"
+    listing = mcp._mcp_server.request_handlers[types.ListToolsRequest]
+    shown = asyncio.run(listing(types.ListToolsRequest(method="tools/list"))).root.tools
+    assert {t.name for t in shown} == set(CORE), sorted({t.name for t in shown} ^ set(CORE))
+    # the pose-chart tools make, show and pack a clip using only what the wheel carries
+    assert (resource_dir("assets")/"house_style.json").is_file() and (resource_dir("assets")/"docs"/"animate.md").is_file()
+    examples = json.loads((resource_dir("assets")/"stage"/"examples.json").read_text(encoding="utf-8"))
+    def called(name, args):
+        result = asyncio.run(mcp.call_tool(name, args))
+        return result[0] if isinstance(result, tuple) else result
+    clip = next(e for e in examples if e["name"] == "TornadoKick")
+    reply = called("animate", {k: v for k, v in clip.items() if k in ("name", "poses", "style", "fx", "rig", "travel", "loop")})
+    assert any(c.type == "image" for c in reply), "animate returned no picture"
+    session_id = re.search(r"session_id=([a-f0-9]{32})", "".join(c.text for c in reply if c.type == "text")).group(1)
+    page = "".join(c.text for c in called("look", {"what": "viewer", "session_id": session_id}) if c.type == "text")
+    assert "viewer.html" in page
+    packed = bool(shutil.which("lune"))
+    if packed:  # the pack's runtime and builder must come from the wheel too
+        called("export_game_pack", {"name": "WheelPack", "sessions": [session_id], "studio": False,
+                                    "out_dir": str(installed.parent/"pack")})
+        assert (installed.parent/"pack"/"WheelPack.rbxm").stat().st_size > 1000
     assert 'observed_landmarks' in tool_map['preview_motion_in_studio'].inputSchema['properties']
     assert 'framing' in tool_map['render_asset_views'].inputSchema['properties']
     assert 'pairs' in tool_map['inspect_mesh_contacts'].inputSchema['properties']
@@ -437,7 +464,11 @@ def child(installed, report):
                         "Weighted skin-region contact selection validates from the isolated wheel and is documented",
                         "Exported world-point reduction error stays within the default sampled budget",
                         "Export schema advertises only JSON, FBX and BLEND",
-                        "Native landmark and following-camera schemas are present"])
+                        "Native landmark and following-camera schemas are present",
+                        "A client is listed the short tool set and every tool tool_surface names is registered",
+                        "animate draws a clip and its viewer page from the wheel's bundled examples and assets",
+                        "export_game_pack builds a model from the wheel's bundled Roblox files" if packed
+                        else "SKIPPED: export_game_pack (Lune is not on PATH)"])
     report.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
@@ -451,7 +482,8 @@ def main():
     args = parser.parse_args()
     wheel = args.wheel.resolve()
     root = Path(__file__).resolve().parents[1]
-    output = args.output.resolve() if args.output else root/"exports"/"quality_upgrade"/"package"
+    # not under exports/: that folder is the user's work
+    output = args.output.resolve() if args.output else root/"animmcp-scratch"/"verify_wheel"
     output.mkdir(parents=True, exist_ok=True)
     report = output/"report.json"
     compared=[]
@@ -476,10 +508,10 @@ def main():
                 assert (installed/member).resolve().is_relative_to(installed.resolve())
             archive.extractall(installed)
         env = {k: v for k, v in os.environ.items() if not k.startswith("ANIMMCP_")}
-        env.update(ANIMMCP_WORKSPACE=str(base/"workspace"), ANIMMCP_STATE_DIR=str(base/"state"),
+        env.update(ANIMMCP_WORKSPACE=str(base/"workspace"), ANIMMCP_STATE_DIR=str(base/"state"/"sessions"),
                    ANIMMCP_ENGINE="fallback")
         subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--child", str(installed), str(report)],
-                       cwd=base, env=env, stdin=subprocess.DEVNULL, check=True, timeout=60)
+                       cwd=base, env=env, stdin=subprocess.DEVNULL, check=True, timeout=600)
     data = json.loads(report.read_text(encoding="utf-8"))
     data.update(wheel=str(wheel), sha256=hashlib.sha256(wheel.read_bytes()).hexdigest(), size_bytes=wheel.stat().st_size)
     data['source_files_compared']=len(compared)

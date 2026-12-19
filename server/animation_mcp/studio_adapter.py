@@ -251,6 +251,97 @@ def register(mcp, registry):
             return dict(animation=animation, profile=rig.raw)
 
     @mcp.tool()
+    async def install_performance(studio_id: str, session_id: str, expected_revision: int, expected_place: str,
+                                  folder: str = "Performances", replace: bool = False, dry_run: bool = False) -> dict:
+        """Install a native sequence, spatial event data and reusable Luau players together in Studio Edit.
+        Target ReplicatedStorage/<folder>/<clip name>. Dry run writes the full bundle to disk. Only a previous
+        install owned by this session may be replaced. No asset is published. See performance_guide()."""
+        from .stage import score
+        if not expected_place or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,60}", folder):
+            raise ValueError("Specify the Studio place and a simple folder name")
+        def prepare():
+            prepared = prepare_data(session_id, expected_revision)
+            owner = registry.resolve(session_id)
+            with owner.lock:
+                prog, bake = owner.ensure_solved()
+                if not prog.sheet or owner.revision != expected_revision:
+                    raise ValueError("Expected a current animate chart")
+                body = score.manifest(owner.lib.rig(prog.rig), prog, bake)
+                anim = prepared["animation"]
+                body["provenance"] = anim["provenance"]
+                return dict(animation=anim, score=body, sources=score.runtime_sources(), folder=folder,
+                            replace=replace, place=expected_place)
+        packet = await asyncio.to_thread(prepare)
+        if dry_run:
+            out = state_dir() / (session_id + f"-r{expected_revision}-performance.json")
+            atomic_json(out, packet)
+            return dict(path=str(out), status="dry_run", events=len(packet["score"]["events"]))
+        if await studio_name(studio_id) != expected_place or await play_running(studio_id):
+            raise ValueError("Select the named place in Edit before installing a performance")
+        code = operation_code(packet, """
+assert(game.Name == DATA.place, "The Studio place changed")
+local root = game:GetService("ReplicatedStorage")
+local library = root:FindFirstChild(DATA.folder)
+assert(not library or library:IsA("Folder"), "Expected a Folder")
+local name = DATA.animation.name
+local old = library and library:FindFirstChild(name)
+local provenance = DATA.animation.provenance
+assert(not old or (DATA.replace and old:IsA("Folder") and old:GetAttribute("PerformanceOwner")==provenance.session_id),
+       "Refusing to replace an unowned performance")
+local pack = Instance.new("Folder")
+pack.Name = name
+pack:SetAttribute("PerformanceOwner",provenance.session_id)
+pack:SetAttribute("Revision",provenance.revision)
+pack:SetAttribute("SourceHash",provenance.source_hash)
+local sequence = IO.buildSequence(DATA.animation)
+sequence.Name="Sequence"
+sequence:SetAttribute("AnimMCPSession",provenance.session_id)
+sequence:SetAttribute("AnimMCPRevision",provenance.revision)
+sequence:SetAttribute("AnimMCPSourceHash",provenance.source_hash)
+sequence.Parent=pack
+local value = Instance.new("StringValue")
+value.Name="Score"
+local encoded=game:GetService("HttpService"):JSONEncode(DATA.score)
+if #encoded < 200000 then
+    value.Value=encoded
+else
+    -- StringValue is limited to <200000 bytes. Keep each piece valid UTF-8.
+    local first,count=1,0
+    while first<=#encoded do
+        local after=math.min(first+180000,#encoded+1)
+        while after<=#encoded and bit32.band(string.byte(encoded,after),192)==128 do
+            after-=1
+        end
+        count+=1
+        local chunk=Instance.new("StringValue")
+        chunk.Name="Part"..count
+        chunk.Value=string.sub(encoded,first,after-1)
+        chunk.Parent=value
+        first=after
+    end
+    value:SetAttribute("Parts",count)
+    value:SetAttribute("Bytes",#encoded)
+end
+value.Parent=pack
+for key,source in pairs(DATA.sources) do
+    local m = Instance.new("ModuleScript")
+    m.Name=key
+    m.Source=source
+    m.Parent=pack
+end
+if not library then library=Instance.new("Folder") library.Name=DATA.folder library.Parent=root end
+if old then old.Parent=nil end
+pack.Parent=library
+if old then old:Destroy() end
+return {path=pack:GetFullName(),events=#DATA.score.events,frames=DATA.score.last+1,
+        hash=provenance.source_hash,revision=provenance.revision,keyframes=#sequence:GetKeyframes()}
+""")
+        result = await studio_call("execute_luau", dict(studio_id=studio_id, datamodel_type="Edit", code=code), studio_id)
+        if not isinstance(result, dict) or result.get("hash") != packet["animation"]["provenance"]["source_hash"]:
+            raise RuntimeError("Performance install was not confirmed. Inspect the target before retrying.")
+        return result
+
+    @mcp.tool()
     async def preview_motion_in_studio(
         studio_id: str,
         model_path: list[str],

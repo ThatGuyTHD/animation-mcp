@@ -556,6 +556,10 @@ def compile_plan(plan: Plan, lib: Library) -> Program:
     problems = plan.validate()
     if problems:
         raise ValueError("plan invalid: " + "; ".join(problems))
+    if plan.sheet:  # a pose chart (the animate tool): performed by the stage, not compiled into keys
+        from .stage.bridge import program
+
+        return program(plan, lib)
     rig = lib.rig(plan.rig)
     style = lib.style(plan.style.base, plan.style.overrides)
     profile = lib.timing_profile(plan.timing_profile)

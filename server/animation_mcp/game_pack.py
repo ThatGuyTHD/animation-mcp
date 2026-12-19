@@ -18,9 +18,10 @@ from pathlib import Path
 
 from . import kinematics as K
 from .geometry import world_transforms
+from .paths import resource_dir
 from .roblox_export import build_anim_json
 
-ROBLOX_DIR = Path(__file__).resolve().parents[2] / 'roblox'
+ROBLOX_DIR = resource_dir('roblox')  # the checkout's roblox/, or the copy bundled in an installed wheel
 NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 
@@ -37,9 +38,15 @@ def clip_info(rig, prog, bake, plan):
     hits = sorted(m.frame for m in prog.markers if m.name == 'Hit')
     if hits:
         info['hit'] = round(hits[0] / fps, 4)
-        strike = strike_at(rig, bake, hits[0])
+        from .stage.strikes import for_pack
+        from .stage.tools import weapon
+
+        every = for_pack(rig, prog, bake, weapon((plan.sheet or {}).get('item')))
+        strike = {k: every[0][k] for k in ('part', 'point', 'direction')} if every else strike_at(rig, bake, hits[0])
         if strike:
             info['strike'] = strike
+        if every:
+            info['hits'] = every
     loop = plan.metadata.get('loop') or (plan.metadata.get('before_retime') or {}).get('loop')
     if loop and loop.get('travel_speed') is not None:
         info['travelSpeed'] = loop['travel_speed']
@@ -49,6 +56,10 @@ def clip_info(rig, prog, bake, plan):
             info['travelSpeed'] = speed
     travel = max(math.hypot(p[0] - bake.root_pos[0][0], p[2] - bake.root_pos[0][2]) for p in bake.root_pos)
     info['rootTravel'] = round(travel, 3)
+    if prog.sheet and prog.sheet.get('travel') == 'game':
+        from .stage.bridge import journey, performance
+
+        info['travel'] = journey(performance(rig, prog.sheet)[0])
     return info
 
 
@@ -60,7 +71,7 @@ def treadmill_speed(rig, bake):
     legs = leg_report.leg_joints(rig)
     if not legs:
         return None
-    feet = [leg_report.frame_feet(rig, {j: bake.local_quats[j][f] for j in rig.order}, bake.root_pos[f], legs)
+    feet = [leg_report.frame_feet(rig, bake.pose(f), bake.root_pos[f], legs)
             for f in range(bake.frames)]
     speeds = []
     for side, *_ in legs:
@@ -85,7 +96,7 @@ def strike_at(rig, bake, frame):
     before = max(0, frame - 3)
 
     def tips(f):
-        positions, rotations = world_transforms(rig, {j: bake.local_quats[j][f] for j in rig.order}, bake.root_pos[f])
+        positions, rotations = world_transforms(rig, bake.pose(f), bake.root_pos[f])
         out = {}
         for name, chain in arms:
             joint = chain['effector']

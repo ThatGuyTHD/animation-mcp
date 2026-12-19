@@ -85,7 +85,7 @@ def _strike_paths(bake, prog, rig, wp) -> list[dict[str, Any]]:
                 dips.append(f)
                 worst = max(worst, sag)
             if part:
-                pos, rot = world_transforms(rig, {j: bake.local_quats[j][f] for j in bake.joints},
+                pos, rot = world_transforms(rig, bake.pose(f),
                                             bake.root_pos[f])
                 local = K.qrot(K.qconj(rot[a.chest]), K.vsub(ps[f], pos[a.chest]))
                 centre = K.vsub(tuple(part["center"]), rig.pivot(a.chest))

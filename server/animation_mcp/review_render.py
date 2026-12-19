@@ -110,8 +110,7 @@ def _joint_sides(rig) -> dict[str, str]:
 
 
 def frame_pose(rig, bake, frame):
-    pose = {j: tuple(bake.local_quats[j][frame]) for j in bake.joints}
-    return world_transforms(rig, pose, tuple(bake.root_pos[frame]))
+    return world_transforms(rig, bake.pose(frame), tuple(bake.root_pos[frame]))
 
 
 def _parts(rig):

@@ -49,7 +49,7 @@ def inspect_landmarks(rig, bake, landmarks, *, start_time=0., end_time=None, sub
             trajectories[name].append(p)
         if (part_bounds and rig.raw.get('parts')) or contact_sampler:
             a = int(frame); b = min(a + 1, bake.frames - 1); u = frame - a
-            pose = {j: K.qslerp(q[a], q[b], u) for j, q in bake.local_quats.items()}
+            pose = bake.between(a, b, u)
             positions, rotations = world_transforms(rig, pose, K.vlerp(bake.root_pos[a], bake.root_pos[b], u))
         if contact_sampler:
             contact_sampler.sample(frame, bake.fps, sampled, positions, rotations)

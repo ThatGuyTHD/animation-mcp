@@ -201,7 +201,7 @@ def contact_metrics(rig, prog, bake, contacts):
         active = [c for c in contacts if c['start'] <= f <= c['end'] and contact_fade(c, f, prog.fps) >= 1.-1e-8]
         if not active:
             continue
-        wp, wq = world_transforms(rig, {j: bake.local_quats[j][f] for j in rig.order}, bake.root_pos[f])
+        wp, wq = world_transforms(rig, bake.pose(f), bake.root_pos[f])
         for c in active:
             eff = rig.chains[c['chain']]['effector']
             actual = K.vadd(wp[eff], K.qrot(wq[eff], c['effector_offset']))

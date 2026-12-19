@@ -1,4 +1,56 @@
-# Animation MCP v0.4 — pose by intent, polish and animator review
+# Animation MCP: clips written as pose charts
+
+Give `animate` a timing chart of poses and frame counts. It returns a preview and notes on the motion.
+For example, these arguments create a short strike with a 12-frame impact freeze.
+
+```json
+{
+  "name": "BlackFlash",
+  "poses": [
+    {"id": "coil", "in": 16, "move": "slow", "hold": 7, "body": "wind_r*1.3 low", "r_arm": "low_back", "l_arm": "reach", "legs": "fight_l"},
+    {"id": "hit", "in": 3, "move": "strike", "stop": 12, "hit": "r_hand", "go": [0, 2.4], "body": ["throw_r", {"lean": 24}],
+     "r_arm": "punch", "l_arm": "swept", "legs": "lunge_l"},
+    {"id": "end", "in": 30, "move": "settle", "hold": 14, "body": "tall", "arms": "loose", "legs": "easy"}
+  ]
+}
+```
+
+- **R6 limbs that work.** A block arm that can only turn about its shoulder swings like a pendulum, and a block leg has to do the splits to
+  crouch. Here they also slide along their sockets, the way hand animators cheat them, so punches are straight, crouches keep their feet
+  together and hands meet. R15 bends its elbows and knees from the same chart.
+- **Performed, not interpolated.** What is blended between poses is where the hips, fists and feet are, not joint angles: planted feet stay
+  planted, a 720 is two spins, hips lead a strike and loose arms arrive late, hits freeze and jolt, holds breathe. `style` says how much.
+- **About 130 pose words, 13 moves, 11 styles, 21 effects**, all freely combined and scaled, plus numbers over any of them and `math` for anything
+  there is no word for.
+- **A picture and a director's notes with every change**, in about a second: poses over the timing, frame by frame through a hit, motion arcs, a
+  silhouette check, two characters in one shot, or a page for the user to turn and slow down.
+- **Help not repeating itself.** `ideas` deals unlike ways to stage a move. `vary` makes other takes side by side. Clips that open like the last ones are
+  noticed. `house_style` keeps the user's taste, and their characters' signature poses, between sessions and between AIs.
+- **Any part, any frame.** A pose can give one arm, the hips or the head its own time (`"timing": {"body": -2, "l_arm": 4}`), and a `breakdown` sends just
+  the fist over the top while the rest of the body carries on. `parts: "upper"` makes a clip the legs can walk and run under. Every edit says what it
+  changed, so an AI can tell it changed nothing else.
+- **Effects that match.** `look(what="hits")` gives where every hit lands, which way it goes and the plane a cut swings in, as CFrames, so slashes, hitboxes
+  and knockback go the way the animation does. Game packs carry the same (`anims:onHit`).
+- **The other half of the fight.** `react` writes the victim's clip from the attack: frozen on the same frames, thrown the way each hit goes.
+- **No snapping back.** `travel: "game"` leaves the clip on the spot and has the game pack's player move the character along the same path.
+- **23 tools in the default list.** Use `more_tools` to find and call additional tools, or set `ANIMMCP_TOOLS=full` to list them all.
+
+## Direct motion and sync effects in Studio
+
+Use `direction` to tune balance, lock a supporting foot, shape a jump or add recoil. Attach named
+`hooks` to joints and use `events` to cue effects, audio and scripts at a pose or a frame offset.
+For example, a flash can start at hand contact and keep moving while the character freezes.
+
+1. Call `performance_guide()` for a complete [landing example](assets/docs/performance.md).
+2. Run `inspect_performance` to check foot drift, floor contact, joint turns and hook positions.
+3. Use `install_performance` in Studio Edit mode to install the native sequence, score and Luau modules.
+   Read the score with `Performance.readScore(pack)` or use `Performance.load(pack, origin)` for playback.
+   Both handle long scores stored in multiple parts.
+
+Start with [the manual](assets/docs/animate.md) (`guide("animate")`) and [the example clips](assets/stage/examples.json) (`guide("examples")`).
+[How it works inside](docs/STAGE.md).
+
+# v0.4: pose by intent, polish and animator review
 
 An AI animates by describing the body, not by guessing joint angles, then
 judges the result from readable renders and an animation lead's notes.
@@ -238,9 +290,8 @@ Then open ZCode and choose **Settings > MCP Servers > Import**. Select
 `animation-mcp` from the OpenCode source and click **Import**.
 
 After connecting, open your client's MCP tools view and confirm that
-`animation-mcp` exposes tools such as `create_rig_session`, `compose_move`,
-`solve_animation`, `render_preview`, `critique_motion`, and
-`export_for_roblox`.
+`animation-mcp` exposes tools such as `ideas`, `animate`, `edit`, `look` and
+`import_animation_to_studio`.
 
 More complete setup paths live in [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
 and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
@@ -250,28 +301,23 @@ and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 Paste this into your AI app after the MCP is connected:
 
 ```text
-Use animation-mcp to create a fast anime 4-hit Roblox M1 combo for the r15_native
-rig. Read animmcp://docs/quickstart first and author it with body controls. Solve
-it, look at both review images, read the craft notes, fix what they point out,
-and export Roblox files.
+Use animation-mcp to make a fast anime four-hit R6 combo. Ask it for ideas first, make it
+with animate, look hard at the picture, fix the worst thing with edit, and look again. Then
+put it in Studio.
 ```
 
-The usual AI workflow is:
+The usual way through:
 
 ```text
-create_rig_session (read body_reference)
-read animmcp://docs/quickstart
-author_poses with body controls: guard, load, strike, contact, recover
-add_markers (Hit, SFX, VFX) and add_hit_pause on impacts
-set_polish (overlap 0.3-0.6, breathing for idles)
-solve_animation
-render_preview -> look at key poses, trails and the speed graph
-critique_motion -> mechanical status + craft notes
-edit_pose to fix one thing at a time, then repeat
-export_for_roblox or import_animation_to_studio
+ideas("four hit combo")        unlike ways to stage it, as charts that already play
+animate(name, poses)           a picture and notes come back
+edit(set={...}, look="both")   one thing at a time; it says what changed and shows before and after
+look(what="action" | "arcs" | "pose" | "hits")
+vary(), react()                other takes; the victim's side
+import_animation_to_studio, export_game_pack or export_for_roblox
 ```
 
-`compose_move` presets and the pose library remain available as starting points.
+The older tools (`author_poses`, `compose_move` and the rest) are behind `more_tools`.
 
 Copy/paste workflow prompts are in [docs/AI_WORKFLOWS.md](docs/AI_WORKFLOWS.md).
 

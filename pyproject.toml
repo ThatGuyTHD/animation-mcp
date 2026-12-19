@@ -1,11 +1,12 @@
 [project]
 name = "animation-mcp"
 version = "0.4.0"
-description = "AI animation workbench for Roblox R6/R15 and Blender: pose-by-intent body controls, secondary-motion polish, readable review renders and animator critique."
+description = "AI animation for Roblox R6/R15 and Blender: clips written as pose charts in plain words, performed with weight, follow-through and hit-stop, and shown back."
 requires-python = ">=3.11"
 dependencies = [
     "mcp>=1.2.0,<2",
     "pillow>=10.0.0",
+    "numpy>=1.26",
 ]
 
 [project.scripts]
@@ -21,6 +22,8 @@ packages = ["server/animation_mcp"]
 [tool.hatch.build.targets.wheel.force-include]
 "assets/docs" = "animation_mcp/bundled/assets/docs"
 "assets/viewer" = "animation_mcp/bundled/assets/viewer"
+"assets/stage" = "animation_mcp/bundled/assets/stage"
+"assets/house_style.json" = "animation_mcp/bundled/assets/house_style.json"
 "assets/poses/core_poses.json" = "animation_mcp/bundled/assets/poses/core_poses.json"
 "assets/poses/movement_poses.json" = "animation_mcp/bundled/assets/poses/movement_poses.json"
 "assets/poses/r6_poses.json" = "animation_mcp/bundled/assets/poses/r6_poses.json"
@@ -39,7 +42,11 @@ packages = ["server/animation_mcp"]
 "blender/surface_regions.py" = "animation_mcp/bundled/blender/surface_regions.py"
 "scripts/convert_kimodo_motion.py" = "animation_mcp/bundled/adapters/convert_kimodo_motion.py"
 "roblox/AnimationIO.luau" = "animation_mcp/bundled/roblox/AnimationIO.luau"
+"roblox/AnimPack.luau" = "animation_mcp/bundled/roblox/AnimPack.luau"
+"roblox/build_pack.luau" = "animation_mcp/bundled/roblox/build_pack.luau"
 "roblox/CuePlayer.luau" = "animation_mcp/bundled/roblox/CuePlayer.luau"
+"roblox/Performance.luau" = "animation_mcp/bundled/roblox/Performance.luau"
+"roblox/ImpactEffects.luau" = "animation_mcp/bundled/roblox/ImpactEffects.luau"
 "roblox/CueBindingsExample.luau" = "animation_mcp/bundled/roblox/CueBindingsExample.luau"
 "roblox/AnimMCPImporter.luau" = "animation_mcp/bundled/roblox/AnimMCPImporter.luau"
 "roblox/AnimMCPImporter.rbxmx" = "animation_mcp/bundled/roblox/AnimMCPImporter.rbxmx"

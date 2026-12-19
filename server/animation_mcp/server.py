@@ -62,36 +62,22 @@ from .schemas import (
 mcp = FastMCP(
     "animation-mcp",
     instructions=(
-        "Animation workbench for Roblox R6/R15 and measured custom rigs, plus arbitrary Blender scenes. "
-        "Posing by hand is the main route: create_rig_session -> author_poses(name, poses, review=true, "
-        "look='keys') -> edit_poses(beats, set/add, review=true) until it reads -> export_for_roblox, "
-        "import_animation_to_studio, or export_game_pack for a set. author_poses(merge=true, poses=[...]) inserts "
-        "or replaces single poses of the clip; restore_revision() undoes the last change (or returns to any earlier "
-        "revision), so trying an edit costs one call. Poses are BODY CONTROLS, not joint angles: "
-        "pelvis {offset,turn,lean,tilt}, spine {turn,lean,tilt}, head {look_at | turn,nod}, right_hand/left_hand "
-        "{at,from,elbow | direction,reach; path|via}, right_foot/left_foot {at,turn,heel_up,lift | planted}. Axes "
-        "+X right, +Y up, -Z forward, studs from the floor; turn +right, lean +forward, tilt +right. Placed feet "
-        "stay planted until moved. "
-        "Every tool that changes the clip takes review=true (it solves and returns the review: findings and craft "
-        "notes that are new or worse, one line each with frames and a fix, and what the legs do) and "
-        "look='keys'|'strip'|'motion' (that picture comes back too). Solving is automatic; solve_animation is never "
-        "required. review_motion does the same for the clip as it stands. sample_motion() is the whole clip as a "
-        "table, one row per frame (body, hands, feet, head, speed): the cheapest way to see what the body does. "
-        "critique_motion is the full report, render_preview every view and mode, get_dope_sheet the keys per channel. "
-        "guide(topic) returns the manual a section at a time (loop, controls, timing, r6, channels, recipes, review, "
-        "game, performances and more). session_id may be the first 6 or more characters of an id; fork_session copies a "
-        "saved session to work on and leaves the original as it was. "
-        "Checks are evidence, not visual or runtime acceptance: look at the pictures, and judge a game clip in the "
-        "running game. "
-        "R6: limbs are rigid, so arms aim with direction; the r6_* library poses (list_pose_library) are strike "
-        "vocabulary, not a stance every clip opens on: clips that all open on r6_idle or r6_fight_stance with planted "
-        "feet read as the same clip. hand path/via between poses, add_barrage for rushes, set_appearance for the real "
-        "avatar in renders. "
-        "Also here: game context (load_game_context, render_shot, set_scene_context: clips through the game's cameras, "
-        "roots, pins and clock; guide('game-context')); the Blender scene workbench (submit_blender_job) for creatures, "
-        "props, cameras and simulations, after gathering reference images; import_video_reference for key poses from a "
-        "video; import_motion_asset, adopt_generated_motion and generate_motion for captured or generated performances "
-        "(guide('performances')). For R6 game clips hand-posed animation has read better than retargeted performances."
+        "Animates Roblox characters (R6, R15, measured rigs). You write a clip as a timing chart of poses in plain words; it is performed "
+        "with follow-through, hit-stop, weight and effects, and you get a picture back.\n"
+        "1. ideas(concept) deals unlike ways to stage the move, and what this user likes. Skip it only when they said exactly what they want.\n"
+        "2. animate(name, poses) makes the clip and shows it. Its description is the whole language; vocabulary() lists every word.\n"
+        "3. LOOK at the picture as a director: can you tell what it is? Does the hit land hard, is every key pose a different shape, does anything look "
+        "broken? Then edit(set={\"hit.body.lean\": 30}) and look again; look(what='action') goes frame by frame through the hit. Two or three rounds "
+        "make a clip good. vary() makes other takes to choose from; react() makes the victim's side of an attack. To do an older clip again, "
+        "look(what='chart') on its session reads it as a chart.\n"
+        "4. Give it to the user: look(what='viewer') is a page they can turn and slow down; import_animation_to_studio puts it in Roblox Studio; "
+        "export_game_pack makes a model with every clip and the code that plays them. Before writing a move's effects, hitboxes or knockback, "
+        "look(what='hits'): it gives each as a CFrame, so they go the way the animation does.\n"
+        "When the user says what they like or hate about an animation, house_style(add=...) so it is remembered. "
+        "A move people know (from an anime or a game) is made from its real key poses: say them to yourself first. "
+        "guide(topic) is the manual: animate, examples, fixing, then the older tools. more_tools() reaches everything else: captured or generated motion, "
+        "cutscenes through the game's cameras, Blender creatures and scenes, and posing rigs that are not people. "
+        "session_id may be the first 6 characters of an id."
     ),
 )
 
@@ -361,15 +347,28 @@ class Session:
     def ensure_solved(self) -> tuple[Program, BakeResult]:
         plan = self.require_plan()
         if self.dirty or self.program is None or self.bake is None:
-            self.ensure_engine()
             prog = compile_plan(plan, self.lib)
             rig = self.lib.rig(plan.rig)
+            if prog.sheet:  # a pose chart is performed right here, in milliseconds; no engine to start
+                from .stage.bridge import bake as perform
+
+                self.bake, self.program, self.dirty = perform(rig, prog), prog, False
+                return self.program, self.bake
+            self.ensure_engine()
             self.engine.new_scene(rig.raw, plan.fps)
             self.engine.solve(prog)
             self.bake = self.engine.bake()
             self.program = prog
             self.dirty = False
         return self.program, self.bake
+
+
+    def load_engine(self, prog: Program) -> None:
+        """Have the engine's own scene hold this clip, to render or export from. It has not seen a pose chart, which is
+        performed without it (what it last solved is an earlier clip, if anything)."""
+        if prog.sheet or getattr(self.engine, "_last_program", getattr(self.engine, "program", None)) is None:
+            self.engine.new_scene(self.lib.rig(self.require_plan().rig).raw, prog.fps)
+            self.engine.solve(prog)
 
 
 registry = Registry(Session)
@@ -382,6 +381,11 @@ def session_tool():
 
 def new_session_tool():
     return lambda fn: _register_session_tool(fn, create=True)
+
+
+def auto_session_tool():
+    """On the session named, or a new one when none is."""
+    return lambda fn: _register_session_tool(fn, create="auto")
 
 
 def _register_session_tool(fn, create=False):
@@ -442,6 +446,12 @@ def res_export_rules() -> str:
 def res_quality_gates() -> str:
     """Every critique gate, its thresholds, and its auto-fix."""
     return _doc("quality_gates.md")
+
+
+@mcp.resource("animmcp://docs/animate")
+def res_animate() -> str:
+    """Start here: making clips with animate and edit."""
+    return _doc("animate.md")
 
 
 @mcp.resource("animmcp://docs/quickstart")
@@ -563,6 +573,8 @@ def create_rig_session(
         rigid = any(limb.rigid for limb in limbs.values())
         # The manual was opened in 14 of 83 recorded sessions: what a first clip needs is said here.
         out["how"] = [
+            "animate(name, poses, session_id=...) makes a clip on this rig from poses in plain words and shows it; edit changes it. "
+            "The rest of these lines are for exact posing with the older tools (more_tools).",
             "author_poses(name, poses, review=true, look='keys') poses the clip, solves it and returns its review "
             "and key-pose picture in one reply; edit_poses(beats, set/add, review=true) changes it, "
             "author_poses(merge=true, poses=[...]) inserts or replaces single poses, restore_revision() undoes the "
@@ -981,7 +993,7 @@ def restore_revision(revision: Optional[int] = None) -> str:
     S.plan = plan
     S.mark_dirty()
     return _j({"restored": f"r{target}", "undone": f"r{target + 1}..r{was}" if was > target + 1 else f"r{was}",
-               "name": plan.name, "poses": len(plan.beats), "markers": len(plan.markers)})
+               "name": plan.name, "poses": len(plan.sheet["poses"]) if plan.sheet else len(plan.beats), "markers": len(plan.markers)})
 
 
 @session_tool()
@@ -1542,9 +1554,7 @@ def render_preview(
         raise ValueError("mode must be review, strip, loop, playback, contact_sheet, gif or mp4")
     S.ensure_engine()
     # A resumed session has a persisted bake but no live Blender scene.
-    if getattr(S.engine, "_last_program", getattr(S.engine, "program", None)) is None:
-        S.engine.new_scene(S.lib.rig(S.require_plan().rig).raw, prog.fps)
-        S.engine.solve(prog)
+    S.load_engine(prog)
     files = S.engine.preview(out_dir, mode=mode, every_n=every_n)
     if mode == "mp4" and not files.get("mp4"):
         if bake.engine == "blender":
@@ -1726,6 +1736,9 @@ def review_motion(look: str = "", verbose: bool = False, views: Optional[list[st
     three_quarter... (default side and front). verbose=true lists every finding and note, why each
     matters and what already works (a clip's first review does too). critique_motion returns the
     same review as a full JSON report; render_preview has the other picture modes."""
+    if S.require_plan().sheet:  # made with animate: reviewed the way animate and edit do
+        images = [im for part in re.split(r"[+, ]+", look or "") if part for im in STAGE["pictures"]({"motion": "arcs"}.get(part, part))]
+        return [*images, Plain(STAGE["notes"](20 if verbose else 6))]
     lines, images = _review(True, look, verbose, views)
     return [*images, Plain("\n".join(lines))] if images else Plain("\n".join(lines))
 
@@ -1886,9 +1899,7 @@ def export_for_roblox(
         position_tolerance=position_tolerance,
     )
     if extra_formats:
-        if getattr(S.engine, "_last_program", getattr(S.engine, "program", None)) is None:
-            S.engine.new_scene(rig.raw, prog.fps)
-            S.engine.solve(prog)
+        S.load_engine(prog)
     for fmt in extra_formats:
         if fmt == "fbx":
             files["fbx"] = S.engine.export_fbx(
@@ -2121,6 +2132,8 @@ def reload_library() -> str:
     )
 
 
+from .stage.tools import register as register_stage
+STAGE = register_stage(mcp, registry, S, session_tool, auto_session_tool, _export_root)
 register_workbench(mcp, registry, S, session_tool, _export_root)
 from .context_tools import register as register_context_tools
 register_context_tools(mcp, registry, S, session_tool, _export_root)
@@ -2204,6 +2217,10 @@ def res_performances() -> str:
 # Reading a resource takes a separate client tool, and the quickstart was opened in 14 of 83 recorded
 # sessions; a tool call that returns one section is the cheaper way to the same text.
 GUIDE = {
+    "animate": ("animate.md", None, "start here: the pose chart, timing, the body in words, effects, what makes a clip good"),
+    "examples": ("", None, "whole clips to learn from; section names one and returns its chart"),
+    "fixing": ("animate.md", ("Fixing what you see",), "what to change when it looks weak, stiff, floaty, hard to read"),
+    # the older way of posing, and everything else
     "loop": ("quickstart.md", ("The loop", "Why hand-posed clips come out alike"),
              "the authoring loop: one call to make a clip, one to change it; why clips come out alike"),
     "seeing": ("quickstart.md", ("Seeing the clip", "Reading the review"),
@@ -2239,13 +2256,24 @@ def _sections(text: str) -> tuple[str, list[tuple[str, str]]]:
     return parts[0], [(part.split("\n", 1)[0][3:].strip(), part) for part in parts[1:]]
 
 
+def _examples(name: str = "") -> str:
+    """The example clips: their names, or one of them as the chart to pass to animate."""
+    from .stage.edit import compact
+
+    clips = json.loads((Path(Library().assets_dir) / "stage" / "examples.json").read_text(encoding="utf-8"))
+    if not name:
+        return "\n".join(["guide('examples', section=name) returns one as its chart:"] + [f"  {c['name']}: {c['say']}" for c in clips])
+    found = [c for c in clips if name.strip().lower() in (c["name"] + " " + c["title"]).lower()]
+    if not found:
+        raise ValueError(f"no example {name!r}; there are {', '.join(c['name'] for c in clips)}")
+    return "\n\n".join(f"{c['title']}: {c['say']}\n" + compact({k: v for k, v in c.items() if k not in ('title', 'say')}) for c in found)
+
+
 @mcp.tool()
 def guide(topic: str = "", section: str = "") -> str:
-    """The manual, one part at a time. With no topic: the list of topics and what each covers.
-    topic: loop, seeing, controls, timing, channels, r6, recipes, game, rigs, performances,
-    game-context, scene-workbench, video-reference, cue-runtime and more. A long page (the
-    motion-authoring reference) answers with its section headings; section then names the ones to
-    return (any part of a heading, any case)."""
+    """The manual, one part at a time. topic: animate (start here), examples (whole clips; section names one), fixing (what to change when it
+    looks wrong); then game, performances, game-context, scene-workbench, video-reference and the older ways of posing. With no topic: all of them.
+    A long page answers with its headings; section then names the ones to return."""
     if not topic:
         return "\n".join(["guide(topic) returns that part of the manual:"]
                          + [f"  {name}: {covers}" for name, (_, _, covers) in GUIDE.items()])
@@ -2253,6 +2281,8 @@ def guide(topic: str = "", section: str = "") -> str:
     if key not in GUIDE:
         raise ValueError(f"no topic {topic!r}; topics: {', '.join(GUIDE)}")
     fname, headings, _ = GUIDE[key]
+    if key == "examples":
+        return _examples(section)
     intro, sections = _sections(_doc(fname))
     if headings is not None:
         chosen = [body for title, body in sections if any(title.startswith(h) for h in headings)]
@@ -2267,6 +2297,10 @@ def guide(topic: str = "", section: str = "") -> str:
         return whole
     return (intro.rstrip() + f"\n\nThis page is {len(whole)} characters; guide({key!r}, section=...) returns the "
             "sections whose heading contains the text:\n" + "\n".join(f"  {title} ({len(body)})" for title, body in sections))
+
+
+from .tool_surface import install as install_tool_surface
+install_tool_surface(mcp)
 
 
 def main() -> None:

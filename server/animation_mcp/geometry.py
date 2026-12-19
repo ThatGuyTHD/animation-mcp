@@ -2,12 +2,26 @@
 from . import kinematics as K
 
 
+class Pose(dict):
+    """Local rotations by joint, with how far each joint has slid in its parent (``slides``): R6 limbs
+    made with the stage slide along their sockets. A plain dict of rotations is a pose with none."""
+
+    def __init__(self, rotations=(), slides=None):
+        super().__init__(rotations)
+        self.slides = slides or {}
+
+
 def world_transforms(rig, pose, root):
     positions, rotations = {}, {}
+    slides = getattr(pose, 'slides', None)
     for j in rig.order:
         par=rig.parent(j)
         rotations[j]=K.qmul(rotations[par],pose.get(j,K.IDENTITY)) if par else pose.get(j,K.IDENTITY)
-        positions[j]=K.vadd(positions[par],K.qrot(rotations[par],K.vsub(rig.pivot(j),rig.pivot(par)))) if par else K.vadd(rig.pivot(j),root)
+        if par:
+            step=K.vsub(rig.pivot(j),rig.pivot(par))
+            if slides and j in slides:step=K.vadd(step,slides[j])
+            positions[j]=K.vadd(positions[par],K.qrot(rotations[par],step))
+        else:positions[j]=K.vadd(rig.pivot(j),root)
     return positions,rotations
 
 
@@ -42,7 +56,7 @@ def measure_part_ground(rig, bake, subsamples=2):
     samples=[]
     for index in range((bake.frames-1)*subsamples+1):
         frame=index/subsamples;lo=int(frame);hi=min(lo+1,bake.frames-1);u=frame-lo
-        pose={j:K.qslerp(q[lo],q[hi],u) for j,q in bake.local_quats.items()}
+        pose=bake.between(lo,hi,u)
         p,q=world_transforms(rig,pose,K.vlerp(bake.root_pos[lo],bake.root_pos[hi],u))
         joint,y=min(((j,part_bottom(rig,j,p[j],q[j])) for j in parts),key=lambda row:row[1])
         samples.append(dict(frame=frame,minimum_y=y,lowest_joint=joint))

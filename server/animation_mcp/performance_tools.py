@@ -313,11 +313,12 @@ def register(mcp, registry, S, session_tool):
         Builds <name>.rbxm: Folder <name> with
           Sequences   the KeyframeSequences
           Manifest    per clip: length, loop, priority, markers (name -> seconds), hit (first Hit
-                      marker), strike (which arm lands the hit, where its end is and which way it
-                      is travelling, in HumanoidRootPart space: what a hitbox and hit effects need),
+                      marker), hits (every hit: where it lands, which way it goes and, for a cut,
+                      the plane it swings in, so hitboxes and effects match the animation),
                       travelSpeed (a loop's foot speed, studs per second), and assetIds to fill in
           AnimPack    runtime: local anims = AnimPack.load(character); anims:play("Jab");
-                      anims:onMarker("Jab", "Hit", fn); AnimPack.info.Jab.hit;
+                      anims:onHit("Jab", function(hit) ... end) gives hit.cframe, hit.direction and
+                      hit.slash in the world; anims:onMarker("Jab", "Hit", fn); AnimPack.info.Jab.hit;
                       anims:locomotion({idle=..., walk=..., run=...}) replaces the default Animate
                       script and scales walk and run to the character's speed.
         Clips play in Studio straight away (from Sequences). A published game needs each clip

@@ -114,6 +114,11 @@ class FallbackEngine:
             return self._bake
         assert self.rig is not None and self.program is not None
         rig, prog = self.rig, self.program
+        if prog.sheet:
+            from .stage.bridge import bake as perform
+
+            self._bake = perform(rig, prog)
+            return self._bake
         F = prog.frames
         joints = rig.order
 

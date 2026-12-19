@@ -3,7 +3,7 @@ from bisect import bisect_right
 import math
 from . import kinematics as K
 from .object_tracks import prepare_tracks
-from .geometry import world_transforms
+from .geometry import Pose, world_transforms
 
 
 def measurement_points(rig, prog, bake=None):
@@ -79,8 +79,10 @@ def refine_spatial_keys(bake,prog,rig,kept,tolerance,angle_tolerance):
             result.append(K.vadd(wp[joint],K.qrot(wq[joint],offset)))
         return result
     dense=list(range(bake.frames));reference=[]
+    def slid(indices,t):
+        return {j:sample(row,indices(j),t) for j,row in bake.local_pos.items()}
     for t in times:
-        pose={j:sample(bake.local_quats[j],dense,t,True) for j in rig.order}
+        pose=Pose({j:sample(bake.local_quats[j],dense,t,True) for j in rig.order},slid(lambda j:dense,t))
         root=sample(bake.root_pos,dense,t)
         reference.append((pose,positions(pose,root,t)))
     iteration=0;dense_fallback=False
@@ -88,7 +90,7 @@ def refine_spatial_keys(bake,prog,rig,kept,tolerance,angle_tolerance):
         indices={j:sorted(v) for j,v in kept.items()};added={j:set() for j in rig.order}
         peak=0.;angle_peak=0.
         for t,(original,expected) in zip(times,reference):
-            pose={j:sample(bake.local_quats[j],indices[j],t,True) for j in rig.order}
+            pose=Pose({j:sample(bake.local_quats[j],indices[j],t,True) for j in rig.order},slid(lambda j:indices[j],t))
             root=sample(bake.root_pos,indices[rig.root_joint],t)
             actual=positions(pose,root,t);frames={math.floor(t),math.ceil(t)}
             for point,a,b in zip(points,actual,expected):

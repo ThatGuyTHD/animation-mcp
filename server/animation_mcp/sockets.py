@@ -54,7 +54,7 @@ def socket_tracks(bake, rig, specs: dict[str, tuple[str, tuple[float, float, flo
     out: dict[str, list[list[float]]] = {name: [] for name in specs}
     hrp = tuple(hrp_offset)
     for f in range(bake.frames):
-        pose = {j: bake.local_quats[j][f] for j in bake.joints}
+        pose = bake.pose(f)
         pos, rot = world_transforms(rig, pose, bake.root_pos[f])
         for name, (joint, offset) in specs.items():
             p = K.vsub(K.vadd(pos[joint], K.qrot(rot[joint], offset)), hrp)

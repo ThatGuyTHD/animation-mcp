@@ -1,5 +1,8 @@
 # Animation MCP quickstart: pose by intent
 
+This page is the older way of posing (`author_poses`), for rigs that are not people and clips already made with it; its
+tools are reached through `more_tools`. A new clip of a character is made with `animate`: see `guide("animate")`.
+
 Describe where the body goes; the server solves the joint rotations for the
 actual rig (R6 rigid limbs, R15 elbows and knees, measured custom humanoids).
 

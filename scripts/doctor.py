@@ -170,6 +170,7 @@ def main() -> int:
         check_uv(),
         check_import("mcp", "mcp"),
         check_import("PIL", "pillow"),
+        check_import("numpy", "numpy"),
         check_library(),
     ]
 

@@ -445,9 +445,8 @@ def sample_bake(bake: BakeResult, t: float) -> tuple[dict[str, K.Quat], K.Vec3, 
     hi = min(lo + 1, bake.frames - 1)
     u = frame - lo if hi > lo else 0.0
     if u < 1e-9:
-        pose = {j: bake.local_quats[j][lo] for j in bake.joints}
-        return pose, bake.root_pos[lo], frame
-    pose = {j: K.qslerp(bake.local_quats[j][lo], bake.local_quats[j][hi], u) for j in bake.joints}
+        return bake.pose(lo), bake.root_pos[lo], frame
+    pose = bake.between(lo, hi, u)
     return pose, K.vlerp(bake.root_pos[lo], bake.root_pos[hi], u), frame
 
 

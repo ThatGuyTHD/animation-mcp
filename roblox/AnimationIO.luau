@@ -174,6 +174,36 @@ function IO.jsonModuleSource(data)
         ..equals..'['..encoded..']'..equals..'])\n'
 end
 
+-- A pose that is exactly a half turn has a symmetric matrix. A saved model rounds its numbers (to 1/65536)
+-- and Roblox then plays it as no turn at all, so a spin snaps back for a frame. No pose is written closer
+-- to a half turn than this (the quaternion's w): 0.46 degrees, inside the export's own 0.7 tolerance.
+local HALF_TURN_W = 0.004
+
+-- The pose between two keys {q={x,y,z,w}, p?={x,y,z}}: the shortest way round, as CFrame:Lerp goes, but
+-- worked from the quaternions so that Lune and Studio give the same numbers.
+local function poseBetween(lo, hi, alpha)
+    local a, b = lo.q, hi.q
+    local dot = a[1]*b[1] + a[2]*b[2] + a[3]*b[3] + a[4]*b[4]
+    local side = dot < 0 and -1 or 1
+    dot = math.min(math.abs(dot), 1)
+    local wa, wb = 1 - alpha, alpha
+    if dot < 0.9995 then
+        local theta = math.acos(dot)
+        wa, wb = math.sin((1 - alpha)*theta)/math.sin(theta), math.sin(alpha*theta)/math.sin(theta)
+    end
+    wb *= side
+    local x, y, z, w = wa*a[1] + wb*b[1], wa*a[2] + wb*b[2], wa*a[3] + wb*b[3], wa*a[4] + wb*b[4]
+    local n = math.sqrt(x*x + y*y + z*z + w*w)
+    x, y, z, w = x/n, y/n, z/n, w/n
+    if math.abs(w) < HALF_TURN_W then
+        local keep = math.sqrt((1 - HALF_TURN_W^2)/(x*x + y*y + z*z))
+        x, y, z = x*keep, y*keep, z*keep
+        w = w < 0 and -HALF_TURN_W or HALF_TURN_W
+    end
+    local p, r = lo.p or {0,0,0}, hi.p or {0,0,0}
+    return CFrame.new(p[1] + (r[1] - p[1])*alpha, p[2] + (r[2] - p[2])*alpha, p[3] + (r[3] - p[3])*alpha, x, y, z, w)
+end
+
 function IO.buildSequence(data)
     assert(data.format=='animmcp-keyframes/1','Unsupported animation format')
     local sequence=Instance.new('KeyframeSequence')
@@ -242,12 +272,8 @@ function IO.buildSequence(data)
                 while i<#keys and keys[i+1].t<t do i+=1 end
                 cursors[j]=i;lo=keys[i];hi=keys[i+1]
             end
-            local function transform(k)
-                local p=k.p or {0,0,0};local q=k.q
-                return CFrame.new(p[1],p[2],p[3],q[1],q[2],q[3],q[4])
-            end
             local alpha=hi.t==lo.t and 0 or (t-lo.t)/(hi.t-lo.t)
-            local pose=poseFor(j);pose.CFrame=transform(lo):Lerp(transform(hi),alpha);pose.Weight=1
+            local pose=poseFor(j);pose.CFrame=poseBetween(lo,hi,alpha);pose.Weight=1
         end
     end
     for _,m in ipairs(data.markers or {}) do

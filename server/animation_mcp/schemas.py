@@ -193,6 +193,9 @@ class Plan:
     steps: list[dict[str, Any]] = field(default_factory=list)
     # Solver automation the author refuses: {"refuse": [kind or adjustment id], "literal": bool}.
     automation: dict[str, Any] = field(default_factory=dict)
+    # A clip written as a timing chart of poses (the animate tool; see stage/sheet.py): {style, poses,
+    # fx, ...}. Beats and the fields above are then unused.
+    sheet: dict[str, Any] = field(default_factory=dict)
 
     # ------------------------------------------------------------- helpers
     def beat(self, beat_id: str) -> Beat:
@@ -447,7 +450,7 @@ class Plan:
         # Fields added after the first release are left out at their defaults, so code from before
         # them reads the plan and existing plans serialise (and hash) exactly as they did.
         out = {k: v for k, v in asdict(self).items()
-               if v or k not in ("context", "span_tags", "world_plants", "steps", "automation")}
+               if v or k not in ("context", "span_tags", "world_plants", "steps", "automation", "sheet")}
         if out.get("keying") == "pose":
             del out["keying"]
         for beat in out.get("beats", []):
@@ -489,7 +492,7 @@ class FKKey:
     quat: tuple[float, float, float, float]
     ease: str = "cubic_in_out"  # easing INTO this key from previous
     overshoot: float = 0.35
-    pos: Optional[tuple[float, float, float]] = None  # Root joint only (studs)
+    pos: Optional[tuple[float, float, float]] = None  # studs: the root's offset, or a joint's slide in its parent
     tangent: Optional[tuple[float, float, float]] = None  # fixed spline tangent (a retimed span's ends)
 
 
@@ -579,6 +582,8 @@ class Program:
     # offset_keeps "pose" retimes (compiler._warp_channels): per joint, its keys before the retime and the
     # time maps applied, so live polish is simulated on the original motion and retimed with the channel.
     polish_warps: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # The clip document of a pose chart (stage/bridge.py); the engine performs it instead of fk_keys.
+    sheet: dict[str, Any] = field(default_factory=dict)
 
     def swings(self, control: str) -> list[tuple[int, int]]:
         """Frame spans where an automatic step lifts this foot (exclusive ends)."""
@@ -593,7 +598,7 @@ class Program:
         # The game-context fields are left out while empty, so code from before them reads the program.
         out = {k: v for k, v in asdict(self).items()
                if v or k not in ("context", "tags", "world_plants", "routes", "channel_keys", "stepped",
-                                 "polish_warps")}
+                                 "polish_warps", "sheet")}
         for key in out.get("fk_keys", []):
             if key.get("tangent") is None:
                 key.pop("tangent", None)
@@ -634,9 +639,30 @@ class BakeResult:
     world_pos: dict[str, list[tuple[float, float, float]]]  # joint pivot world positions
     engine: str = "fallback"
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
+    # How far each joint slides in its parent, per frame (R6 limbs made with the stage); joints that
+    # only turn are absent.
+    local_pos: dict[str, list[tuple[float, float, float]]] = field(default_factory=dict)
+
+    def pose(self, frame: int):
+        """One frame's local rotations (and slides), as geometry.world_transforms takes them."""
+        from .geometry import Pose
+
+        return Pose({j: self.local_quats[j][frame] for j in self.joints},
+                    {j: row[frame] for j, row in self.local_pos.items()})
+
+    def between(self, lo: int, hi: int, u: float):
+        """A pose part of the way between two frames."""
+        from . import kinematics as K
+        from .geometry import Pose
+
+        return Pose({j: K.qslerp(q[lo], q[hi], u) for j, q in self.local_quats.items()},
+                    {j: K.vlerp(row[lo], row[hi], u) for j, row in self.local_pos.items()})
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        out = asdict(self)
+        if not out["local_pos"]:
+            del out["local_pos"]
+        return out
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> "BakeResult":
@@ -649,4 +675,5 @@ class BakeResult:
             world_pos={j: [tuple(p) for p in ps] for j, ps in d["world_pos"].items()},
             engine=d.get("engine", "unknown"),
             diagnostics=d.get("diagnostics", []),
+            local_pos={j: [tuple(p) for p in ps] for j, ps in d.get("local_pos", {}).items()},
         )

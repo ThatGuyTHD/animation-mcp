@@ -89,7 +89,8 @@ def measure(rig, bake, loop=False, travel=None, moving=None):
     if not legs:
         return dict(legs=None, note='rig declares no leg chains')
     fps, frames = bake.fps, bake.frames
-    track = [frame_feet(rig, {j: bake.local_quats[j][f] for j in rig.order}, bake.root_pos[f], legs) for f in range(frames)]
+    pose = getattr(bake, "pose", None) or (lambda f: {j: row[f] for j, row in bake.local_quats.items()})
+    track = [frame_feet(rig, pose(f), bake.root_pos[f], legs) for f in range(frames)]
     report = dict(fps=fps, frames=frames, feet={})
     standing, airborne = {}, {}
     for side, joint, _, _ in legs:

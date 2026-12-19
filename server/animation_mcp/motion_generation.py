@@ -6,6 +6,7 @@ generator's log and its result, so a finished generation survives a client timeo
 from __future__ import annotations
 import json
 import os
+import random
 import subprocess
 import threading
 import time
@@ -66,7 +67,7 @@ def submit(prompt, *, duration=3.0, seeds=None, count=4, game_style=False, name=
     if seeds is None:
         if type(count) is not int or not 1 <= count <= 8:
             raise ValueError("count is 1 to 8 variations")
-        seeds = [int.from_bytes(os.urandom(2), "big") % 10000 for _ in range(count)]
+        seeds = random.SystemRandom().sample(range(10000), count)  # never the same one twice
     if (not isinstance(seeds, list) or not 1 <= len(seeds) <= 8 or len(set(seeds)) != len(seeds)
             or any(type(s) is not int or not 0 <= s < 2**31 for s in seeds)):
         raise ValueError("seeds is a list of 1 to 8 different whole numbers")

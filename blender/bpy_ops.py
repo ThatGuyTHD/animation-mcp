@@ -262,7 +262,7 @@ def _fcurves(obj) -> list:
 
 def solve(program: dict[str, Any]) -> dict[str, Any]:
     prog = Program.from_dict(program)
-    if prog.pose_layers or prog.constraints or prog.world_plants or prog.context:
+    if prog.pose_layers or prog.constraints or prog.world_plants or prog.context or prog.sheet:
         # Direct job callers receive the same layer/contact order as the public
         # engine. Generic object constraints (including aim) have no equivalent
         # in the native legacy IK path below; never silently ignore them.
@@ -271,10 +271,10 @@ def solve(program: dict[str, Any]) -> dict[str, Any]:
         solver=FallbackEngine();solver.new_scene(G['rig'],prog.fps);solver.solve(prog)
         solved=solver.bake();root=G['rig']['root_joint']
         prog.fk_keys=[FKKey(joint=j,frame=f,quat=solved.local_quats[j][f],
-            pos=solved.root_pos[f] if j==root else None,ease='linear',overshoot=0)
+            pos=solved.root_pos[f] if j==root else solved.local_pos[j][f] if j in solved.local_pos else None,ease='linear',overshoot=0)
             for j in solved.joints for f in range(solved.frames)]
         prog.pose_layers=[];prog.constraints=[];prog.ik_tasks=[];prog.locks=[]
-        prog.world_plants=[];prog.context={};prog.polish={}
+        prog.world_plants=[];prog.context={};prog.polish={};prog.sheet={}
     G["program"] = prog
     arm = G["arm"]
     rest_rot = G["rest_rot"]
@@ -322,7 +322,7 @@ def solve(program: dict[str, Any]) -> dict[str, Any]:
                 pb.rotation_quaternion = basis
                 pb.keyframe_insert("rotation_quaternion", frame=k.frame)
                 eases[(j, k.frame)] = (k.ease, k.overshoot)
-            if k.pos is not None and j == root_j:
+            if k.pos is not None:  # the root's offset, or how far a limb has slid in its socket
                 pb.location = L_inv @ to_bl_v(k.pos)
                 pb.keyframe_insert("location", frame=k.frame)
                 eases.setdefault((j, k.frame), (k.ease, k.overshoot))

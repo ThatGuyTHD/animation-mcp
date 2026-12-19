@@ -59,7 +59,7 @@ You want to see:
 
 - Python is 3.10 or newer
 - `uv` is found
-- `mcp` and `Pillow` import successfully
+- `mcp`, `Pillow` and `numpy` import successfully
 - The asset library loads poses, fragments, styles, grammar, and rigs
 
 Blender is optional. If Blender is missing, the fallback engine still works.
@@ -86,15 +86,15 @@ List the tools available from animation-mcp.
 
 You should see animation tools such as:
 
-- `create_rig_session`
-- `list_pose_library`
-- `search_motion_reference`
-- `compose_move`
-- `solve_animation`
-- `render_preview`
-- `critique_motion`
-- `repair_animation`
-- `export_for_roblox`
+- `ideas`
+- `animate`
+- `edit`
+- `look`
+- `vary`
+- `react`
+- `import_animation_to_studio`
+- `export_game_pack`
+- `more_tools` (the other hundred or so)
 
 If tools do not show up, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
@@ -103,10 +103,9 @@ If tools do not show up, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 Paste this into your AI app:
 
 ```text
-Use animation-mcp to create a fast anime 4-hit Roblox M1 combo for the r15_native
-rig. Read animmcp://docs/quickstart first and author it with body controls.
-Solve it, look at both render_preview images, read the craft notes from
-critique_motion, fix what they point out, and export Roblox files.
+Use animation-mcp to make a fast anime four-hit R6 combo. Ask it for ideas first, make it
+with animate, look hard at the picture, fix the worst thing with edit, and look again. Then
+export it for Roblox.
 ```
 
 Generated files appear under `exports/<session_id>/r<revision>/<move_name>/`.

@@ -42,7 +42,7 @@ def _standing(rig, bake):
     legs = leg_report.leg_joints(rig)
     out = {side: [] for side, *_ in legs}
     for f in range(bake.frames):
-        feet = leg_report.frame_feet(rig, {j: bake.local_quats[j][f] for j in rig.order}, bake.root_pos[f], legs)
+        feet = leg_report.frame_feet(rig, bake.pose(f), bake.root_pos[f], legs)
         for side, *_ in legs:
             out[side].append(feet[side]['height'] <= leg_report.ON_FLOOR)
     return out
@@ -57,7 +57,8 @@ def followed(bake):
         return bake, 0.0
     from .schemas import BakeResult
     still = BakeResult(fps=bake.fps, frames=bake.frames, joints=bake.joints, local_quats=bake.local_quats,
-                       root_pos=[(x0, p[1], z0) for p in bake.root_pos], world_pos={}, engine=bake.engine)
+                       root_pos=[(x0, p[1], z0) for p in bake.root_pos], world_pos={}, engine=bake.engine,
+                       local_pos=bake.local_pos)
     return still, far
 
 

@@ -309,13 +309,15 @@ class AgentLoop(unittest.TestCase):
 
     def test_a_first_session_reply_says_how_to_work(self):
         r6 = call("create_rig_session", rig="r6_classic", engine="fallback")
-        self.assertIn("review=true", r6["how"][0])
-        self.assertIn("rigid", r6["how"][2])
+        self.assertIn("animate(name, poses", r6["how"][0])
+        self.assertIn("review=true", r6["how"][1])
+        self.assertIn("rigid", r6["how"][3])
         self.assertNotIn("executable", r6)  # nothing to say about a Blender that is not in use
         self.assertEqual(r6["ik_effectors"], ["left_foot", "left_hand", "right_foot", "right_hand"])
         r15 = call("create_rig_session", rig="r15_native", engine="fallback")
-        self.assertIn("solved by IK", r15["how"][2])
-        self.assertIn("review=true", api.mcp.instructions)
+        self.assertIn("solved by IK", r15["how"][3])
+        for word in ("ideas(", "animate(", "edit(", "more_tools()"):
+            self.assertIn(word, api.mcp.instructions)
         self.assertNotIn("-> solve_animation ->", api.mcp.instructions)
 
     # ------------------------------------------------------------------ sessions
@@ -374,7 +376,7 @@ class AgentLoop(unittest.TestCase):
         self.assertIn("section=...", long_page)
         self.assertLess(len(long_page), 2000)
         self.assertTrue(raw("guide", topic="motion-authoring", section="choose the route").startswith("## Choose the route"))
-        with self.assertRaisesRegex(ValueError, "no topic 'knees'; topics: loop,"):
+        with self.assertRaisesRegex(ValueError, "no topic 'knees'; topics: animate, examples, fixing, loop,"):
             raw("guide", topic="knees")
         for topic, (fname, headings, _) in api.GUIDE.items():  # every topic resolves to text
             self.assertGreater(len(raw("guide", topic=topic)), 200, topic)

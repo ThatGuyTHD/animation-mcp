@@ -318,7 +318,8 @@ function IO.inspectRig(model, name)
             parent_attachment=cfdata(edge.c0),child_attachment=cfdata(edge.c1),
             source_path=edge.instance:GetFullName(),part0=edge.p0.Name,part1=edge.p1.Name})
         parts[edge.p1.Name]={size=vec(edge.p1.Size),center=vec(rest(edge.p1).Position),
-            rest_cframe=cfdata(rest(edge.p1)),can_collide=edge.p1.CanCollide}
+            rest_cframe=cfdata(rest(edge.p1)),can_collide=edge.p1.CanCollide,
+            color={edge.p1.Color.R,edge.p1.Color.G,edge.p1.Color.B}}
     end
     local function boneRest(bone)
         local parent=bone.Parent
@@ -386,7 +387,16 @@ function IO.inspectRig(model, name)
             end
         end
     end
-    return {name=name, schema='animmcp-rig/2',units='studs',root_joint=rootJoint,
+    -- What the avatar wears, for renders that show the real character (set_appearance).
+    local colours={}
+    for partName,info in pairs(parts) do colours[partName]=info.color end
+    local shirt=model:FindFirstChildWhichIsA('Shirt')
+    local pants=model:FindFirstChildWhichIsA('Pants')
+    local headPart=model:FindFirstChild('Head')
+    local face=headPart and headPart:FindFirstChildWhichIsA('Decal')
+    local appearance={body_colors=colours,shirt_asset=shirt and shirt.ShirtTemplate or nil,
+        pants_asset=pants and pants.PantsTemplate or nil,face_asset=face and face.Texture or nil}
+    return {name=name, schema='animmcp-rig/2',units='studs',root_joint=rootJoint,appearance=appearance,
         rig_type=rigType,
         pose_container=rootJoint==rootPart.Name and false or rootPart.Name,
         joints=joints,parts=parts,chains=chains,effector_chain=effectorMap,anchors={},unsupported=unsupported,
@@ -400,6 +410,36 @@ function IO.jsonModuleSource(data)
     while string.find(encoded, ']'..equals..']', 1, true) do equals ..= '=' end
     return '-- Generated data module.\nreturn game:GetService("HttpService"):JSONDecode(['
         ..equals..'['..encoded..']'..equals..'])\n'
+end
+
+-- A pose that is exactly a half turn has a symmetric matrix. A saved model rounds its numbers (to 1/65536)
+-- and Roblox then plays it as no turn at all, so a spin snaps back for a frame. No pose is written closer
+-- to a half turn than this (the quaternion's w): 0.46 degrees, inside the export's own 0.7 tolerance.
+local HALF_TURN_W = 0.004
+
+-- The pose between two keys {q={x,y,z,w}, p?={x,y,z}}: the shortest way round, as CFrame:Lerp goes, but
+-- worked from the quaternions so that Lune and Studio give the same numbers.
+local function poseBetween(lo, hi, alpha)
+    local a, b = lo.q, hi.q
+    local dot = a[1]*b[1] + a[2]*b[2] + a[3]*b[3] + a[4]*b[4]
+    local side = dot &lt; 0 and -1 or 1
+    dot = math.min(math.abs(dot), 1)
+    local wa, wb = 1 - alpha, alpha
+    if dot &lt; 0.9995 then
+        local theta = math.acos(dot)
+        wa, wb = math.sin((1 - alpha)*theta)/math.sin(theta), math.sin(alpha*theta)/math.sin(theta)
+    end
+    wb *= side
+    local x, y, z, w = wa*a[1] + wb*b[1], wa*a[2] + wb*b[2], wa*a[3] + wb*b[3], wa*a[4] + wb*b[4]
+    local n = math.sqrt(x*x + y*y + z*z + w*w)
+    x, y, z, w = x/n, y/n, z/n, w/n
+    if math.abs(w) &lt; HALF_TURN_W then
+        local keep = math.sqrt((1 - HALF_TURN_W^2)/(x*x + y*y + z*z))
+        x, y, z = x*keep, y*keep, z*keep
+        w = w &lt; 0 and -HALF_TURN_W or HALF_TURN_W
+    end
+    local p, r = lo.p or {0,0,0}, hi.p or {0,0,0}
+    return CFrame.new(p[1] + (r[1] - p[1])*alpha, p[2] + (r[2] - p[2])*alpha, p[3] + (r[3] - p[3])*alpha, x, y, z, w)
 end
 
 function IO.buildSequence(data)
@@ -470,12 +510,8 @@ function IO.buildSequence(data)
                 while i&lt;#keys and keys[i+1].t&lt;t do i+=1 end
                 cursors[j]=i;lo=keys[i];hi=keys[i+1]
             end
-            local function transform(k)
-                local p=k.p or {0,0,0};local q=k.q
-                return CFrame.new(p[1],p[2],p[3],q[1],q[2],q[3],q[4])
-            end
             local alpha=hi.t==lo.t and 0 or (t-lo.t)/(hi.t-lo.t)
-            local pose=poseFor(j);pose.CFrame=transform(lo):Lerp(transform(hi),alpha);pose.Weight=1
+            local pose=poseFor(j);pose.CFrame=poseBetween(lo,hi,alpha);pose.Weight=1
         end
     end
     for _,m in ipairs(data.markers or {}) do
@@ -506,6 +542,52 @@ function IO.importSequence(data, registerTemporary)
     return {status='imported',sequence_path=sequence:GetFullName(),temporary_id=id,
         source_hash=provenance.source_hash,revision=provenance.revision,
         runtime_review='not_reviewed',temporary_id_scope='this Studio session only'}
+end
+
+-- Import at a stable path the game already references (e.g. ReplicatedStorage.Moonshot.Clips):
+-- options {path, name, replace, expected_place, imported_at, register_temporary}. An existing
+-- KeyframeSequence is rebuilt in place (the same instance keeps every reference to it); anything
+-- else at that name, a missing parent or a different place is refused before any change.
+function IO.importSequenceAt(data, options)
+    local provenance=assert(data.provenance,'Import requires source provenance')
+    if options.expected_place~=nil and game.Name~=options.expected_place then
+        error('Refused: this place is "'..game.Name..'", not "'..tostring(options.expected_place)..'"; nothing was changed')
+    end
+    local parent=IO.resolve(options.path)
+    local name=options.name or data.name
+    local existing=parent:FindFirstChild(name)
+    if existing then
+        assert(existing:IsA('KeyframeSequence'),'Refused: '..existing:GetFullName()..' is a '..existing.ClassName..', not a KeyframeSequence; nothing was changed')
+        assert(options.replace==true,existing:GetFullName()..' exists; pass replace=true to rebuild it in place')
+    end
+    local built=IO.buildSequence(data)
+    local sequence=built
+    if existing then
+        for _,child in ipairs(existing:GetChildren()) do
+            if child:IsA('Keyframe') then child:Destroy() end
+        end
+        for _,child in ipairs(built:GetChildren()) do child.Parent=existing end
+        existing.Loop=built.Loop
+        existing.Priority=built.Priority
+        built:Destroy()
+        sequence=existing
+    else
+        built.Name=name
+        built.Parent=parent
+    end
+    sequence:SetAttribute('AnimMCPSession',provenance.session_id)
+    sequence:SetAttribute('AnimMCPRevision',provenance.revision)
+    sequence:SetAttribute('AnimMCPSourceHash',provenance.source_hash)
+    sequence:SetAttribute('AnimMCPImportedAt',options.imported_at)
+    local id=nil
+    if options.register_temporary then id=game:GetService('KeyframeSequenceProvider'):RegisterKeyframeSequence(sequence) end
+    local keyframes=0
+    for _,child in ipairs(sequence:GetChildren()) do
+        if child:IsA('Keyframe') then keyframes+=1 end
+    end
+    return {status=existing and 'replaced' or 'created',sequence_path=sequence:GetFullName(),temporary_id=id,
+        keyframes=keyframes,place=game.Name,source_hash=provenance.source_hash,revision=provenance.revision,
+        session_id=provenance.session_id,imported_at=options.imported_at,runtime_review='not_reviewed'}
 end
 
 -- Native runtime preview on an owned clone. Telemetry is separate from rendered

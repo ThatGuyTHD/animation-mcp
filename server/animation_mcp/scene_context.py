@@ -260,7 +260,7 @@ def bake_world_roots(prog, rig, bake) -> Optional[list[CF]]:
     if not prog.context or not prog.context.get("root_world"):
         return None
     frames = range(bake.frames)
-    return world_roots(prog.context, rig, [{j: bake.local_quats[j][f] for j in bake.joints} for f in frames],
+    return world_roots(prog.context, rig, [bake.pose(f) for f in frames],
                        [bake.root_pos[f] for f in frames])
 
 

@@ -344,7 +344,7 @@ def retarget(plan, bake, source, target, *, joint_map=None, root_scale=None,
                 priority=plan.priority,intent=plan.intent,export_target=plan.export_target)
     source_root=source.root_joint
     correction_max=0.
-    frames_world=[world_transforms(source,{j:bake.local_quats[j][f] for j in source.order},bake.root_pos[f])
+    frames_world=[world_transforms(source,bake.pose(f),bake.root_pos[f])
                   for f in range(bake.frames)]
     floor=_source_floor(source,frames_world,source_ground)
     stance_legs=[(j,d['target_offset']) for j,d in directions.items() if d.get('strategy')=='stance']

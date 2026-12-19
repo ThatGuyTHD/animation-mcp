@@ -229,6 +229,7 @@ class BlenderEngine:
         solver.solve(program)
         solved = solver.bake()
         self._contact_diagnostics = solved.diagnostics
+        self._slides = solved.local_pos
         program = Program.from_dict(program.to_dict())
         program.constraints, program.ik_tasks, program.locks = [], [], []
         program.pose_layers = []  # Already included in the canonical solved keys.
@@ -236,13 +237,14 @@ class BlenderEngine:
         # solved rotations as they are, and the per-frame context arrays need not travel.
         program.polish, program.world_plants, program.context = {}, [], {}
         program.routes = []  # limb paths are in the solved rotations too
+        program.sheet = {}
         root = self._rig_profile["root_joint"]
         program.fk_keys = [
             FKKey(
                 joint=j,
                 frame=f,
                 quat=solved.local_quats[j][f],
-                pos=solved.root_pos[f] if j == root else None,
+                pos=solved.root_pos[f] if j == root else solved.local_pos[j][f] if j in solved.local_pos else None,
                 ease="linear",
                 overshoot=0,
             )
@@ -254,6 +256,7 @@ class BlenderEngine:
     def bake(self) -> BakeResult:
         result = BakeResult.from_dict(self.call("bake"))
         result.diagnostics = self._contact_diagnostics
+        result.local_pos = getattr(self, "_slides", {})
         return result
 
     def export_fbx(self, path: str) -> Optional[str]:

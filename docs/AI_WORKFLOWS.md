@@ -1,5 +1,19 @@
 # Animation MCP: original AI authoring
 
+## A character animation
+
+Read [animating](../assets/docs/animate.md) (`guide("animate")`). To paste into a chat:
+
+```text
+Use animation-mcp to animate <the move>. Call ideas first, then animate. Look hard at the picture and edit until it
+reads, two or three rounds. Show me look(what="viewer"), then import_animation_to_studio.
+```
+
+Everything below is for the rest: rigs that are not people, captured motion, cutscenes, Blender scenes, and clips made
+the older way. Those tools are reached through `more_tools`.
+
+## Everything else
+
 You create the performance; these tools expose animation controls, Blender,
 measured rigs, iteration and evidence. Presets are optional conveniences.
 
@@ -9,7 +23,7 @@ read the review images and craft notes. For R6, measured R15, source-model
 reuse, motion import, pose layers, contact fades and long choreography, read
 [motion authoring](../assets/docs/motion_authoring.md) (`animmcp://docs/motion-authoring`).
 
-## Copy-paste prompt (character motion)
+## Copy-paste prompt (the older tools)
 
 ```text
 Use animation-mcp. Read animmcp://docs/quickstart. Create an r15_native session

@@ -63,6 +63,8 @@ def build_anim_json(
     from .export_sampling import refine_spatial_keys
     selected={j:reduce_quat_keys(bake.local_quats[j],tol_deg) for j in bake.joints}
     selected[rig.root_joint]=sorted(set(selected[rig.root_joint])|set(reduce_vec_keys(bake.root_pos,.01)))
+    for j,row in bake.local_pos.items():
+        selected[j]=sorted(set(selected[j])|set(reduce_vec_keys(row,.01)))
     selected,spatial=refine_spatial_keys(bake,prog,rig,selected,position_tolerance,tol_deg)
     for j in bake.joints:
         qs = [to_joint_basis(q, (0, 0, 0), rig.joints[j])[0] for q in bake.local_quats[j]]
@@ -70,9 +72,10 @@ def build_anim_json(
         jk = []
         for f in kept:
             entry: dict[str, Any] = {"t": round(f / fps, 9), "q": [round(c, 9) for c in qs[f]]}
-            if j == rig.root_joint:
+            if j == rig.root_joint or j in bake.local_pos:
+                where = bake.root_pos[f] if j == rig.root_joint else bake.local_pos[j][f]
                 entry["p"] = [
-                    round(c, 8) for c in to_joint_basis(qs[f], bake.root_pos[f], rig.joints[j])[1]
+                    round(c, 8) for c in to_joint_basis(qs[f], where, rig.joints[j])[1]
                 ]
             jk.append(entry)
         keys[j] = jk
@@ -94,6 +97,15 @@ def build_anim_json(
     markers.append(dict(t=round(length, 5), frame=bake.frames - 1, **end_marker))
 
     hierarchy = {j: rig.parent(j) for j in bake.joints}
+    joints = list(bake.joints)
+    parts = (prog.sheet or {}).get("parts") or "all"
+    if parts != "all":  # only some of the body: the rest keeps doing whatever else is playing
+        from .stage.bridge import joints_of
+
+        kept = joints_of(rig, parts)
+        joints = [j for j in joints if j in kept]
+        keys = {j: keys[j] for j in joints}
+        total_keys = sum(map(len, keys.values()))
     return {
         "format": "animmcp-keyframes/1",
         "name": plan.name,
@@ -108,7 +120,7 @@ def build_anim_json(
         "rig_fingerprint": __import__("hashlib")
         .sha256(json.dumps(rig.raw, sort_keys=True).encode())
         .hexdigest(),
-        "joints": bake.joints,
+        "joints": joints,
         "keys": keys,
         "markers": markers,
         "cue_end_marker": end_marker,
@@ -348,6 +360,9 @@ def export_all(
     files["cues_json"] = p
     from .cue_runtime import write_cue_runtime
     files.update(write_cue_runtime(move_dir, timeline, plan.name))
+    if prog.sheet and any(prog.sheet.get(k) for k in ("events", "hooks", "direction")):
+        from .stage import score
+        files.update(score.write(move_dir, plan.name, score.manifest(rig, prog, bake)))
 
     cfg = build_combat_config(prog, plan, lib, config_overrides)
     p = os.path.join(move_dir, f"{plan.name}.combat_config.json")
