@@ -1,0 +1,79 @@
+Animation MCP Source-Available License
+Version 1.0
+
+Copyright (c) 2026 ThatGuyTHD
+
+1. Scope
+
+This license covers the Animation MCP authoring software, its documentation,
+and original bundled resources that ThatGuyTHD has the right to license
+(the "Tool"). It also covers the original playback code described below.
+Separate terms supplied with a component take precedence for that component.
+
+2. Free use and private development
+
+Subject to these terms, ThatGuyTHD grants you a worldwide, non-exclusive,
+royalty-free license to download, copy, install, run, and privately modify
+the Tool for personal or commercial work. You may integrate it into private
+workflows, including Claude Code, Roblox Studio, Blender, and internal
+services. Employees and contractors may use copies for your projects under
+these terms. Keep this license and existing notices with copies of the Tool.
+
+3. Animations, games, and exports
+
+You may use, edit, publish, distribute, license, and sell the animations,
+renders, and other creative output you make with the Tool. This includes
+paid commissions, animation packs, and monetized games. ThatGuyTHD claims
+no ownership of your original work merely because you used the Tool.
+No royalties, source disclosure, or on-screen credit are required.
+
+You may copy, modify, and distribute the playback code and data needed to
+run your exports as part of your games, animations, or other deliverables.
+This includes generated Luau, player modules, event handlers, and effect
+helpers. Your customers may use and adapt these components with those
+deliverables. Keep existing copyright and license notices in source files
+you distribute. This permission does not include the authoring service.
+
+4. Bundled resources and third-party rights
+
+You may use and adapt the project's original poses, rig definitions, timing
+studies, examples, and other bundled authoring resources to create the
+outputs described in section 3. You may distribute those outputs with the
+elements they incorporate. Redistribution of the resource libraries as
+standalone collections requires prior written permission from ThatGuyTHD.
+
+Third-party software, models, rigs, recordings, music, and other assets
+remain subject to their own terms. A reference to a work does not grant
+rights to the underlying work. Obtain the rights needed for material you
+import or use. The demonstration video is provided for viewing only.
+
+5. Resale, paid access, and redistribution
+
+You need prior written permission from ThatGuyTHD to sell, rent, sublicense,
+or otherwise charge for the Tool or a modified version, or to include it as
+an authoring feature in a paid offering. This applies to direct and indirect
+charges, including subscriptions, credits, paid tiers, hosted APIs, plugins,
+and wrappers, even if the Tool has been renamed or runs on your own server.
+
+You may charge for your work and the outputs in section 3. For example,
+you may sell a finished animation to a client. Charging the client to
+generate animations using the Tool through your service requires permission.
+Using the Tool internally with a paid third-party service is allowed.
+
+Other than the permissions above, distributing the Tool or a modified copy
+requires prior written permission from ThatGuyTHD. This license does not
+limit rights provided by applicable law or GitHub's terms, including viewing
+and forking the public repository on GitHub.
+
+6. Duration and disclaimer
+
+These permissions continue while you comply with these terms. On breach,
+your rights under this license terminate automatically. All rights not
+expressly granted are reserved.
+
+To the extent permitted by applicable law, the Tool and playback code are
+provided as is, without warranties of any kind, express or implied,
+including merchantability, fitness for a particular purpose, and
+noninfringement. To the extent permitted by law, the authors and copyright
+holders are not liable for claims, losses, or damages arising from use of
+the Tool or playback code.

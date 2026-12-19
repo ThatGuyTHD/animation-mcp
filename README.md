@@ -1,4 +1,23 @@
-# Animation MCP: clips written as pose charts
+# Animation MCP
+
+Create Roblox R6 and R15 animations from timed poses, preview the motion, and sync effects to the frames where hits land.
+
+## Before and after
+
+https://github.com/user-attachments/assets/bc92c53b-b244-42b8-aec7-0c481bb4a954
+
+**Same rig, new motion engine.** The gray side shows the original take. The color side shows the update.
+
+| Time | Watch for |
+| --- | --- |
+| 0:05 · Landing | The character drops into the landing, absorbs the impact and pushes back up. |
+| 0:10 · Nadir Stomp | The lifted leg and tilted torso make the windup easy to read before the foot comes down. |
+| 0:24 · Black Flash | The shoulders turn into the punch. A brief freeze holds the hit before the follow-through. |
+| 0:29 · Four-hit combo | Watch the second character react to each hit and lift off the ground on the finisher. |
+
+[Get started](docs/GETTING_STARTED.md) · [Pose chart examples](assets/stage/examples.json) · [Commercial use and licensing](#license)
+
+## Write a pose chart
 
 Give `animate` a timing chart of poses and frame counts. It returns a preview and notes on the motion.
 For example, these arguments create a short strike with a 12-frame impact freeze.
@@ -376,3 +395,14 @@ Blender rendering and FBX export when Blender is installed.
   and optional FBX/Blend files through Blender
 
 See [DESIGN.md](DESIGN.md) for the architecture.
+
+## License
+
+Animation MCP is free to use under the [Animation MCP Source-Available License](LICENSE).
+
+- **Games and client work.** You can use the tool for commercial Roblox games, sell animations you create and ship the playback code with your work. No royalties or on-screen credit are required.
+- **Private workflows.** You can modify the source and connect it to Claude Code, Studio, Blender or your own internal tools.
+- **Bundled assets.** You can use the included original poses, timing studies and examples in your work. Third-party material keeps its own terms.
+- **Resale and paid access.** Get written permission from [ThatGuyTHD](https://github.com/ThatGuyTHD) before selling the tool, bundling it in a paid product or charging for access through a wrapper, plugin or hosted service.
+
+See [the full terms](LICENSE) for distribution rights and [the licensing discussion](https://github.com/ThatGuyTHD/animation-mcp/issues/2) for background.

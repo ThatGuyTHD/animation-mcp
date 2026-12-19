@@ -1,6 +1,8 @@
 [project]
 name = "animation-mcp"
 version = "0.4.0"
+license = "LicenseRef-Animation-MCP-Source-Available-1.0"
+license-files = ["LICENSE"]
 description = "AI animation for Roblox R6/R15 and Blender: clips written as pose charts in plain words, performed with weight, follow-through and hit-stop, and shown back."
 requires-python = ">=3.11"
 dependencies = [
